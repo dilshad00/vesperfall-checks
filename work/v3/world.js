@@ -267,8 +267,9 @@ export class World{
    const lost=a.hp>0&&(why==='blade'||why==='soldier'||why==='guard'||why==='bandit')?takeLimb(this,a,a.injury.part,power,wound,dir):null
    if(a.hp<=0){beginFall(this,a,dir,power,why);if(a.undead)fellAgain(this,a);else{a.diedAt=gameHours(this.s);a.killer=fromPlayer?'player':null;a.returned=null;dropCoins(this,a);if(a.role==='bandit'&&fromPlayer&&this.s.econ)this.s.econ.outlaws=(this.s.econ.outlaws||0)+1}}
    if(a.hp<=0&&a.role==='wolf'&&!a.laid){a.laid=true;this.dropCarcass?.({...a,kind:'wolf'})}
-   this.fx(a.role==='wraith'?'heal':why==='fire'?'ember':why==='curse'?'cursehit':why==='storm'?'zap':why==='frost'?'ice':'blood',wound,why==='fire'||a.role==='wraith'?16:why==='storm'||why==='frost'?9:0)
-   if(why!=='storm'&&why!=='frost'&&why!=='curse'&&!(a.undead?.rot>.85))bleed(this,a,dir,wound)
+   // Ascendant brings its own light and its own sound.
+   if(why!=='ki')this.fx(a.role==='wraith'?'heal':why==='fire'?'ember':why==='curse'?'cursehit':why==='storm'?'zap':why==='frost'?'ice':'blood',wound,why==='fire'||a.role==='wraith'?16:why==='storm'||why==='frost'?9:0)
+   if(why!=='ki'&&why!=='storm'&&why!=='frost'&&why!=='curse'&&!(a.undead?.rot>.85))bleed(this,a,dir,wound)
    if(a.actionLocked||a.carry||a.dish||a.seat>=0)interrupt(this,a)
    if(a.hp>0&&lost&&lost!=='fingers')tumble(this,a,dir,26,.2);else if(a.hp>0&&power>=46&&['blade','timber','blow'].includes(why))tumble(this,a,dir,power*.8,.3)
    if(why=='timber')remember(a,'A rolling trunk struck me.')

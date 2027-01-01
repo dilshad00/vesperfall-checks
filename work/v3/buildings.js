@@ -667,7 +667,7 @@ export class Buildings{
   for(let o of this.objects){
     if(r.enclosed&&o.id!==r.enclosed.id&&o.id!==r.enclosed.link)continue
     let d=dist(o.mid,eye)
-    if(r.p.detail<.6&&d>130&&(o.id==='academy'||rooms[o.type]?.keepAll))continue
+    if(r.p.detail<.6&&d>85&&(o.id==='academy'||o.id==='hospital'||rooms[o.type]?.keepAll))continue
     if(d>(o.keep?290:o.id==='hollow'||o.id==='schoolyard'?88:o.id==='market'||o.id==='quayside'||o.id==='farmyard'||o.id==='tools'||o.id==='camp'?125:min(210,100+110*r.p.detail)))continue
     // From inside a room, the carving on its street side cannot be seen.
     const within=d<6&&this.rooms.some(q=>q.id===o.id&&abs(eye.x-q.mid.x)<q.hx-.1&&abs(eye.z-q.mid.z)<q.hz-.1&&eye.y<q.floor+3)

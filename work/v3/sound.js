@@ -84,7 +84,7 @@ export class Sound{
  }
  // A sound that lasts as long as its cause: the great beam, and what it does where it strikes. It is there at
  // once, follows every change, and has no seam: the piece that is repeated was closed to a ring when it was made.
- last(name,level,where,far=90){
+ sustain(name,level,where,far=90){
   const c=this.ctx,t=this.now,L=table.loops?.[name];if(!L||!c)return;const q=(this.lasting??={})[name]??={level:0}
   if(level>.01&&!q.buffer&&!q.busy){q.busy=true;c.decodeAudioData(bytes(L[1]).buffer).then(b=>{q.buffer=b;q.busy=false}).catch(()=>{})}
   if(where&&this.eye){const d=hypot(where.x-this.eye.x,where.y-this.eye.y,where.z-this.eye.z);level*=d>far?0:1/(1+(d/(far*.3))**1.6)}
@@ -113,7 +113,7 @@ export class Sound{
  update(cam,zone,night,rain=0,rush=0,at={}){
   const c=this.ctx,p=this.eye=cam.position,e=cam.matrixWorld.elements;this.right={x:e[0],y:e[1],z:e[2]}
   if(!this.enabled||!c||!this.offline&&c.state!=='running')return
-  const ray=at.ray;this.last('beamrun',ray?.72:0,ray?.a);this.last('beamhit',ray?.hit?1:0,ray?.b,130)
+  const ray=at.ray;this.sustain('beamrun',ray?.72:0,ray?.a);this.sustain('beamhit',ray?.hit?1:0,ray?.b,130)
   const t=this.now;if(t<(this.due||0))return;this.due=t+.12
   let near=0;if(!zone&&!(dryness('beck')>.5))for(const f of FALLS){const d=hypot(p.x-f.x-f.dx*f.out,p.y-clamp(p.y,f.foot,f.top),p.z-f.z-f.dz*f.out);near=max(near,f.size/(1+(d/8)**1.7)-.03)}
   const {inside,cold=0,storm=0,high=0,brook=0,sea=0,fire=0,town}=at,shut=inside?.25:1,day=night?0:1

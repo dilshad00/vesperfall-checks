@@ -196,13 +196,13 @@ export function release(w,s){
  }
  const foe=s.foe;if(!alive(foe))return;const c=heart(foe),my=v(p.x,p.y+1.2,p.z),to=sub(c,my),d=to.length();if(d>2.7)return;const dir=to.multiplyScalar(1/max(.05,d)),flatDir=v(dir.x,0,dir.z);if(flatDir.lengthSq()<.02)flatDir.copy(face);flatDir.normalize();const hitAt=c.clone().addScaledVector(dir,-.2)
  if(s.act==='skyburst')return shatter(w,foe,hitAt,flatDir)
- const heavy=s.act==='skykick',mine=within(w),S=(heavy?1.5:.85)*(mine?.4:1);harm(w,foe,(heavy?46:24)*pow,flatDir,hitAt,heavy?50:26);flash(w,hitAt,dir,S*.62);if(!mine)see(w,{kind:'shell',p:hitAt.clone(),S:heavy?1.9:.95,life:heavy?.42:.28});else see(w,{kind:'puffed',p:hitAt.clone(),n:dir.clone(),S:heavy?.55:.38,life:.24});sparks(w,hitAt,heavy?16:8,S);if(!mine)see(w,{kind:'star',p:hitAt.clone(),S:heavy?2:1.1,life:.14});w.fx('thump',hitAt,5);if(heavy){w.fx('boom',hitAt,0);see(w,{kind:'slash',p:hitAt.clone(),a:-.5,S:2.6,life:.2,band:16,w:.09});burstOfAir(w,hitAt,v(flatDir.x*.6,.8,flatDir.z*.6).normalize(),.8);send(foe,flatDir,7,7.5,w)}
- see(w,{kind:'swarm',p:hitAt.clone().add(v(0,-1.15,0)),dir:dir.clone(),yaw:p.yaw,mode:0,share:(heavy?.4:.16)*(mine?.6:1),S:heavy?.9:.55,life:3,floor:w.land.floor(hitAt.x,hitAt.z)});zigzags(w,hitAt,heavy?12:5,heavy?1:.6);w.halt=max(w.halt||0,heavy?.1:.05);shake(w,heavy?.55:.26);w.kick=max(w.kick||0,heavy?.75:.3);w.hook.vibrate?.(heavy?42:20);w.event('fist',s.act)
+ const heavy=s.act==='skykick',mine=within(w),S=(heavy?1.5:.85)*(mine?.4:1);harm(w,foe,(heavy?46:24)*pow,flatDir,hitAt,heavy?50:26);flash(w,hitAt,dir,S*.62);if(!mine)see(w,{kind:'shell',p:hitAt.clone(),S:heavy?1.9:.95,life:heavy?.42:.28});else see(w,{kind:'puffed',p:hitAt.clone(),n:dir.clone(),S:heavy?.55:.38,life:.24});sparks(w,hitAt,heavy?16:8,S);if(!mine)see(w,{kind:'star',p:hitAt.clone(),S:heavy?2:1.1,life:.14});w.fx('thump',hitAt,0);if(heavy){w.fx('boom',hitAt,0);see(w,{kind:'slash',p:hitAt.clone(),a:-.5,S:2.6,life:.2,band:16,w:.09});burstOfAir(w,hitAt,v(flatDir.x*.6,.8,flatDir.z*.6).normalize(),.8);send(foe,flatDir,7,7.5,w)}
+ see(w,{kind:'swarm',p:hitAt.clone().add(v(0,-1.15,0)),dir:dir.clone(),yaw:p.yaw,mode:0,dim:mine,share:(heavy?.4:.16)*(mine?.6:1),S:heavy?.9:.55,life:3,floor:w.land.floor(hitAt.x,hitAt.z)});zigzags(w,hitAt,heavy?12:5,heavy?1:.6);w.halt=max(w.halt||0,heavy?.1:.05);shake(w,heavy?.55:.26);w.kick=max(w.kick||0,heavy?.75:.3);w.hook.vibrate?.(heavy?42:20);w.event('fist',s.act)
 }
 function harm(w,o,power,dir,c,poise=0){
- if(o.kind){hurtBeast(w,o,Math.round(power),'storm',dir,'player',c);return}
+ if(o.kind){hurtBeast(w,o,Math.round(power),'ki',dir,'player',c);return}
  if(o.fall){o.fall.rest=false;o.fall.life=0;o.fall.quiet=0;o.fall.shove={x:dir.x*5,y:3,z:dir.z*5};return}
- w.damage(o,Math.round(power),'storm',true,c,dir);if(o.hp>0){if(poise)wear(w,o,poise,dir);o.openUntil=max(o.openUntil||0,w.s.time+.9);o.nextStrike=max(o.nextStrike||0,w.s.time+1);if(!o.tumble&&poise<45)o.gust={born:w.s.time,x:dir.x,z:dir.z,strength:.55}}
+ w.damage(o,Math.round(power),'ki',true,c,dir);if(o.hp>0){if(poise)wear(w,o,poise,dir);o.openUntil=max(o.openUntil||0,w.s.time+.9);o.nextStrike=max(o.nextStrike||0,w.s.time+1);if(!o.tumble&&poise<45)o.gust={born:w.s.time,x:dir.x,z:dir.z,strength:.55}}
 }
 // Thrown through the air.
 function send(o,dir,out,up,w){if(o.kind)return;if(o.hp>0)tumble(w,o,dir,42+out*3,up*.5);const f=o.fall||o.tumble?.s;if(f){f.rest=false;f.life=0;f.quiet=0;f.shove={x:dir.x*out,y:up,z:dir.z*out}}}
@@ -232,7 +232,7 @@ function impact(w,p,S,foe){
 // A white ring, red strokes crossed over it, and what was there hangs in the air as splinters.
 function shatter(w,o,c,dir,quick=false){
  const p=w.p,pow=strength(w.s,'storm'),foe=!o.kind&&['bandit','wraith','wolf'].includes(o.role)||o.undead||o.kind,strong=o.kind&&(o.maxHP||0)>260;harm(w,o,strong?150*pow:9999,dir,c,0)
- const big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2.2):1,foot=v(c.x,c.y-1.05*big,c.z);see(w,{kind:'swarm',p:foot,dir:dir.clone().add(v(0,.35,0)).normalize(),yaw:o.yaw||0,mode:0,share:w.heavy?.6:1,S:1.18*big,life:3.2,floor:w.land.floor(c.x,c.z)});zigzags(w,c,w.heavy?22:40,1.5*big);for(const [a,q] of [[1.1,1],[-2.3,.7]])see(w,{kind:'smear',p:c.clone().add(v(cos(a)*.7,.5*q,sin(a)*.7)),S:1.5*big,life:.34});see(w,{kind:'bloom',p:c.clone(),S:2.3*big,life:.24});see(w,{kind:'flood',p:c.clone(),life:.2});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:.42,band:16,w:.17});flash(w,c,dir,1.3,1)
+ const mine=within(w),big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2.2):1,foot=v(c.x,c.y-1.05*big,c.z);see(w,{kind:'swarm',p:foot,dir:dir.clone().add(v(0,.35,0)).normalize(),yaw:o.yaw||0,mode:0,dim:mine,share:(w.heavy?.6:1)*(mine?.7:1),S:1.18*big,life:3.2,floor:w.land.floor(c.x,c.z)});zigzags(w,c,w.heavy?22:40,1.5*big);if(!mine)for(const [a,q] of [[1.1,1],[-2.3,.7]])see(w,{kind:'smear',p:c.clone().add(v(cos(a)*.7,.5*q,sin(a)*.7)),S:1.5*big,life:.34});see(w,{kind:'bloom',p:c.clone(),S:2.3*big,life:.24});see(w,{kind:'flood',p:c.clone(),life:.2});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:mine?.28:.42,band:16,w:mine?.05:.17});if(!mine)flash(w,c,dir,1.3,1)
  burstOfAir(w,c,dir,1.5);shock(w,c,.3,'player');w.fx('shatter',c,0);w.fx('boom',c,0);if(quick){w.halt=max(w.halt||0,.04)}else w.halt=.12;w.fx('thunder',c,0);shake(w,.95);w.kick=1;w.jolt=max(w.jolt||0,.5);w.hook.vibrate?.(75);w.event('shattered',o.id||o.kind)
  // Robbers, beasts and ghosts are gone with it. Others leave a body behind, for those who will miss them.
  if(o.hp<=0&&foe){if(o.kind)w.beasts=w.beasts.filter(q=>q!==o);else{o.fall=null;o.tumble=null;o.gone=true;o.zone=9;w.folk=w.folk.filter(q=>q!==o);w.folkChanged=true}}
@@ -343,9 +343,9 @@ export function drawSky(w,r){
  const t=w.s.time,e=r.cam.matrixWorld.elements,X=v(e[0],e[1],e[2]),Y=v(e[4],e[5],e[6]),eye=r.cam.position
  for(const q of w.comets||[]){const l=q.trail;if(l.length>1)for(const [W,A,k] of [[.1,1.2,12],[.26,.34,15]])r.ribbon(l.map((c,i)=>{const u=i/(l.length-1);return {x:c.x,y:c.y,z:c.z,w:W*u**1.7,a:A*u}}),k);r.puff(q.p.x,q.p.y,q.p.z,.62,0,7,0,0,.9,9);r.puff(q.p.x,q.p.y,q.p.z,.26,0,0,0,0,1.7,9)}
  for(const q of w.sky||[]){const age=t-q.born,u=clamp(age/q.life),k=1-u;if(age<0)continue
-  if(q.kind==='swarm'){const a=age-(q.wait||0);if(a>=0){r.swarm({p:q.p,dir:q.dir,yaw:q.yaw,mode:q.mode,share:q.share,size:q.S,age:a,floor:q.floor});
+  if(q.kind==='swarm'){const a=age-(q.wait||0);if(a>=0){r.swarm({p:q.p,dir:q.dir,yaw:q.yaw,mode:q.mode,share:q.share,size:q.S,age:q.dim?a+.16:a,floor:q.floor});
    // The swarm lights the air it hangs in.
-   if(q.mode===0){const f=smooth(0,.1,a)*(1-smooth(.9,2.3,a))*Math.min(1,.35+q.share);for(let i=0;i<5;i++){const c=(i-1.4)*.42*q.S;r.puff(q.p.x+q.dir.x*(c*.5+.5*a)+.2*sin(i*2.1+a),q.p.y+1.05*q.S+c,q.p.z+q.dir.z*(c*.5+.5*a)+.2*cos(i*1.7+a),(1+.35*a)*q.S,0,6,0,0,.5*f,9)}}}}
+   if(q.mode===0&&!q.dim){const f=smooth(0,.1,a)*(1-smooth(.9,2.3,a))*Math.min(1,.35+q.share);for(let i=0;i<5;i++){const c=(i-1.4)*.42*q.S;r.puff(q.p.x+q.dir.x*(c*.5+.5*a)+.2*sin(i*2.1+a),q.p.y+1.05*q.S+c,q.p.z+q.dir.z*(c*.5+.5*a)+.2*cos(i*1.7+a),(1+.35*a)*q.S,0,6,0,0,.5*f,9)}}}}
   // A short soft push of violet air, a thin ring that runs out and is gone: what a blow looks like from within.
   else if(q.kind==='puffed'){const [A,B]=across(q.n),rad=q.S*(.35+1.1*Math.sqrt(u));circle(r,q.p.clone().addScaledVector(q.n,.5*u),A,B,rad,.012,.55*k*k,14,36);circle(r,q.p.clone().addScaledVector(q.n,.2*u),A,B,rad*.6,.007,.4*k*k,13,30);r.puff(q.p.x,q.p.y,q.p.z,q.S*.55,0,2,0,0,.3*k*k,9)}
   else if(q.kind==='nova'){
