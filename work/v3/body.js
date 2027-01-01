@@ -476,6 +476,8 @@ const mixed=(a,b,k)=>[16,8,0].reduce((q,s)=>q|Math.round((a>>s&255)*(1-k)+(b>>s&
 export function faceKey(a){
  let key=a.role
  if(a.face&&looks[a.role]){key=a.role+'%'+a.face;if(!looks[key]){const s=looks[a.role],n=a.face,r=rng(n*811+17),o=crowd['far'+((s.female?40:10)+n*7%30)];r();looks[key]={...s,seed:3000+n*13,skin:o.skin,hair:o.hair,eyes:o.eyes,style:s.helm||s.hood?s.style:o.style,locks:o.locks,beard:s.female?undefined:r()<.55?['short','full','long'][n%3]:undefined,stubble:!s.female,age:0,jaw:o.jaw,nose:o.nose,face:o.face,shape:r()<.4?o.shape:s.shape,freckles:0}}}
+ // Somebody who took over a place wears its clothes, with the face that always was his.
+ if(a.self&&looks[a.self]&&looks[a.role]&&a.self!==a.role){let n=7;for(const c of a.self)n=(n*31+c.charCodeAt(0))%900000;key=a.role+'%'+(100000+n);if(!looks[key]){const s=looks[a.role],o=looks[a.self],cap=s.helm||s.hood;looks[key]={...s,seed:o.seed,skin:o.skin,hair:o.hair,eyes:o.eyes,style:cap?s.style:o.style,locks:o.locks,beard:o.beard,stubble:o.stubble,jaw:o.jaw,nose:o.nose,face:o.face,freckles:o.freckles,age:o.age,build:o.build,bulk:o.bulk,shape:o.shape}}}
  if(a.elder&&!looks[a.role]?.age&&!looks[key]?.young){const k=key+'^'+a.elder;if(!looks[k]&&looks[key]){const s=looks[key];looks[k]={...s,hair:mixed(s.hair,a.elder>1?0xd8d4cc:0x9a948c,a.elder>1?.86:.55),age:1,shape:a.elder>1?(['stout','heavy'].includes(s.shape)?'stout':'aged'):s.shape}}if(looks[k])key=k}
  // role!2 is the same person after days without food, up to !4.
  if(a.frail&&looks[key]&&!looks[key].young){const k=key+'!'+a.frail;if(!looks[k]){const s=looks[key],n=a.frail/4;looks[k]={...s,thin:n,skin:mixed(s.skin,0xa8967e,.46*n)}}key=k}

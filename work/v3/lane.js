@@ -16,32 +16,32 @@ const met={k:M.metal,size:1}
 export const JET=.52
 // ------------------------------------------------------------- outside walls
 // A flat piece of outside wall in the frame of its side, z out of the house.
-const pane=(m,a,b,y0,y1,z,c,s,far,size)=>{const q=far?2.4:1.1,n=max(1,Math.ceil((b-a)/q)),k=max(1,Math.ceil((y1-y0)/q));for(let i=0;i<n;i++)for(let j=0;j<k;j++)face(m,[v(lerp(a,b,i/n),lerp(y0,y1,j/k),z),v(lerp(a,b,(i+1)/n),lerp(y0,y1,j/k),z),v(lerp(a,b,(i+1)/n),lerp(y0,y1,(j+1)/k),z),v(lerp(a,b,i/n),lerp(y0,y1,(j+1)/k),z)],c,s,Z,size?{size}:{})}
-const post=(m,x,y0,y1,z,w=.2,t=.12,c=oak)=>block(m,v(x,(y0+y1)/2,z+t/2-.02),w,y1-y0,t,tint(c,.84+.2*sin(x*7.3+y0)**2),S.beam,{grain:'y',shift:x*.7,skip:'b'})
+export const pane=(m,a,b,y0,y1,z,c,s,far,size)=>{const q=far?2.4:1.1,n=max(1,Math.ceil((b-a)/q)),k=max(1,Math.ceil((y1-y0)/q));for(let i=0;i<n;i++)for(let j=0;j<k;j++)face(m,[v(lerp(a,b,i/n),lerp(y0,y1,j/k),z),v(lerp(a,b,(i+1)/n),lerp(y0,y1,j/k),z),v(lerp(a,b,(i+1)/n),lerp(y0,y1,(j+1)/k),z),v(lerp(a,b,i/n),lerp(y0,y1,(j+1)/k),z)],c,s,Z,size?{size}:{})}
+export const post=(m,x,y0,y1,z,w=.2,t=.12,c=oak)=>block(m,v(x,(y0+y1)/2,z+t/2-.02),w,y1-y0,t,tint(c,.84+.2*sin(x*7.3+y0)**2),S.beam,{grain:'y',shift:x*.7,skip:'b'})
 const rail=(m,a,b,y,z,h=.18,t=.13,c=oak)=>block(m,v((a+b)/2,y,z+t/2-.02),b-a,h,t,tint(c,.9+.14*sin(y*9)**2),S.beam,{grain:'x',shift:y*.37,skip:'b'})
 const strut=(m,a,b,bow,z,w=.16)=>{let l=null;for(let i=0;i<=4;i++){const t=i/4,d=sub(b,a),n=v(-d.y,d.x,0).normalize(),p=v(lerp(a.x,b.x,t)+n.x*bow*sin(t*PI),lerp(a.y,b.y,t)+n.y*bow*sin(t*PI),z+.03);if(l)beam(m,l,p,w,.1,tint(oak,.95));l=p}}
 // Timber framing with curved braces. open: [x0,x1,y0,y1] of windows and doors.
-function framing(m,a,b,y0,y1,z,step,open,far){
+export function framing(m,a,b,y0,y1,z,step,open,far){
  const n=max(1,Math.round((b-a)/step)),X=i=>lerp(a+.1,b-.1,i/n);rail(m,a,b,y0+.1,z,.2);rail(m,a,b,y1-.1,z,.2)
  for(let i=0;i<=n;i++){const x=X(i),o=open.find(o=>x>o[0]-.02&&x<o[1]+.02);if(!o)post(m,x,y0+.2,y1-.2,z);else{if(o[2]-y0>.4)post(m,x,y0+.2,o[2],z,.14);if(y1-o[3]>.4)post(m,x,o[3],y1-.2,z,.14)}}
  for(const o of open){for(const x of [o[0]-.09,o[1]+.09])if(x>a+.2&&x<b-.2&&!Array.from({length:n+1},(_,i)=>X(i)).some(q=>abs(q-x)<.2))post(m,x,y0+.2,y1-.2,z,.16)}
  if(!far)for(const s of [-1,1]){const x=s<0?a+.22:b-.22,e=x-s*min(1.05,(b-a)*.3);if(!open.some(o=>max(o[0],min(x,e))<min(o[1],max(x,e))-.05))strut(m,v(x,y1-.25,0),v(e,y0+.25,0),s*.16,z)}
 }
 // Four walls: draw(side, half length, distance of the wall)
-const sides=(w,d,draw)=>{for(const [k,a,l,z] of [['f',0,w,d],['b',PI,w,d],['r',half,d,w],['l',-half,d,w]])draw(k,a,l,z)}
+export const sides=(w,d,draw)=>{for(const [k,a,l,z] of [['f',0,w,d],['b',PI,w,d],['r',half,d,w],['l',-half,d,w]])draw(k,a,l,z)}
 const flowers=(m,x,y,z,w)=>{const r=rng(x*91+y*17|0);block(m,v(x,y,z+.12),w,.17,.22,board,S.beam,{grain:'x'});for(let i=0;i<26;i++){const p=v(x+(r()-.5)*w*.94,y+.12+.13*r(),z+.05+.2*r()),a=r()*3,q=.05+.03*r(),u=v(cos(a)*q,.3*q,sin(a)*q),k=v(-.2*q,q,.4*q);m.face(sub(p,u),sub(p,k),add(p,u),add(p,k),tint(i%3?0x4f7a35:0x6a9040,.8+.4*r()),M.cloth,v(0,.5,.86));if(i%2){const f=add(p,v(.02,.05,.05)),e=.03;m.face(v(f.x-e,f.y,f.z),v(f.x,f.y-e,f.z),v(f.x+e,f.y,f.z),v(f.x,f.y+e,f.z),[0xe070a0,0xf0d060,0xd04858,0xf4e8e0][(i>>1)%4],M.cloth,v(0,.4,.9))}}}
 // Where a hearth stands behind the wall there is no window: two closed shutters.
 const shutters=(m,x,y,w,h,far)=>{for(const s of [-1,1]){block(m,v(x+s*w/4,y+h/2,.05),w/2-.02,h,.06,board,S.beam,{grain:'y',skip:'b'});if(!far){for(const e of [.2,.8])m.box(v(x+s*w/4,y+h*e,.09),w/2-.1,.05,.02,iron,M.metal);m.oval(v(x+s*.06,y+h*.5,.1),.03,.03,.015,iron,7,4,M.metal)}block(m,v(x+s*(w/2+.05),y+h/2,.05),.12,h+.1,.12,oak,S.beam,{grain:'y',skip:'b'})}for(const e of [0,h])block(m,v(x,y+e,.05),w+.24,.12,.14,oak,S.beam,{grain:'x',skip:'b'})}
 const window=(m,x,y,z,w,h,far,{box=false,n=2,c=lit,shut=false}={})=>m.local(at(v(0,0,z)),()=>{if(shut){shutters(m,x,y,w,h,far);return}if(far){m.view(x,y+h/2,.03,w,h);for(const s of [-1,1])block(m,v(x+s*w/2,y+h/2,.05),.12,h+.1,.1,oak,S.beam,{skip:'b'});block(m,v(x,y,.05),w+.2,.1,.14,oak,S.beam);block(m,v(x,y+h,.05),w+.2,.1,.1,oak,S.beam);return}J.casement(m,x,y,w,h,n,{sill:.2,c,clear:true});if(box)flowers(m,x,y-.16,.06,w*.96)})
 const lantern=(m,p,k=1)=>m.local(at(p,0,0,0,k),()=>{m.loft([[0,.075,.075],[.02,.085,.085],[.2,.1,.1]],0xffc35a,6,M.glow);for(let i=0;i<6;i++){const a=i*TAU/6;m.rod(v(sin(a)*.086,0,cos(a)*.086),v(sin(a)*.104,.21,cos(a)*.104),.009,.009,iron,4,M.metal)}m.loft([[.2,.125],[.25,.09],[.31,.02]],iron,6,M.metal);m.loft([[-.03,.05],[0,.092]],iron,6,M.metal);m.rod(v(0,.3,0),v(0,.4,0),.008,.008,iron,4,M.metal)})
-const wallLamp=(m,x,y,z,k=1)=>{m.line([v(x,y,z),v(x,y+.12,z+.2),v(x,y+.02,z+.32)],[.014,.012,.01],iron,M.metal,5);lantern(m,v(x,y-.38*k,z+.32),k)}
-const steps=(m,w,z,n=2)=>{for(let i=0;i<n;i++)block(m,v(0,.1*(n-i)-.12,z+.2+i*.27),w+i*.2,.2,.42,tint(pale,.92+.08*i),S.ashlar)}
+export const wallLamp=(m,x,y,z,k=1)=>{m.line([v(x,y,z),v(x,y+.12,z+.2),v(x,y+.02,z+.32)],[.014,.012,.01],iron,M.metal,5);lantern(m,v(x,y-.38*k,z+.32),k)}
+export const steps=(m,w,z,n=2)=>{for(let i=0;i<n;i++)block(m,v(0,.1*(n-i)-.12,z+.2+i*.27),w+i*.2,.2,.42,tint(pale,.92+.08*i),S.ashlar)}
 const doorway=(m,z,far)=>{for(const s of [-1,1])block(m,v(s*.8,1.16,z+.04),.17,2.32,.2,oak,S.beam,{grain:'y'});block(m,v(0,2.38,z+.05),1.95,.2,.24,tint(oak,1.1),S.beam,{grain:'x'})}
 // Leaves climbing a corner. Its own frame, x along the wall.
-const ivy=(m,x,y0,y1,z,w,seed,gold=.25)=>{const r=rng(seed);for(let i=0;i<Math.round((y1-y0)*w*42);i++){const t=r(),X=x+(r()-.5)*w*(1.1-.6*t)+.12*sin(t*9),Y=lerp(y0,y1,t),q=.05+.045*r(),a=r()*TAU,c=r()<gold?0xb8782c:[0x3f6630,0x587a35,0x2f5228][floor(r()*3)],p=(k,l)=>v(X+cos(a+k)*q*l,Y+sin(a+k)*q*l,z+.008+.03*r());m.face(p(0,1),p(half,.7),p(PI,1),p(-half,.7),tint(c,.75+.5*r()),M.cloth,Z)}}
+export const ivy=(m,x,y0,y1,z,w,seed,gold=.25)=>{const r=rng(seed);for(let i=0;i<Math.round((y1-y0)*w*42);i++){const t=r(),X=x+(r()-.5)*w*(1.1-.6*t)+.12*sin(t*9),Y=lerp(y0,y1,t),q=.05+.045*r(),a=r()*TAU,c=r()<gold?0xb8782c:[0x3f6630,0x587a35,0x2f5228][floor(r()*3)],p=(k,l)=>v(X+cos(a+k)*q*l,Y+sin(a+k)*q*l,z+.008+.03*r());m.face(p(0,1),p(half,.7),p(PI,1),p(-half,.7),tint(c,.75+.5*r()),M.cloth,Z)}}
 // ------------------------------------------------------------- roofs
 // Ridge along z. Slate with moss, or thick thatch.
-function roof(m,{w,D,E,R,over=.42,eave=.45,thatch=false,c=null},far){
+export function roof(m,{w,D,E,R,over=.42,eave=.45,thatch=false,c=null},far){
  const col=c||(thatch?straw:slate),s=thatch?S.beam:S.slate,T=thatch?.3:.1,n=far?2:5,k=far?3:Math.ceil(2*(D+over)/1.1),r=rng(w*97|0),sag=z=>.1*(1-(z/(D+over))**2),W=w+eave
  const P=(t,z,o)=>{const x=lerp(W,0,t),y=E+R*(1-x/w)+(thatch?.05*sin(t*PI):0)-sag(z)*(.4+.6*t);return v(x,y+o,z)}
  for(const e of [-1,1]){const F=(p)=>v(p.x*e,p.y,p.z),N=v(R*e,w,0).normalize()
@@ -53,7 +53,7 @@ function roof(m,{w,D,E,R,over=.42,eave=.45,thatch=false,c=null},far){
  }
  const top=z=>E+R+T-sag(z);for(let j=0;j<k;j++){const z0=lerp(-D-over-.12,D+over+.12,j/k),z1=lerp(-D-over-.12,D+over+.12,(j+1)/k);beam(m,v(0,top(z0)+.02,z0),v(0,top(z1)+.02,z1),thatch?.5:.26,thatch?.16:.2,thatch?tint(straw,.85):tint(oak,1.05),S.beam,v(1,0,0))}
 }
-const stack=(m,x,y0,y1,z,w=.8,d=.66,far=false)=>{block(m,v(x,(y0+y1)/2,z),w,y1-y0,d,brick,S.brick,{skip:'ut'});block(m,v(x,y1-.12,z),w+.14,.12,d+.14,pale,S.ashlar);block(m,v(x,y1+.05,z),w+.2,.14,d+.2,tint(pale,1.05),S.ashlar);if(!far)for(const s of [-1,1])turned(m,v(x+s*w*.24,y1+.1,z),[[0,.12],[.1,.13],[.34,.1],[.38,.12]],9,tint(brick,1.05),{k:M.rock,size:1})}
+export const stack=(m,x,y0,y1,z,w=.8,d=.66,far=false)=>{block(m,v(x,(y0+y1)/2,z),w,y1-y0,d,brick,S.brick,{skip:'ut'});block(m,v(x,y1-.12,z),w+.14,.12,d+.14,pale,S.ashlar);block(m,v(x,y1+.05,z),w+.2,.14,d+.2,tint(pale,1.05),S.ashlar);if(!far)for(const s of [-1,1])turned(m,v(x+s*w*.24,y1+.1,z),[[0,.12],[.1,.13],[.34,.1],[.38,.12]],9,tint(brick,1.05),{k:M.rock,size:1})}
 const gables=(m,w,D,E,R,far,{win=true,back=true}={})=>{for(const f of back?[0,PI]:[0])m.local(at(v(),f),()=>{const n=far?2:6;for(let i=0;i<n;i++)for(const s of [-1,1]){const a=i/n,b=(i+1)/n,Y=t=>E+R*(1-t);face(m,[v(s*w*a,E,D),v(s*w*b,E,D),v(s*w*b,Y(b),D),v(s*w*a,Y(a),D)],cream,S.plaster,Z)}
  rail(m,-w,w,E+.02,D,.24,.17);rail(m,-w*.52,w*.52,E+R*.46,D,.16);post(m,0,win&&f===0?E+R*.46:E,E+R-.15,D,.18);for(const s of [-1,1]){strut(m,v(s*w*.72,E+.1,0),v(s*w*.12,E+R*.8,0),-s*.12,D);if(!far)strut(m,v(s*w*.36,E+.1,0),v(s*w*.36,E+R*.5,0),0,D,.13)}
  if(win&&f===0)window(m,0,E+.16,D+.02,.62,R*.27,far,{n:2})})}
@@ -151,12 +151,12 @@ export const laneShell=(m,type,detail)=>{const far=!detail;if(type==='lion')inn(
  if(type!=='lion'){const V=m.v;for(let i=0;i<V.length;i+=12)if(V[i+9]!==M.glow&&V[i+9]!==M.view&&V[i+9]!==M.outlook)for(let k=6;k<9;k++)V[i+k]*=1.45}}
 // ------------------------------------------------------------- insides
 // Light from fires, lamps and windows, laid on the walls once.
-function lightUp(m,lamps,base=[.62,.62,.64],k=.42){const V=m.v;for(let i=0;i<V.length;i+=12){const q=V[i+9];if(q===M.glow||q===M.candle||q===M.flare||q===M.view||q===M.outlook)continue;let [r,g,b]=base;for(const [x,y,z,p,c] of lamps){const dx=x-V[i],dy=y-V[i+1],dz=z-V[i+2],d2=dx*dx+dy*dy+dz*dz,d=Math.sqrt(d2)+.01,f=max(0,(dx*V[i+3]+dy*V[i+4]+dz*V[i+5])/d*.72+.28)*p/(1.1+d2*.34);r+=c[0]*f;g+=c[1]*f;b+=c[2]*f}const l=max(1,(r+g+b)/3/1.6);V[i+6]*=r/l*k;V[i+7]*=g/l*k;V[i+8]*=b/l*k*1.08}return m}
+export function lightUp(m,lamps,base=[.62,.62,.64],k=.42){const V=m.v;for(let i=0;i<V.length;i+=12){const q=V[i+9];if(q===M.glow||q===M.candle||q===M.flare||q===M.view||q===M.outlook)continue;let [r,g,b]=base;for(const [x,y,z,p,c] of lamps){const dx=x-V[i],dy=y-V[i+1],dz=z-V[i+2],d2=dx*dx+dy*dy+dz*dz,d=Math.sqrt(d2)+.01,f=max(0,(dx*V[i+3]+dy*V[i+4]+dz*V[i+5])/d*.72+.28)*p/(1.1+d2*.34);r+=c[0]*f;g+=c[1]*f;b+=c[2]*f}const l=max(1,(r+g+b)/3/1.6);V[i+6]*=r/l*k;V[i+7]*=g/l*k;V[i+8]*=b/l*k*1.08}return m}
 const warm=[1,.78,.54],fire=[1,.64,.38],day=[.84,.86,.86]
-const room=(q,top)=>({x0:-q.w+.09,x1:q.w-.09,z0:-q.d+.09,z1:q.d-.1,top})
-const entry={o:0,w:.72,lo:0,hi:()=>2.3}
-const onSides=(m,b,f)=>{for(const s of 'nesw')J.onWall(m,b,s,X=>f(s,X))}
-const range=(b,s,X)=>{const [a,c]='we'.includes(s)?[b.z0,b.z1]:[b.x0,b.x1];return [min(X(a),X(c)),max(X(a),X(c))]}
+export const room=(q,top)=>({x0:-q.w+.09,x1:q.w-.09,z0:-q.d+.09,z1:q.d-.1,top})
+export const entry={o:0,w:.72,lo:0,hi:()=>2.3}
+export const onSides=(m,b,f)=>{for(const s of 'nesw')J.onWall(m,b,s,X=>f(s,X))}
+export const range=(b,s,X)=>{const [a,c]='we'.includes(s)?[b.z0,b.z1]:[b.x0,b.x1];return [min(X(a),X(c)),max(X(a),X(c))]}
 function mantel(m,k){if(!k)return;for(const [x,h] of [[-1.35,.2],[-1.15,.14],[1.2,.22],[1.42,.13]])wick(m,x,2.54,1.1,h,.036);J.pot(m,v(-.7,2.54,1.1),1,0x5f7468,0);J.pot(m,v(.75,2.54,1.12),.9,0xa8583a,1);for(const x of [-.3,.05])drop(m,'cup',v(x,2.54,1.1))}
 const LION={stair:{x:-4.66,w:.42,z0:2.3,z1:-1.95},hole:{x0:-5.2,x1:-4.16}}
 // The tavern hall: bar and casks at the back, the great hearth on the right.
@@ -267,9 +267,9 @@ export const kinds={
 const wheel=(m,R)=>{const n=18;for(let i=0;i<n;i++){const a=i*TAU/n,b=a+TAU/n,P=(t,r)=>v(cos(t)*r,sin(t)*r,0);beam(m,P(a,R-.05),P(b,R-.05),.075,.08,board);m.beam(P(a,R-.006),P(b,R-.006),.014,.085,iron,M.metal)}for(let i=0;i<8;i++){const a=i*TAU/8;beam(m,v(cos(a)*.07,sin(a)*.07,0),v(cos(a)*(R-.07),sin(a)*(R-.07),0),.045,.045,oak)}m.local(at(v(),0,half),()=>turned(m,v(0,-.09,0),[[0,.06],[.04,.085],[.14,.085],[.18,.06]],11,oak,S.beam))}
 // ------------------------------------------------------------- measures
 const solid=(x0,x1,z0,z1,top,base=0)=>[(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,top,base]
-const shellOf=(w,d,H,extra=[])=>[[-w,0,.3,2*d,H+.6,-1],[w,0,.3,2*d,H+.6,-1],[-(w+.727)/2,d,w-.727,.26,H+.6,-1],[(w+.727)/2,d,w-.727,.26,H+.6,-1],[0,d,1.46,.26,H+.6,2.3],...extra]
-const back=(w,d,H)=>[0,-d,2*w,.3,H+.6,-1]
-const light=(lamp,k,f)=>({lamp,k,fire:f})
+export const shellOf=(w,d,H,extra=[])=>[[-w,0,.3,2*d,H+.6,-1],[w,0,.3,2*d,H+.6,-1],[-(w+.727)/2,d,w-.727,.26,H+.6,-1],[(w+.727)/2,d,w-.727,.26,H+.6,-1],[0,d,1.46,.26,H+.6,2.3],...extra]
+export const back=(w,d,H)=>[0,-d,2*w,.3,H+.6,-1]
+export const light=(lamp,k,f)=>({lamp,k,fire:f})
 Object.assign(rooms,{
  lion:{w:5.2,d:4,H:3.2,R:3.5,U:2.15,custom:1,lane:1,smoke:1,colour:cream,roof:slate,cloth:red,door:0x5a3a24,stair:LION.stair,hole:LION.hole,link:'cellar',torches:[],fires:[[4.35,.36,-.25,1.15,1],[4.72,3.224+.24,-.25,.7,.6]],firePos:[4,1,-.25],lampY:2.6,chimneyAt:[4.65,9.9,-.3],light:p=>p>3?light([.6,5.5,0],7,[4,4.1,-.25]):light([.6,2.6,.4],8,[3.9,1,-.25]),
   walls:[...shellOf(5.2,4,3.2),[-1.46,-4,7.48,.3,3.8,-1],[4.46,-4,1.48,.3,3.8,-1],[3,-4,1.44,.3,3.8,2.25]],solids:[[4.62,-.25,1,3.2,3.1],[-3.45,-3.6,1.9,.65,2.1],[-1.05,-3.72,2.6,.5,2.5]],items:[['supper','Supper table',1.5,.9,.9,.92],['cellar','Innkeeper’s bar',-1.6,1.1,-2.15,.8],['embers','Great hearth',3.9,.9,-.25,.9]],fill(m,r,q,far){tavern(m,r,q,far);attic(m,r,q,far)}},

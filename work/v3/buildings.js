@@ -32,6 +32,7 @@ function hollowOut(m){
 import {upperBoxes} from './upstairs'
 import {wings,roomsSeen,storeysSeen,storeyAt} from './sightlines'
 import {laneShell,laneYard,innThings} from './lane'
+import {hospitalShell} from './hospital'
 import {raising,hollowYard,STAGES} from './newhomes'
 import {drainWorks,SLUICE} from './drains'
 import {HOLLOW,plots,SCHOOL,PRACTICE,POND,RING,ISLE} from './places'
@@ -570,6 +571,7 @@ export class Buildings{
   const make=detail=>model((type==='tower'?id:type)+'/'+detail,()=>{
     let m=new Mesh()
     if(type=='tower')portal(m,id,detail)
+    else if(type==='hospital')hospitalShell(m,detail)
     else if(rooms[type]?.lane){if(detail&&type!=='chapel'){glazed(rooms[type],()=>(laneShell(m,type,detail),m));punch(m,m.panes);garrets(m,type,rooms[type],m.panes)}else laneShell(m,type,detail)}
     else if(type==='lamp')towerModel(m,detail)
     else if(type==='school'){if(detail){glazed(rooms.school,()=>(schoolHouse(m,true,turret),m));punch(m,m.panes)}else schoolHouse(m,false,turret)}
@@ -579,7 +581,7 @@ export class Buildings{
     return m.pack()
   })
   let keep=type=='castle'||type==='lamp'||type==='school'
-  this.objects.push({id,type,near:make(true),far:make(false),mat,mid:type==='school'?add(p,v(0,11,0)):keep?type==='lamp'?add(p,v(0,8,0)):add(p,v(0,20,-10)):add(p,v(0,rooms[type]?4.4:3,0)),radius:type==='school'?17:type==='lamp'?11:keep?39:rooms[type]?.tall?13:type==='mill'?12:rooms[type]?8.2:6.8,keep})
+  this.objects.push({id,type,near:make(true),far:make(false),mat,mid:type==='school'?add(p,v(0,11,0)):keep?type==='lamp'?add(p,v(0,8,0)):add(p,v(0,20,-10)):add(p,v(0,rooms[type]?4.4:3,0)),radius:type==='school'?17:type==='lamp'?11:keep?39:rooms[type]?.tall?13:type==='mill'?12:type==='hospital'?12.5:rooms[type]?8.2:6.8,keep})
   const o=this.objects[this.objects.length-1],R=rooms[type],inner=type==='castle'?'court':R&&type;o.key=type==='tower'?id:type
   source(o.key,{kind:stuff[type],near:()=>o.near,far:()=>o.far,glass:()=>o.near.glass,room:inner?()=>this.interior(inner):null,shift:type==='castle'?at(v(0,0,-12.7)):null,size:type==='castle'?2.7:type==='school'?1.9:keep||type==='tower'||R?.tall?1.6:1.15,w:type==='castle'||type==='tower'||type==='lamp'?0:R?.w,d:type==='castle'||type==='tower'||type==='lamp'?0:R?.d,H:type==='castle'||!R?0:R.H,reach:type==='lion'?1.7:1})
  }
@@ -670,7 +672,7 @@ export class Buildings{
     if(hurt?.lost?.length){const near=d<r.p.detail*(o.keep?60:30)||o.fixture||o.near===o.far;r.draw(tornMesh(this.w,o,near?'near':'far'),o.mat,o.mid,o.radius,o.keep?.041:.73,true);r.draw(tornMesh(this.w,o,'heap'),o.mat,o.mid,o.radius+2,o.keep?.041:.73,true);if(near&&glass)r.draw(tornMesh(this.w,o,'glass'),o.mat,o.mid,o.radius,1,false,1);continue}
     // Seen from above, a house its owner has opened shows only its shell.
     if(r.open?.id===o.id){r.draw(o.far,o.mat,o.mid,o.radius,o.keep?.041:.73,true);continue}
-    if(d>(r.p.detail<.6?60:84)&&!o.keep&&rooms[o.type]?.R>0&&!rooms[o.type].tall&&(!rooms[o.type].custom||rooms[o.type].lane&&o.type!=='chapel')){r.draw(silhouette(o.type),o.mat,o.mid,o.radius,.73,true);continue}
+    if(d>(r.p.detail<.6?60:84)&&!o.keep&&rooms[o.type]?.R>0&&!rooms[o.type].tall&&(!rooms[o.type].custom||rooms[o.type].lane&&o.type!=='chapel'&&o.type!=='hospital')){r.draw(silhouette(o.type),o.mat,o.mid,o.radius,.73,true);continue}
     r.draw(mesh,o.mat,o.mid,o.radius,o.keep?.041:.73,d>9.31?o.far:true)
     // Glass is clear close by. Further off it only shows the light behind it.
     if(glass&&mesh===o.near)r.draw(glass,o.mat,o.mid,o.radius,1,false,clearTo(r))

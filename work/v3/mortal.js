@@ -33,7 +33,7 @@ export function learn(w,b,a,how,from=null){
  b.memory=[how==='saw'?'I found '+a.name+' dead.':from?from.name+' told me that '+a.name+' is dead.':'The bell rang for '+a.name+'.',...b.memory].slice(0,14)
  w.event(how==='saw'?'found':'told',b.id+'>'+a.id);return true
 }
-const bodies=s=>s.actors.filter(a=>a.hp<=0&&!a.far&&a.zone===s.zone&&!a.buried&&!a.hanged&&a.fall&&!a.fall.under&&a.role!=='wolf'&&a.role!=='wraith')
+const bodies=s=>s.actors.filter(a=>a.hp<=0&&!a.far&&a.zone===s.zone&&!a.buried&&!a.hanged&&a.fall&&!a.fall.under&&!a.rite&&a.role!=='wolf'&&a.role!=='wraith')
 export function stepMortal(w){seekAhead(w);
  const s=w.s;if(s.zone)return
  const now=gameHours(s),jump=now-(s.mortalAt??now);s.mortalAt=now;syncYards(s);s.burials??=[];s.graves??=[]

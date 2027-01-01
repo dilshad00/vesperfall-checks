@@ -104,7 +104,7 @@ const quiltMesh=c=>(quilt??=new Map()).get(c)||(()=>{const m=new Mesh(),n=9;for(
 const strawMesh=()=>straw??=(()=>{const m=new Mesh(),r=rng(17);m.box(v(0,.07,0),.78,.13,1.86,0xb79a5c,M.cloth);m.box(v(0,.15,-.7),.52,.1,.32,0xd9cfb4,M.cloth);for(let i=0;i<40;i++){const x=(r()-.5)*.9,z=(r()-.5)*2;m.rod(v(x,.02,z),v(x+.12*(r()-.5),.05,z+.16*(r()-.5)),.006,.004,0xd8b868,3,M.wood)}return m.pack()})()
 // Lying down: the whole standing body, laid on its back or on its side.
 const LAID=new Matrix4().makeRotationX(-PI/2)
-export function laid(a){const p=a.lie,k=a.size||1,side=[0,.3,-.3,.15][(a.seed||0)%4];return mul(at(v(p.x,p.y+.12+.05*abs(side),p.z),p.yaw),mul(at(v(0,0,.9*k)),mul(LAID,at(v(),side))))}
+export function laid(a){const p=a.lie;if(p.tilt){const k=1-p.tilt;return mul(at(v(p.x,p.y+.12*k,p.z),p.yaw),mul(at(v(0,0,.9*(a.size||1)*k)),at(v(),0,-PI/2*k)))}const k=a.size||1,side=[0,.3,-.3,.15][(a.seed||0)%4];return mul(at(v(p.x,p.y+.12+.05*abs(side),p.z),p.yaw),mul(at(v(0,0,.9*k)),mul(LAID,at(v(),side))))}
 export function drawBedding(w,r){
  if(w.s.zone)return
  const eye=r.cam.position

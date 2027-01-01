@@ -4,7 +4,7 @@ import {abs,sin,cos,max,min} from './core'
 // not stand in anybody else's, and keeps its distance on every side. Whoever
 // builds asks here first, and testing/siting.js holds the whole country to it.
 export const GAP=2.6,FRONT=5.5
-const extra={hut:.5,smithy:5.2,chapel:.6,lion:.6}
+const extra={hut:.5,smithy:5.2,chapel:.6,lion:.6,hospital:.6}
 export const plan=h=>{const q=rooms[h.type]||{w:2.2,d:2.2};return {x:h.x,z:h.z,w:(q.w||2.2)+.3,d:(q.d||2.2)+(extra[h.type]&&h.type!=='smithy'?extra[h.type]:.3),sx:sin(h.angle),cz:cos(h.angle)}}
 // The rectangle of a house, or of the way before its door, as [x0, x1, z0, z1]. All houses stand square to the map.
 export const footprint=(h,m=0)=>{const q=plan(h),side=abs(q.sx)>.5,a=(side?q.d:q.w)+m,b=(side?q.w:q.d)+m;return [h.x-a,h.x+a,h.z-b,h.z+b]}

@@ -1,4 +1,4 @@
-import {swordName} from './shops'
+import {swordName,keeperOf} from './shops'
 import {seatIn} from './sitting'
 import {fallen} from './shoving'
 import {ghostLabel,workLabel} from './works'
@@ -210,7 +210,7 @@ export function encounter(g,t){
  if(npc&&!o.undead){lawTalk(o,{s,w,p,act,talk,bond,ui});faithTalk(o,{s,w,act})}
  if(npc&&!o.undead&&!hostile(w,o)&&!isChild(s,o)&&o.role!=='captive'){
   const wealth=wealthOf(s,o);ui.small(standing(o)+(wealth?', '+wealth:'')+'.')
-  if(KEEPERS[o.id]){if(s.law>0)ui.small(o.name+' will not trade with somebody the watch is looking for.');else if(openNow(w,o))ui.btn('Trade · '+KEEPERS[o.id].title,()=>g.open('shop',{o}),'pack',undefined,'gold');else ui.small('The shop is closed until morning.')}
+  if(keeperOf(o)){if(s.law>0)ui.small(o.name+' will not trade with somebody the watch is looking for.');else if(openNow(w,o))ui.btn('Trade · '+KEEPERS[keeperOf(o)].title,()=>g.open('shop',{o}),'pack',undefined,'gold');else ui.small('The shop is closed until morning.')}
   const h=s.clock??9.5,wage=Math.max(3,Math.round((WAGE[o.role]||0)*.55));if((WAGE[o.role]||0)>5&&o.trust>=0&&h>=7&&h<15.5&&!o.duty&&!o.needs&&s.workedDay!==(s.day||0)&&!s.law)act('Work for '+o.name+' until dusk · '+wage+' coins','You worked beside '+o.name+' and earned '+wage+' coins.',()=>{s.workedDay=s.day||0;setHour(s,17.5);p.stamina=25;earn(w,wage);bond(o,'You put in an honest day.')},'axe')
  }
  const age=npc&&o.born!=null?Math.max(1,Math.round(ageOf(s,o)/GROWN*15)):0

@@ -26,8 +26,8 @@ const late=a=>(a.seed%5)*.17
 const busy=(w,a)=>a.actionLocked||a.carry||a.dish||a.seat>=0||w.s.innMeal&&(a.role==='host'||a.role==='courier')
 export function wantsBed(w,a){
  if(a.undead||!own(a)||a.duty||a.law||a.wedding||a.hp<89||a.scared>w.s.time||w.s.zone)return false
- // Rin sits up with anyone who is hurt.
- if(a.id==='rin'&&w.s.actors.some(b=>b.hp>0&&b.hp<89&&b.zone===0&&!hostile(w,b)))return false
+ // The healer, whoever that is now, sits up with anyone who is hurt.
+ if(['healer','physician','nurse'].includes(a.role)&&w.s.actors.some(b=>b.hp>0&&b.hp<89&&b.zone===0&&!hostile(w,b)))return false
  const h=hour(w.s)
  return h>=(isChild(w.s,a)?20.3:21.7)+late(a)||h<5.7+late(a)
 }

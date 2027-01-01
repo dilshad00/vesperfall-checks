@@ -3,12 +3,12 @@ import {gameHours} from './decay'
 import {hour} from './days'
 import {person,isChild,townOf} from './kin'
 import {gear} from './gear'
-import {KEEPERS,openNow,counterOf,restock} from './shops'
+import {keeperOf,KEEPERS,openNow,counterOf,restock} from './shops'
 import {wageOf} from './maim'
 // Money. Gold coins go round: work brings them in by the hour, food, clothes and
 // tools take them out again and into the purse of whoever sells, and the crown
 // has its share. Nobody is paid while asleep, and hours nobody watches count too.
-export const WAGE={kidpip:4,kidrobin:4,kidtib:4,forester:10,mason:12,cook:9,una:6,healer:10,sage:12,guard:9,king:0,courier:9,host:11,soldier:9,merchant:14,lady:0,fisher:9,netter:8,harbour:13,monger:9,docker:6,lad:4,brewer:11,farmer:14,goodwife:7,herdboy:4,hunter:3,miller:14,angler:9,warden:9,smith:12,hostess:10,goatherd:8,weaver:10,baker:9,scribe:11,joiner:13,sawyer:12,thatcher:12,settler:8,youth:4,magistra:18,pyrist:14,warder:14,woodman:5,mage:18,conjurer:12,messenger:10,worker:7,maid:7,bondsman:0,bondswoman:0,blacksmith:12,apprentice:5,butcher:8,butcherwife:7,tailor:9,grocer:8,priest:6,pauper:3}
+export const WAGE={kidpip:4,kidrobin:4,kidtib:4,forester:10,mason:12,cook:9,una:6,healer:10,sage:12,guard:9,king:0,courier:9,host:11,soldier:9,merchant:14,lady:0,fisher:9,netter:8,harbour:13,monger:9,docker:6,lad:4,brewer:11,farmer:14,goodwife:7,herdboy:4,hunter:3,miller:14,angler:9,warden:9,smith:12,hostess:10,goatherd:8,weaver:10,baker:9,scribe:11,joiner:13,sawyer:12,thatcher:12,settler:8,youth:4,magistra:18,pyrist:14,warder:14,woodman:5,mage:18,conjurer:12,messenger:10,worker:7,maid:7,bondsman:0,bondswoman:0,blacksmith:12,apprentice:5,butcher:8,butcherwife:7,tailor:9,grocer:8,priest:6,pauper:3,physician:15,surgeon:14,nurse:8}
 // Savings when the story begins. Everybody else has a few weeks' worth.
 const START={mael:900,isolde:260,merlec:190,oswin:170,wat:150,odessa:140,ysolde:170,hollis:130,brannoc:150,osgood:120,lisbet:110,sera:120,grete:110,hask:100,jonas:2,jory:6,wren:0,dob:0,mira:0,tib:3,pip:3,robin:4,crow:14,nettle:9,slate:11,colm:8,emmet:5,garrick:30}
 const crown=new Set(['king','lady','soldier','guard','mage','conjurer','messenger','worker','maid','scribe','baker'])
@@ -36,7 +36,7 @@ export function stepMoney(w){
 // Dusk to dawn: what was not bought in person is settled now, and the crown sends for its share.
 function nextDay(w,q){
  const s=w.s;for(const a of s.actors){if(!lives(s,a)||isChild(s,a))continue
-  if(a.fed!==q.day-1&&a.role!=='king'){const n=min(a.coins,FOOD);a.coins-=n;const k=s.actors.find(k=>k.id==='osgood');if(k?.hp>0)k.coins=(k.coins||0)+n*.12;a.hungryDays=n<FOOD||!s.actors.some(k=>k.hp>0&&KEEPERS[k.id]?.food)?(a.hungryDays||0)+1:0}else if(a.role!=='king')a.hungryDays=0
+  if(a.fed!==q.day-1&&a.role!=='king'){const n=min(a.coins,FOOD);a.coins-=n;const k=s.actors.find(k=>k.id==='osgood');if(k?.hp>0)k.coins=(k.coins||0)+n*.12;a.hungryDays=n<FOOD||!s.actors.some(k=>k.hp>0&&KEEPERS[keeperOf(k)||0]?.food)?(a.hungryDays||0)+1:0}else if(a.role!=='king')a.hungryDays=0
   if(a.coins>40&&!crown.has(a.role)){const t=a.coins*.03;a.coins-=t;q.treasury+=t}
  }
  q.treasury=min(1500,q.treasury+90);restock(s,q.day)
@@ -49,15 +49,15 @@ export function shopping(w,a,dt,motion){
  const s=w.s,t=s.time,h=hour(s),day=floor(gameHours(s)/24);if(w.staged||s.zone||w.silent&&!w.wild)return false
  let q=a.trip
  if(!q){
-  if(a.fed===day||h<slot(a)||h>slot(a)+2.2||isChild(s,a)||KEEPERS[a.id]||['king','lady','captive','bandit'].includes(a.role)||coinsOf(a)<2||a.needs||a.prey||a.infant||w.air?.storm>.7)return false
-  const k=w.folk.filter(k=>KEEPERS[k.id]?.food&&openNow(w,k)&&dist(a,k)<74).sort((x,y)=>dist(a,x)-dist(a,y))[0];if(!k){a.fed=day;a.coins-=min(a.coins,FOOD);return false}
+  if(a.fed===day||h<slot(a)||h>slot(a)+2.2||isChild(s,a)||keeperOf(a)||['king','lady','captive','bandit'].includes(a.role)||coinsOf(a)<2||a.needs||a.prey||a.infant||w.air?.storm>.7)return false
+  const k=w.folk.filter(k=>KEEPERS[keeperOf(k)||0]?.food&&openNow(w,k)&&dist(a,k)<74).sort((x,y)=>dist(a,x)-dist(a,y))[0];if(!k){a.fed=day;a.coins-=min(a.coins,FOOD);return false}
   Object.defineProperty(a,'trip',{value:q={keeper:k.id,at:t},writable:true,enumerable:false,configurable:true})
  }
  const k=w.folk.find(k=>k.id===q.keeper&&k.hp>0);if(!k||t-q.at>95||a.scared>t||h>19.4||h<7||a.duty){a.trip=null;a.fed=day;return false}
- const c=counterOf(k,a);if(!q.there){if(!motion(w,a,dt,v(c.x,0,c.z),'Going to '+KEEPERS[k.id].at,.45,1.45))return true;q.there=t}
+ const c=counterOf(k,a);if(!q.there){if(!motion(w,a,dt,v(c.x,0,c.z),'Going to '+KEEPERS[keeperOf(k)].at,.45,1.45))return true;q.there=t}
  a.yaw=turn(a.yaw,planar(a,k),dt*5);a.action='idle';a.task='Buying supper from '+k.name;a.look=v(k.x,k.y+1.5,k.z);if(!k.actionLocked)k.look=v(a.x,a.y+1.5,a.z)
  if(!q.spoke){q.spoke=true;a.chat={with:k.id,until:t+3};k.chat={with:a.id,until:t+3}}
- if(t-q.there>3.4){const n=min(coinsOf(a),FOOD+(coinsOf(a)>120?4:0));a.coins-=n;k.coins=(k.coins||0)+n*.4;a.fed=day;a.trip=null;a.basket=t+40;w.fx('coins',v(a.x,a.y+1,a.z),0);w.event('bought',a.id);if(KEEPERS[k.id].meat&&s.larder)s.larder.meat=max(0,s.larder.meat-1)}
+ if(t-q.there>3.4){const n=min(coinsOf(a),FOOD+(coinsOf(a)>120?4:0));a.coins-=n;k.coins=(k.coins||0)+n*.4;a.fed=day;a.trip=null;a.basket=t+40;w.fx('coins',v(a.x,a.y+1,a.z),0);w.event('bought',a.id);if(KEEPERS[keeperOf(k)].meat&&s.larder)s.larder.meat=max(0,s.larder.meat-1)}
  return true
 }
 // ------------------------------------------------------------- a purse on the ground

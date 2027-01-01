@@ -13,6 +13,9 @@ import {isChild,childhood} from './kin'
 import {lawMind} from './law'
 import {faithMind} from './faith'
 import {marvelMind} from './worthy'
+import {officeMind} from './offices'
+import {wardMind,staffMind} from './ward'
+import {riteMind} from './rite'
 import {weddingMind} from './lives'
 import {pioneerMind} from './growth'
 import {SMALL} from './crowd'
@@ -165,7 +168,7 @@ function hit(w,a){
    if(patient&&dist(a,patient)<2.22){
      patient.hp=min(100,patient.hp+28);patient.bandagedUntil=w.s.time+53
      w.fx('heal',v(patient.x,patient.y+1.13,patient.z),11)
-     if(patient.hp>=89){remember(a,'I tended '+patient.name+' after the injury.');remember(patient,'Rin dressed my wounds.');patient.inCare=false;w.event('treated',patient.id)}
+     if(patient.hp>=89){remember(a,'I tended '+patient.name+' after the injury.');remember(patient,a.name+' dressed my wounds.');patient.inCare=false;w.event('treated',patient.id)}
    }
  }
  if(tag=='strike'||tag=='cast'){
@@ -577,7 +580,8 @@ function think(w,a,dt){
  // Off his feet nearly: he sways and cannot raise a hand.
  if(a.reel>t&&!a.tumble){a.action='clip:stagger';a.task='Reeling';a.gait=0;return}
  if(a.risen>t){a.action='idle';a.task='Rising';return}
- if(resting(w,a,dt))return
+ if(a.ward&&wardMind(w,a,dt,motion))return
+ if(!a.riter&&!a.visit&&resting(w,a,dt))return
  const wind=a.gust
  if(wind){
    const f=clamp((t-wind.born)/.533)
@@ -641,6 +645,9 @@ function think(w,a,dt){
     return
    }
  }
+ if(a.riter&&riteMind(w,a,dt,motion))return
+ if(!w.s.deluge&&staffMind(w,a,dt,motion))return
+ if((a.office||a.cheer>t)&&!w.s.zone&&officeMind(w,a,dt,motion))return
  if(a.marvel&&!w.s.deluge&&marvelMind(w,a,dt,motion))return
  if(a.wedding&&!a.law&&weddingMind(w,a,dt,motion))return
  if((a.law||a.plot)&&lawMind(w,a,dt,motion,begin))return
@@ -657,7 +664,7 @@ function think(w,a,dt){
  if(!w.s.zone&&a.hp<89&&job!='healer'&&!a.far){
    let healer=w.folk.find(q=>q.role=='healer'&&q.hp>0)
    if(healer&&dist(a,healer)<2){a.inCare=true;a.task='Receiving care';a.yaw=turn(a.yaw,planar(a,healer),dt*3)}
-   else if(motion(w,a,dt,v(-3.78,0,-4.32),'Seeking treatment',1.7,1.06)&&!healer)a.hp=min(92,a.hp+dt*1.8)
+   else if(motion(w,a,dt,v(-3.78,0,-4.32),'Seeking treatment',healer?1.7:3.6,1.06)&&!healer){a.hp=min(92,a.hp+dt*1.8);a.task='Tending the wound himself';a.action='sew';a.start=t-(t%2.6);a.duration=2.6}
    return
  }
  if(job=='healer'){
@@ -670,7 +677,7 @@ function think(w,a,dt){
     return
    }
  }
- if(a.chat?.until>t&&!a.carry&&!a.dish&&a.seat<0&&!a.work&&['guard','soldier','una','courier','merchant','healer'].includes(job)){
+ if(a.chat?.until>t&&!a.carry&&!a.dish&&a.seat<0&&!a.work&&['guard','soldier','una','courier','merchant','healer'].includes(job)&&!a.visit){
    const other=w.folk.find(b=>b.id===a.chat.with)
    if(other){a.look=v(other.x,other.y+1.55,other.z);a.yaw=turn(a.yaw,planar(a,other),dt*4);a.action='idle';a.task='Talking to '+other.name;return}
  }

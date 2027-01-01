@@ -1,4 +1,4 @@
-import {armoury,useArms,swordName,swordAway,GOODS,KEEPERS,stockOf,priceOf,hasGood,give,offers,owned,pack,consume,armsTier,bite,bowPower,armour} from './shops'
+import {keeperOf,armoury,useArms,swordName,swordAway,GOODS,KEEPERS,stockOf,priceOf,hasGood,give,offers,owned,pack,consume,armsTier,bite,bowPower,armour} from './shops'
 import {purse,pay,earn} from './money'
 import {arrowsLeft} from './bow'
 import {wearing,wearRole,toggle,usual,DYES} from './wardrobe'
@@ -145,7 +145,7 @@ export function showStore(P,arg={}){
 }
 const compare=(w,id)=>{const s=w.s,t=GOODS[id].tier;if(t){const own=armsTier(s,t[0]),base={sword:27,axe:34,bow:56}[t[0]],at=n=>round(base*(t[0]==='axe'?1+.34*n:t[0]==='sword'?[1,1.25,1.5][n]:[1,1.33,1.67][n])),d=at(t[1])-at(own);return [['Attack',at(own)+' → '+at(t[1]),d]]}if(id==='plate'||id==='helm'){const a=round((1-armour(s))*100),b=a+(owned(s)[id]?0:id==='plate'?33:12);return [['Armour',a+' % → '+b+' %',b-a]]}return []}
 export function showShop(P,arg={}){
- const g=P.g,w=g.w,s=w.s,o=arg.o||s.actors.find(a=>a.id===P.keeper);P.keeper=o.id;const k=KEEPERS[o.id],keep=arg.keep?scrolls(P.root):null,again=()=>showShop(P,{o,keep:1}),stock=stockOf(s,o.id),sale=offers(w,o)
+ const g=P.g,w=g.w,s=w.s,o=arg.o||s.actors.find(a=>a.id===P.keeper);P.keeper=o.id;const k=KEEPERS[keeperOf(o)],keep=arg.keep?scrolls(P.root):null,again=()=>showShop(P,{o,keep:1}),stock=stockOf(s,keeperOf(o)),sale=offers(w,o)
  if(g.stand?.of!==o){g.stand=speaker(w,o);g.stand.of=o;g.stand.sx=.24;g.stand.talk=0}
  P.header(k.title,o.name);coins(w);const {left,mid,right}=grids(P.root),goods=k.sells.map(id=>({id,pic:id,name:GOODS[id].name,type:typeOf(id),what:GOODS[id].what,tale:tale[id]||'',rank:rank(id,GOODS[id].price),n:stock[id],price:priceOf(w,o,id),has:hasGood(w,id)}))
  const mine=bag(w).filter(q=>!sale.some(e=>e.key===q.id)),sell=sale.map(e=>({id:'sell:'+e.key,pic:e.pic,name:e.name,type:'To sell',what:'',tale:tale[e.key]||'',n:e.n,price:e.price,e})),both=[...goods,...sell]

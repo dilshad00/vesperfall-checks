@@ -22,6 +22,9 @@ export const GARDEN={x0:40,x1:48,z0:-.2,z1:3.6}
 // Newhollow, in the forest west of Bellwick. Its houses go up one after another
 // while the game is played; s.hollow remembers how far each one is.
 export const HOLLOW={x:-52,z:24,y:1.25}
+// The hospital stands on level ground cut into the hill between Newhollow and Bellwick (hospital.js).
+export const HOSPITAL={x:-38,z:44,y:1.25}
+const inWard=(x,z)=>x>-62&&x<-14&&z>20&&z<76?hypot(max(0,abs(x-HOSPITAL.x)-7.6),max(0,abs(z-HOSPITAL.z)-10.4)):99
 export const plots=[
  {id:'new0',x:-62.5,z:24,angle:PI/2,type:'wood0',title:'Hask’s house'},
  {id:'new1',x:-52,z:35,angle:PI,type:'wood1',title:'Dunstan and Maren’s house'},
@@ -42,7 +45,7 @@ export const iceAt=(s,x,z)=>{for(const i of s.ice||[])if(i.till>s.time&&hypot(x-
 const inHollow=(x,z,r)=>hypot(x-HOLLOW.x,z-HOLLOW.z)<r
 // Paved ground of the school yard, and the pond in its kerb.
 export const paved=(x,z)=>onCrag(x,z)&&(hypot(x-PRACTICE.x,z-PRACTICE.z)<6.2||hypot(x-POND.x,z-POND.z)<POND.r+.75)
-export const onPlot=(x,z)=>outsideOf(x,z)>90?built(x,z):x>0?paved(x,z)||x<23&&onInn(x,z):x<-64&&x>-100&&onLane(x,z)||x<-34&&x>-70&&plots.some(p=>abs(x-p.x)<4.3&&abs(z-p.z)<4.3)
+export const onPlot=(x,z)=>outsideOf(x,z)>90?built(x,z):x>0?paved(x,z)||x<23&&onInn(x,z):x<-64&&x>-100&&onLane(x,z)||x<-30&&x>-46&&z>34&&z<53&&abs(x-HOSPITAL.x)<5.9&&abs(z-HOSPITAL.z)<8.6||x<-34&&x>-70&&plots.some(p=>abs(x-p.x)<4.3&&abs(z-p.z)<4.3)
 // The paving of Goldleaf Lane, the ways to its doors, the forge yard, the houses.
 export const onLane=(x,z,m=0)=>z>LANE.z0-1-m&&z<LANE.z1+1.4+m&&abs(x-laneX(z))<2.85+m||LANE.houses.some(h=>h.type==='chapel'?abs(x-h.x)<3.2+m&&abs(z-h.z)<6.6+m:abs(x-h.x)<3.1+m&&abs(z-h.z)<3.1+m||abs(z-h.z)<.9+m&&(x-h.x)*(x-laneX(z))<0||h.type==='smithy'&&abs(x-h.x-.4)<3.6+m&&z<h.z&&z>h.z-9.4-m)
 const onInn=(x,z)=>x>5.6&&x<14.2&&z>-3&&z<8.1||x>13.8&&x<20.3&&z>2.8&&z<10.2
@@ -75,6 +78,7 @@ export const PITS=[[14,19,4,9]]
 const lone=(x,z,r)=>LONE.find(q=>abs(x-q.x)<r&&abs(z-q.z)<r&&hypot(x-q.x,z-q.z)<r)
 export const homes=[
  ...LONE.map(({y,...q})=>q),...LANE.houses,
+ {id:'hospital',x:HOSPITAL.x,z:HOSPITAL.z,angle:PI,type:'hospital',title:'Hospital of Saint Alder'},
  {id:'farm',x:45,z:10,angle:PI/2,type:'farm',title:'Harrow Farm'},
  {id:'barn',x:47,z:23.5,angle:PI/2,type:'barn',title:'The barn'},
  {id:'mill',x:64,z:33,angle:PI,type:'mill',title:'Windmill'},
@@ -132,7 +136,7 @@ const ways=[
  [[54,18.4,1.55],[55,28.5,1.55],[64,29.2,1.55]],
  [[-50,4.4,1.25],[-51.4,-2,1.3],[-50,-9.4,1.35]],
  [[-52,4.3,1.3],[-52.5,11,1.27],[-52,20,1.25]],
- [[-52,21,1.25],[-58.4,24,1.25]],[[-62.5,28.4,1.25],[-68,27,1.2],[-75,25.6,1.2],[-81,25.4,1.2]],[[-52,24.5,1.25],[-56.5,28.6,1.25],[-62.5,28.4,1.25]],[[-52,27,1.25],[-52,30.6,1.25]],[[-50,24.5,1.25],[-45,25.5,1.25]],[[-52.4,14.2,1.25],[-57.6,14.2,1.25]],
+ [[-52,21,1.25],[-58.4,24,1.25]],[[-62.5,28.4,1.25],[-68,27,1.2],[-75,25.6,1.2],[-81,25.4,1.2]],[[-52,24.5,1.25],[-56.5,28.6,1.25],[-62.5,28.4,1.25]],[[-52,27,1.25],[-52,30.6,1.25]],[[-51,26.5,1.25],[-47.6,31.4,1.25],[-41.5,32.4,1.25],[-38,33,1.25],[-38,35.4,1.25]],[[-50,24.5,1.25],[-45,25.5,1.25]],[[-52.4,14.2,1.25],[-57.6,14.2,1.25]],
  [[7.6,47.6,5.7],[11.5,49.6,9.6],[16.5,52.5,13.6],[24,53.6,17.3],[31,55.2,17.5],[36,59,17.5],[42,62,17.5]],[[33,61,17.5],[33.6,70,17.5]],
  [[-70,2.6,1.4],[-78,-1,1.2],[-83,-4.4,1.1]],
  [[-3,-65.8,32.6],[-12,-66.8,33.6],[-21,-70,35.4],[-30,-76,38.6],[-40,-81,41.6],[-52,-87,44],[-66,-92,45.5],[-80,-97,47.4],[-94,-104,50],[-108,-114,53],[-118,-121,55],[-124,-125,55.5]],
@@ -179,6 +183,7 @@ export const craggy=(x,z)=>x>5.5&&x<44&&z>-68.5&&z<-44||x>28&&x<44&&z>-94&&z<=-6
 export function shapeLand(x,z,y){
  if(x>-52&&x<34){const q=lone(x,z,10.5);if(q)y=lerp(q.y,y,smooth(4.9,10.5,hypot(x-q.x,z-q.z)))}
  if(x>2&&x<24&&z>-7&&z<14){const l=innGround(x,z),e=x>14.8?1.5:3;if(l<e)y=lerp(0,y,smooth(0,e,l))}
+ {const l=inWard(x,z);if(l<12)y=lerp(HOSPITAL.y,y,smooth(0,12,l))}
  if(far(x,z))return cragLand(x,z,y)
  const c=hypot(x-CLEARING.x,z-CLEARING.z);if(c<17)y=lerp(CLEARING.y,y,smooth(7,17,c))
  const e=hypot(x-RING.x,z-RING.z);if(e<16)y=lerp(RING.y,y,smooth(8,16,e))
@@ -214,6 +219,7 @@ export const swept=(x,z)=>outsideOf(x,z)>90&&siteAt(x,z,-1.5)?true:(beckAt(x,z)?
 export function openGround(x,z){
  if(outsideOf(x,z)>60){const l=lakeNear(x,z);if(l&&l.d<1.12)return true}
  {const s=beckAt(x,z);if(s&&s.e<1.5)return true}
+ if(inWard(x,z)<.8)return true
  if(lone(x,z,5.6)||x>2&&x<24&&innGround(x,z)<1.3)return true
  if(inLane(x,z)<1&&(z>LANE.z0-3&&z<LANE.z1+3&&abs(x-laneX(z))<4.2||LANE.houses.some(h=>abs(x-h.x)<5.4&&abs(z-h.z)<(h.type==='chapel'?7.4:4.6)||h.type==='smithy'&&abs(x-h.x)<5&&z<h.z&&z>h.z-10.5)))return true
  if(far(x,z))return false
@@ -261,6 +267,7 @@ export const placeName=(x,z)=>{
  if(outsideOf(x,z)>90){const q=siteAt(x,z,8);if(q)return q.name}
  if(inLane(x,z)<2)return 'Goldleaf Lane'
  if(hypot(x-CLEARING.x,z-CLEARING.z)<13)return 'Hunter’s Clearing'
+ if(inWard(x,z)<3)return 'Hospital of Saint Alder'
  if(inHollow(x,z,20))return 'Newhollow'
  if(inRing(x,z,13))return 'The Hollow Stones'
  if(onCrag(x,z)&&crag(x,z)<9)return 'The Glass School'

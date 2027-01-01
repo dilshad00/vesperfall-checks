@@ -1,0 +1,20 @@
+// Nobody's work stays undone: who takes over, how long it takes, and that it is given back.
+//   node testing/sim.mjs testing/offices.js <healer|king|soldier|mage|craft>
+import {strict as assert} from 'node:assert'
+import {World} from '../world'
+import {dist} from '../core'
+import {faceKey} from '../body'
+import {keeperOf,KEEPERS} from '../shops'
+const on=k=>!process.argv[3]||process.argv[3]===k,get=(w,id)=>w.s.actors.find(a=>a.id===id)
+const make=()=>{const w=new World();w.s.safe=true;w.p.mount=false;w.s.clock=9;w.s.weather={kind:'clear',until:1e9,count:0};w.beasts=[];w.warp(40,-20,0,0);return w}
+const kill=(w,id)=>{const a=get(w,id);Object.assign(a,{hp:0,buried:true,fall:null,diedAt:0});w.folk=w.folk.filter(b=>b!==a);w.folkChanged=true;return a}
+const go=(w,t,stop)=>{for(let k=0;k<t*60;k++){w.halt=0;w.beasts=[];w.p.hp=100;if(w.s.clock>17)w.s.clock=9;w.step(1/60);if(k%15===0&&stop?.())return k/60}return null}
+const next=(w,id)=>w.s.actors.find(a=>a.was&&a.hp>0&&a.trade===id),seen=(w,id,set)=>{const V=w.s.vacant?.[id],b=V?.who&&get(w,V.who);if(b?.office)set.add(b.task)}
+const check=(w,id,role,t,what)=>{const b=next(w,id);assert.ok(b,'nobody took over from '+id+' '+JSON.stringify(w.s.vacant?.[id]));assert.equal(b.role,role);assert.ok(t!=null);assert.ok(!b.office);assert.ok(faceKey(b).startsWith(role+'%'),faceKey(b));console.log(id+':',b.name,'is the new',role,'after',t.toFixed(0),'s;',[...what].join(', '));return b}
+if(on('healer')){const w=make();kill(w,'rin');const hurt=w.folk.filter(a=>['una','bram','orr'].includes(a.id));for(const a of hurt)a.hp=62;const S=new Set(),t=go(w,160,()=>{seen(w,'rin',S);return next(w,'rin')}),b=check(w,'rin','healer',t,S);assert.ok(t<110,'too long '+t);assert.ok(S.size>=3);const u=go(w,140,()=>hurt.every(a=>a.hp>=89||a.hp<=0));assert.ok(u!=null,'still hurt: '+hurt.map(a=>a.name+' '+a.hp.toFixed(0)+' '+a.task).join(', '));assert.equal(keeperOf(b),'rin');assert.ok(KEEPERS.rin);console.log('PASS healer, all well after',u.toFixed(0),'s more')
+ // The dead one comes back: the place is given back, face and all.
+ const a=get(w,'rin');Object.assign(a,{hp:100,buried:false});w.folk.push(a);const old=b.was.role;go(w,3);assert.ok(!b.was&&b.role===old,'keeps the place');JSON.parse(w.snapshot());console.log('PASS given back')}
+if(on('king')){const w=make(),a=kill(w,'mael'),S=new Set();let lords=0,crown=0;const t=go(w,420,()=>{seen(w,'mael',S);lords=Math.max(lords,w.folk.filter(b=>b.office?.as==='council').length);if(w.crownAt)crown++;return next(w,'mael')});const b=check(w,'mael','king',t,S);assert.ok(lords>=2,'no council');assert.ok(crown>2,'no crown');go(w,3);assert.ok(w.folk.filter(q=>q.task==='Kneeling before the new king').length>=2,'nobody kneels');go(w,60);assert.ok(dist(b,a.home)<1.5,'he does not sit on the throne '+b.x+' '+b.z+' '+b.task);assert.ok(!w.folk.some(q=>q.office));console.log('PASS king:',lords,'in the council')}
+if(on('soldier')){const w=make();kill(w,'tomas');kill(w,'hale');const S=new Set(),t=go(w,420,()=>{seen(w,'tomas',S);seen(w,'hale',S);return next(w,'tomas')&&next(w,'hale')});check(w,'tomas','soldier',t,S);check(w,'hale','soldier',t,S);assert.ok([...S].some(q=>/Kneel/.test(q))&&[...S].some(q=>/fight/.test(q)));console.log('PASS soldiers')}
+if(on('mage')){const w=make();for(const id of ['ansel','ysolde','corbin','thane'])kill(w,id);const S=new Set();const t=go(w,420,()=>{for(const id of ['ansel','ysolde','corbin','thane'])seen(w,id,S);return ['ansel','ysolde','corbin','thane'].some(id=>next(w,id))});const id=['ansel','ysolde','corbin','thane'].find(id=>next(w,id));assert.ok(id,'nobody learns '+JSON.stringify(w.s.vacant));check(w,id,get(w,id).role,t,S);assert.ok([...S].some(q=>/Reading/.test(q))&&[...S].some(q=>/spell/.test(q)));console.log('PASS mage')}
+if(on('craft')){const w=make();kill(w,'hob');const S=new Set(),t=go(w,420,()=>{seen(w,'hob',S);return next(w,'hob')}),b=check(w,'hob','monger',t,S);const u=go(w,60,()=>/catch/.test(b.task));assert.ok(u!=null,'he does not work: '+b.task);const q=new World(JSON.parse(w.snapshot())),c=next(q,'hob');assert.ok(c&&c.role==='monger');console.log('PASS craft')}
