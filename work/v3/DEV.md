@@ -802,3 +802,12 @@ The project now lives in E:/MY GAME under git. The Codex folder is an untouched 
 - painted.js: art/icons.webp, 10 x 8 cells, made with the owner's Codex (prompts and sheets in E:/ClaudeData/work/icons125). art(name) for buttons, paintInto() for canvases; cloth is dyed there. Things without a cell are still drawn from their models.
 - wheel.js: GROUPS. Buttons of a group have data-spell and data-sub.
 - Tests: brand stay|strike|crowd|bag|cost; wheel, bowtouch and bagpage now run with the phone pages. Pictures: brand_<stand|hand|swing|throw|crowd|lift>_<near|side|play|eye>[_night].
+
+## 12.6: Ascendant, one worthy person
+
+- ascend.js, tool 20: a hero's powers after reference/fight-powers-2027-01-01.mp4. p.broom={sky:true} is the flight, so the camera and all that asks for p.broom knows it; skyFly() moves, skyAct() says which pose (fight.js, all acts beginning with sky), a.sky tilts the body. skyHit() chooses: fists under 4.4 m, diving strike above 16 m/s, else palm shots; held attack is skycharge, then skybeam (stepSky). blink() leaves p.glide for the camera, p.unseen and p.untouched.
+- w.sky holds everything that is only looked at ({kind,born,life}), w.comets the shots, w.beam the beam. Ribbon kinds 13 to 17 and puff kind 10 (soft white vapour) belong to it. drawAura() runs in drawTraveller with the bones as drawn.
+- liftUp()/carry()/setDown(): somebody in his arms (a.lifted, a.abed='sky').
+- worthy.js: theWorthy(s) is one single person (s.worthy), the best heart without any case; another one when that one dies or does wrong. People hear the sword from 70 m and leave their work.
+- A new game has no bow (s.bowless): page checks that want one have to buy it first.
+- Tests: ascend <part>, brand notice. Pictures: hero_<leap|hover|race|blink|shots|fists|star|beam|shatter|skid|slam|carry>_<play|side>.

@@ -192,8 +192,8 @@ function impact(w,p,S,foe){
 // A white ring, red strokes crossed over it, and what was there hangs in the air as splinters.
 function shatter(w,o,c,dir){
  const p=w.p,pow=strength(w.s,'storm'),foe=!o.kind&&['bandit','wraith','wolf'].includes(o.role)||o.undead||o.kind,strong=o.kind&&(o.maxHP||0)>260;harm(w,o,strong?150*pow:9999,dir,c,0)
- const big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2):1;see(w,{kind:'shards',p:c.clone(),dir:dir.clone(),life:2.5,n:w.heavy?260:520,S:big,seed:w.number%977,floor:w.land.floor(c.x,c.z)});see(w,{kind:'bloom',p:c.clone(),S:3.3*big,life:.26});see(w,{kind:'flood',p:c.clone(),life:.24});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:.42,band:16,w:.17});sparks(w,c,30,1.35,14);sparks(w,c,12,1.1,12);flash(w,c,dir,1.3,1)
- burstOfAir(w,c,dir,1.5);shock(w,c,.3,'player');w.fx('shatter',c,0);w.fx('boom',c,0);w.fx('thunder',c,0);w.halt=.17;shake(w,.95);w.kick=1;w.jolt=max(w.jolt||0,.5);w.hook.vibrate?.(75);w.event('shattered',o.id||o.kind)
+ const big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2):1;see(w,{kind:'shards',p:c.clone(),dir:dir.clone(),life:2.5,n:w.heavy?360:760,S:big,seed:w.number%977,floor:w.land.floor(c.x,c.z)});see(w,{kind:'bloom',p:c.clone(),S:2.3*big,life:.24});see(w,{kind:'flood',p:c.clone(),life:.2});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:.42,band:16,w:.17});sparks(w,c,30,1.35,14);sparks(w,c,12,1.1,12);flash(w,c,dir,1.3,1)
+ burstOfAir(w,c,dir,1.5);shock(w,c,.3,'player');w.fx('shatter',c,0);w.fx('boom',c,0);w.fx('thunder',c,0);w.halt=.12;shake(w,.95);w.kick=1;w.jolt=max(w.jolt||0,.5);w.hook.vibrate?.(75);w.event('shattered',o.id||o.kind)
  // Robbers, beasts and ghosts are gone with it. Others leave a body behind, for those who will miss them.
  if(o.hp<=0&&foe){if(o.kind)w.beasts=w.beasts.filter(q=>q!==o);else{o.fall=null;o.tumble=null;o.gone=true;o.zone=9;w.folk=w.folk.filter(q=>q!==o);w.folkChanged=true}}
  const b=p.broom;if(b){p.vx-=dir.x*6;p.vz-=dir.z*6;p.vy+=1.5}
@@ -264,8 +264,8 @@ export function drawSky(w,r){
    const g=q.tall?1:k;for(let i=0;i<(q.tall?7:3);i++)r.puff(q.p.x,q.p.y+(q.tall?.8+i*1.9:.45+.6*i),q.p.z,(q.tall?1.3:.75)*q.S*(.8+.4*u),0,q.tall?5:6,0,0,.5*k*k*g,9)}
   else if(q.kind==='threads'){const c=rng(q.seed);for(let i=0;i<16;i++){const a=c()*TAU,rad=q.S*(.3+.8*c()),h=3+5*c(),b=(c()-.5)*1.4;r.ribbon(Array.from({length:7},(_,j)=>{const s=j/6;return {x:q.p.x+cos(a)*rad*(1+b*s*s),y:q.p.y+h*s*smooth(0,.3,u)+u*1.5,z:q.p.z+sin(a)*rad*(1+b*s*s),w:.03+.05*s,a:.5*k*sin(PI*min(1,s+.08))}}),1)}}
   else if(q.kind==='slash'){const d=X.clone().multiplyScalar(cos(q.a)).addScaledVector(Y,sin(q.a)),L=q.S*(.55+.45*smooth(0,.2,u)),a=k**.7;for(const [W,A] of [[1,1.35],[3.2,.3]])r.ribbon([-1,-.4,0,.4,1].map((f,i)=>({x:q.p.x+d.x*f*L,y:q.p.y+d.y*f*L,z:q.p.z+d.z*f*L,w:q.w*W*[.15,.75,1,.75,.15][i]*(1-.55*u),a:A*a})),q.band)}
-  else if(q.kind==='bloom'){const rad=q.S*(.35+.75*Math.sqrt(u));circle(r,q.p,X,Y,rad,q.S*.34*(1-.5*u),1.6*k**.6,12,44);r.puff(q.p.x,q.p.y,q.p.z,rad*1.7,0,0,0,0,1.5*k,9)}
-  else if(q.kind==='flood'){r.puff(q.p.x,q.p.y,q.p.z,15,0,6,0,0,1.1*k,9);r.puff(q.p.x,q.p.y,q.p.z,7,0,6,0,0,.9*k,9)}
+  else if(q.kind==='bloom'){const rad=q.S*(.35+.75*Math.sqrt(u));circle(r,q.p,X,Y,rad,q.S*.3*(1-.5*u),1.5*k**.7,12,44);r.puff(q.p.x,q.p.y,q.p.z,rad*1.25,0,6,0,0,.8*k,9)}
+  else if(q.kind==='flood'){r.puff(q.p.x,q.p.y,q.p.z,13,0,6,0,0,.62*k,9);r.puff(q.p.x,q.p.y,q.p.z,6,0,6,0,0,.4*k,9)}
   else if(q.kind==='splash'){const [A,B]=across(q.n);circle(r,q.p,A,B,q.S*(.3+u),.07,1.1*k,13,40,6,q.seed);circle(r,q.p.clone().addScaledVector(q.n,-.35),A,B,q.S*(.2+.75*u),.16,.4*k,17,36);r.puff(q.p.x,q.p.y,q.p.z,q.S,0,5,0,0,.8*k,9)}
   else if(q.kind==='dots'){const c=rng(q.seed),L=q.a.distanceTo(q.b),n=min(70,Math.round(L*1.6)),d=sub(q.b,q.a).normalize();for(let i=0;i<n;i++){if(c()<u*.9)continue;const s=(i+c())/n*L,o=.05+.25*u,x=q.a.x+d.x*s+(c()-.5)*o,y=q.a.y+d.y*s+(c()-.5)*o+.25*u*(c()-.3),z=q.a.z+d.z*s+(c()-.5)*o,l=.1+.16*c();r.ribbon([0,1].map(f=>({x:x+d.x*l*f,y:y+d.y*l*f,z:z+d.z*l*f,w:.016,a:1.1*k})),13)}}
   else if(q.kind==='shards')shards(r,q,age,u,eye)
@@ -279,10 +279,10 @@ export function drawSky(w,r){
 // Thrown out at once, caught by the air, and then they hang and drift, turning and flashing.
 function shards(r,q,age,u,eye){
  const c=rng(q.seed),n=q.n,k=smooth(1,.72,u),g=(1-Math.exp(-5.2*age))/5.2,near=max(1,q.p.distanceTo(eye)/7);if(near>9)return
- for(let i=0;i<n;i++){const a=c()*TAU,h=c()*2-1,f=Math.sqrt(1-h*h),far=c(),s=(far<.16?26+22*c():2+11*far)*q.S,x0=(c()-.5)*.5*q.S,y0=(c()-.5)*1.7*q.S,z0=(c()-.5)*.5*q.S,life=.45+.55*c(),sz=(.012+.03*c()*c())*near*(far<.16?.8:1),spin=c()*99;if(u>life)continue
+ for(let i=0;i<n;i++){const a=c()*TAU,h=c()*2-1,f=Math.sqrt(1-h*h),far=c(),s=(far<.14?24+20*c():1.5+7.5*far)*q.S,x0=(c()-.5)*.5*q.S,y0=(c()-.5)*1.7*q.S,z0=(c()-.5)*.5*q.S,life=.45+.55*c(),sz=(.02+.045*c()*c())*near*(far<.14?.7:1),spin=c()*99;if(u>life)continue
   const vx=cos(a)*f*s+q.dir.x*s*.45,vy=h*s*.8+1.4,vz=sin(a)*f*s+q.dir.z*s*.45,x=q.p.x+x0+vx*g,z=q.p.z+z0+vz*g;let y=q.p.y+y0+vy*g+.16*age*sin(spin)-.32*max(0,age-.9)**2;if(y<q.floor+.02)y=q.floor+.02
   // While it still flies it is a stroke; later a splinter that glitters.
-  const fly=Math.exp(-5.2*age)*.05,tw=.45+.55*abs(sin(spin+age*(4+6*c()))),e=.7+.6*c(),lx=vx*fly+sin(spin+age*3)*sz*e,ly=vy*fly+cos(spin*1.7+age*2)*sz*e,lz=vz*fly+cos(spin+age*3)*sz*e;r.ribbon([{x:x-lx,y:y-ly,z:z-lz,w:sz*.75,a:k*tw},{x:x+lx,y:y+ly,z:z+lz,w:sz*.6,a:1.25*k*tw}],i%9?14:16)}
+  const fly=Math.exp(-5.2*age)*.05,tw=.45+.55*abs(sin(spin+age*(4+6*c()))),e=.7+.6*c(),lx=vx*fly+sin(spin+age*3)*sz*e,ly=vy*fly+cos(spin*1.7+age*2)*sz*e,lz=vz*fly+cos(spin+age*3)*sz*e;r.ribbon([{x:x-lx,y:y-ly,z:z-lz,w:sz*.75,a:.8*k*tw},{x:x+lx,y:y+ly,z:z+lz,w:sz*.6,a:.95*k*tw}],i%11?14:16)}
 }
 // On the body as it is drawn: light that burns in both hands, lines of it along his clothes, and the four
 // threads he draws through the sky. B: the bones of the figure.
