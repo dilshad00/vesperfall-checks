@@ -43,7 +43,7 @@ export function marvelMind(w,a,dt,walk){
  // To the sword, both hands on the grip, and pull.
  if(m.at==null){
   const g=gripOf(q,-.02),l=hypot(a.x-g.x,a.z-g.z)||1,ux=(a.x-g.x)/l,uz=(a.z-g.z)/l
-  if(walk(w,a,dt,v(g.x+ux*.47,0,g.z+uz*.47),'Going to lift the sword',.13,1.05)||l<.56&&t-m.start>6){m.at=t;m.home={p:q.p.clone(),f:q.f.clone(),th:q.th};m.good=worthy(w.s,a);q.by=a.id}
+  if(walk(w,a,dt,v(g.x+ux*.47,0,g.z+uz*.47),'Going to lift the sword',.13,1.05)||l<.56&&t-m.start>6){m.at=t;m.shock=m.greeted=false;m.home={p:q.p.clone(),f:q.f.clone(),th:q.th};m.good=worthy(w.s,a);q.by=a.id}
   else if(t-m.start>16){m.as='look';m.tried=true;m.there=false}
   return true
  }
