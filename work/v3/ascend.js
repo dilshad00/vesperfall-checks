@@ -1,7 +1,8 @@
 import {v,at,add,sub,mul,xf,sin,cos,abs,min,max,clamp,lerp,hypot,atan2,smooth,approach,turn,angleDiff,dist,planar,rng,floor,PI,TAU,Quaternion,Matrix4} from './core'
 import {acts} from './fight'
 import {begin,share,bodyLine} from './blade'
-import {bounds,leaveBroom} from './broom'
+import {bounds,leaveBroom,roofAt} from './broom'
+import {blowWalls,foreseeWalls} from './destroy'
 import {shore} from './layout'
 import {shake,tremble} from './combat'
 import {hostile} from './citizens'
@@ -14,6 +15,8 @@ import {wear,reeling} from './poise'
 import {shock} from './shock'
 import {cloud,explode} from './blast'
 import {breakRock,isRock,quarried} from './quarry'
+import {blowWorks} from './works'
+import {blowStones} from './breaking'
 import {flash,embers,dust} from './strikefx'
 import {crater} from './dirt'
 import {hurt} from './things'
@@ -98,9 +101,10 @@ export function skyFly(w,dt,input){
  else if(s?.foe&&alive(s.foe)){const c=heart(s.foe),o=v(c.x-p.x,0,c.z-p.z);if(o.lengthSq()<.01)o.set(sin(b.yaw),0,cos(b.yaw));o.normalize();const to=v(c.x-o.x*1.02-p.x,c.y-1.16-p.y,c.z-o.z*1.02-p.z),d=to.length();want.addScaledVector(to,min(13,20/max(.1,d)));pull=14}
  p.vx=approach(p.vx,want.x,pull,dt);p.vy=approach(p.vy,want.y,pull,dt);p.vz=approach(p.vz,want.z,pull,dt)
  const out=p.x-shore(p.z)-150;if(out>0){p.vx=min(p.vx,-out*.4);if((w.until||0)<t)w.say('Only sea lies out there.',2)}
- // ---- the solid world
- const px=p.x,pz=p.z,go=hypot(p.vx,p.vz)*dt,n=max(1,Math.ceil(go/.3));let moved=0;for(let i=0;i<n;i++)moved+=w.space.move(p,p.vx*dt/n,p.vz*dt/n,.32)
- let under=bounds(w,p.x,p.z,p.y);if(under.low-p.y>2.4){p.x=px;p.z=pz;moved=0;under=bounds(w,px,pz,p.y)}
+ // ---- the solid world. At speed there is none: what stands in his way breaks, and he flies on.
+ ram(w,b,race,dt);const pierce=t<(b.pierce||0)
+ const px=p.x,pz=p.z,go=hypot(p.vx,p.vz)*dt,n=max(1,Math.ceil(go/.3));let moved=0;if(pierce){p.x+=p.vx*dt;p.z+=p.vz*dt;moved=go}else for(let i=0;i<n;i++)moved+=w.space.move(p,p.vx*dt/n,p.vz*dt/n,.32)
+ let under=pierce?ground(w,p):bounds(w,p.x,p.z,p.y);if(!pierce&&under.low-p.y>2.4){p.x=px;p.z=pz;moved=0;under=bounds(w,px,pz,p.y)}
  const V=hypot(hypot(p.vx,p.vy),p.vz)
  if(go>.1&&moved<go*.45){if(V>17&&t-(b.bumped||-9)>.4){b.bumped=t;const d=v(p.vx,p.vy,p.vz).normalize(),c=v(p.x+d.x*.5,p.y+1,p.z+d.z*.5);flash(w,c,d.clone().multiplyScalar(-1),1.3);dust(w,c,d.clone().multiplyScalar(-1),2);see(w,{kind:'shell',p:c,S:1.6,life:.35});w.fx('thump',c,8);shake(w,.5);w.hook.vibrate?.(45);if(b.strike){land(w,b.strike.foe,false);return}}p.vx*=.3;p.vz*=.3;b.boost*=.4}
  const fall=-p.vy;p.y+=p.vy*dt;const ceiling=under.low+95;if(p.y>ceiling){p.y=approach(p.y,ceiling,4,dt);p.vy=min(p.vy,0)}
@@ -132,6 +136,27 @@ export function skyFly(w,dt,input){
  p.stamina=min(100,p.stamina+12*dt);p.mana=min(100,p.mana+(w.s.chimed?14.68:8.5)*dt);w.focus=null;w.glow=null;if(b.carry)carry(w)
 }
 function stepBlow(w,s){const p=w.p,A=acts[s.act],u=share(w,s);if(!A){p.swing=null;return}if(A.let!=null&&u>=A.let&&!s.hit){s.hit=true;release(w,s)}if(u>=1||s.next&&u>=(A.let??.4)+.22){const more=s.next;p.swing=null;if(more)skyHit(w)}}
+// Trees, rocks, walls, roofs, furniture: looked for a few steps ahead, broken just before he is there.
+const RAM=17
+const ground=(w,p)=>{const q=waterNow(p.x,p.z),g=w.land.ground(p.x,p.z);return {low:q&&q.y>g?q.y:g,high:1e9,water:q&&q.y>g?q:null}}
+function ram(w,b,race,dt){
+ const p=w.p,t=w.s.time,V=Math.hypot(p.vx,p.vy,p.vz);if(V<RAM||b.carry||!(race||b.strike||b.boost>.2)){
+  // Slower now, but still in the middle of a wall: first he comes out of it.
+  if(t<(b.pierce||0)&&V>3&&!w.space.free(p.x,p.z,.32))b.pierce=t+.1;return}
+ const d=v(p.vx,p.vy,p.vz).multiplyScalar(1/V),from=v(p.x,p.y+.95,p.z);if(w.number%9===0)foreseeWalls(w,from,v(p.vx,p.vy,p.vz),0,1.2)
+ let hit=0,at0=null;const reach=1.1+V*.05;for(let f=.2;f<reach;f+=.45){
+  const c=from.clone().addScaledVector(d,f);for(const o of w.space.around(c.x,c.z,.5)){
+   if(o.body||o.felled||!w.space.contact(c.x,c.z,c.y-.75,1.5,.5,o))continue
+   if(o.rad&&!o.stone&&!isRock(o)&&o.p){for(let i=0;i<5&&!o.felled;i++)w.timber.chop(o,p,8);hit=max(hit,1);at0??=c;b.pierce=t+.22;continue}
+   if(isRock(o)){if(!quarried(w.s,o.id))breakRock(w,o,true);hit=max(hit,2);at0??=c;b.pierce=t+.22;continue}
+   if(c.y<w.land.ground(c.x,c.z)+.15)continue;hit=max(hit,3);at0??=c;b.pierce=t+.3}
+  const roof=roofAt(w,c.x,c.z,c.y);if(roof&&c.y>roof.eave-.3&&c.y<roof.top+.4){hit=3;at0??=c;b.pierce=t+.3}
+  for(const o of w.loose?.near(c.x,c.z,1)||[])if(o!==w.hold?.b&&!o.gone&&!o.spec.scrap&&o.c.distanceTo(c)<1.1+o.rad*.5){const m=min(12,o.spec.mass);w.loose.kick(o,c,d.x*9*m,(d.y*9+3)*m,d.z*9*m);hurt(w,o,120,d);hit=max(hit,1);at0??=c}}
+ if(hit===3&&t-(b.broken||-9)>.05){b.broken=t;const c=at0.clone().addScaledVector(d,.4);blowWalls(w,c,.62,'player',d);blowWorks(w,c,.6);blowStones(w,c,.6)}
+ for(const o of [...w.folk]){if(o.hp<=0&&!o.fall||o===b.strike?.foe)continue;const c=heart(o);if(c.distanceTo(from)>1.5)continue;const e=v(d.x,0,d.z);if(e.lengthSq()<.01)e.set(1,0,0);e.normalize();if(hostile(w,o)&&!isChild(w.s,o)){if(t-(o.rammed||-9)>.6){Object.defineProperty(o,'rammed',{value:t,writable:true,configurable:true,enumerable:false});harm(w,o,70*strength(w.s,'storm'),e,c,60);send(o,e,9,6,w);hit=max(hit,1);at0??=c}}else if(o.hp>0&&!o.gust)o.gust={born:t,x:e.z,z:-e.x,strength:1}}
+ if(!hit||t-(b.crash||-9)<.09)return;b.crash=t;const big=hit>1;b.boost=max(.35,b.boost-(big?.05:.02));dust(w,at0,d.clone().multiplyScalar(-1),big?2.2:1.1);if(big)ringOfAir(w,at0,d);shake(w,big?.22:.1);w.kick=max(w.kick||0,big?.35:.2);w.fx(big?'crack':'split',at0,big?10:5);if(hit===3)w.fx('rumble',at0,0);w.hook.vibrate?.(big?45:22);w.event('rammed',hit)
+}
+const ringOfAir=(w,p,d)=>{const [X,Y]=across(d);see(w,{kind:'halo',p:p.clone(),X,Y,S:3.4,life:.35,band:1,w:.03,soft:.7})}
 // ------------------------------------------------------------- blink
 // He burns up in white and violet shreds, a soft ring runs out from it, violet smoke stays where he was; and
 // where the stick points, nine metres on, the pieces close up again to a man of light, who cools.
@@ -227,11 +252,15 @@ export function stepSky(w,dt,input={}){
   else if(t-d.born>READY){p.deed={...d,act:'skybeam',born:t,length:acts.skybeam.len,since:t};w.fx('kifire',p.eye,0);w.fx('boom',p.eye,0);shake(w,.22);w.kick=.45;w.glare=max(w.glare||0,.18);w.hook.vibrate?.(60);w.beam={born:t,tick:t,blast:t}
    const f=w.forward,c=v(p.x,p.y+1.2,p.z);burstOfAir(w,c,f,1.5);if(!w.silent&&p.y-w.land.floor(p.x,p.z)<1.2)ringOfDust(w,p.x,p.y,p.z,1.05,16)}
  }else if(d?.act==='skybeam'){
-  p.mana=w.s.cheats?.focus?p.mana:max(0,p.mana-16*dt);if(!want&&t-d.since>.55||p.mana<=0||p.guard){const q=w.beam;if(q?.a)see(w,{kind:'dots',a:q.a.clone(),b:q.b.clone(),life:1.3,seed:w.number});w.beam=null;p.deed={act:'skyease',born:t,length:acts.skyease.len,face:d.face,goal:p.yaw,k:0};return}
+  p.mana=w.s.cheats?.focus?p.mana:max(0,p.mana-16*dt);if(!want&&t-d.since>.55||p.mana<=0||p.guard){const q=w.beam;if(q?.end)nova(w,q.b,q.dir,1.9,0);if(q?.a)see(w,{kind:'dots',a:q.a.clone(),b:q.b.clone(),life:1.3,seed:w.number});w.beam=null;p.deed={act:'skyease',born:t,length:acts.skyease.len,face:d.face,goal:p.yaw,k:0};return}
   beam(w,dt)
  }else{w.beam=null;if(d?.act==='skyease'&&t-d.born>=d.length)p.deed=null}
 }
 // Nothing stands before it: people and beasts go to flakes, trees fall, rocks and walls burst, and it bores on.
+// What the beam does where it ends looks like nothing else in the game: no fire, no black cloud, but a bubble of
+// white and blue plasma that swells, tears open in rays and sinks into itself, a ring that runs over the ground,
+// blue smoke lit from within, and splinters of light sprayed back towards him.
+function nova(w,c,dir,S,n){if(w.silent)return;const g=w.land.floor(c.x,c.z);see(w,{kind:'nova',p:c.clone(),n:dir.clone(),S,life:S>1.5?1.25:.7,seed:(w.number*7+n*13)%991,ground:c.y-g<2.4*S?g+.07:null});see(w,{kind:'swarm',p:c.clone(),dir:dir.clone(),yaw:0,mode:3,share:min(1,.2*S+(S>1.5?.35:0)),S:.55+.45*S,life:1.5,floor:g})}
 // The beam has a voice of its own (sound.js), so its bursts are mute, and they do not shake the eye.
 function calmly(w,f){const keep=[w.p.shake,w.jolt,w.kick,w.glare],fx=w.fx,own=Object.hasOwn(w,'fx');w.fx=(k,...a)=>['boom','rumble','pop','thunder','land'].includes(k)?undefined:fx.call(w,k,...a);try{f()}finally{if(own)w.fx=fx;else delete w.fx;w.p.shake=keep[0];w.jolt=keep[1];w.kick=keep[2];w.glare=max(keep[3]||0,min(.12,w.glare||0))}}
 const WIDE=1.25
@@ -247,7 +276,7 @@ function beam(w,dt){
  if(hitO){if(hitO.rad&&isRock(hitO)&&!quarried(w.s,hitO.id))breakRock(w,hitO,true);else if(hitO.rad&&!hitO.stone&&!hitO.felled)for(let i=0;i<4&&!hitO.felled;i++)w.timber.chop(hitO,w.p,1)}
  for(const o of [...w.loose?.near(c.x,c.z,2.4)||[]])if(o!==w.hold?.b&&!o.gone&&o.c.distanceTo(c)<2.8)hurt(w,o,160*pow,q.dir)
  // Every quarter of a second it bursts where it ends, and eats its way into whatever is there.
- if(t-q.blast>.24){q.blast=t;const near=c.distanceTo(a)<5;calmly(w,()=>explode(w,c.clone().addScaledVector(q.dir,near?0:.35),near?.55:1.15,'player',q.dir.clone(),(q.n=(q.n||0)+1)%2===0));if(ground&&!w.s.zone&&w.land.deck(c.x,c.z)==null&&!waterNow(c.x,c.z))crater(w,c.x,c.z,1.15,.26);if(q.pool)splash(w,{x:c.x,z:c.z},2,q.pool.y)}
+ if(t-q.blast>.24){q.blast=t;const near=c.distanceTo(a)<5;calmly(w,()=>explode(w,c.clone().addScaledVector(q.dir,near?0:.35),near?.55:1.15,'player',q.dir.clone(),true));q.n=(q.n||0)+1;nova(w,c,q.dir,near?.5:.95+.25*(q.n%3===0),q.n);if(ground&&!w.s.zone&&w.land.deck(c.x,c.z)==null&&!waterNow(c.x,c.z))crater(w,c.x,c.z,1.15,.26);if(q.pool)splash(w,{x:c.x,z:c.z},2,q.pool.y)}
  w.hook.vibrate?.(18)
 }
 function comets(w,dt){
@@ -307,6 +336,7 @@ export function skyAct(w){
 export const flexOf=w=>{const f=w.p.broom?.flex;return f&&{side:f.side,arch:f.arch,sway:clamp(w.p.broom.speed/16,.25,1.15),t:w.s.time}}
 export function skyBody(w,q){const b=w.p.broom,o=bodySubject(w);return q?{...o,x:q.x,y:q.y+.05*sin(w.s.time*1.7)*(1-q.lean),z:q.z,yaw:b.yaw===o.yaw?q.yaw:o.yaw,sky:{pitch:q.pitch,roll:q.roll+q.spin,flex:flexOf(w)}}:o}
 // ------------------------------------------------------------- the picture
+const UX=v(1,0,0),UZ=v(0,0,1)
 const circle=(r,p,X,Y,rad,wide,a,kind,n=40,gaps=0,spin=0)=>{for(let g=0;g<(gaps||1);g++){const from=gaps?g/gaps+.03:0,to=gaps?(g+1)/gaps-.045*(1+g%2):1,m=max(6,Math.round(n*(to-from)));r.ribbon(Array.from({length:m+1},(_,i)=>{const b=(from+(to-from)*i/m)*TAU+spin,x=cos(b)*rad,y=sin(b)*rad;return {x:p.x+X.x*x+Y.x*y,y:p.y+X.y*x+Y.y*y,z:p.z+X.z*x+Y.z*y,w:wide*(gaps?sin(PI*clamp(i/m,.04,.96))**.35:1),a}}),kind)}}
 const across=n=>{const X=abs(n.y)>.92?v(1,0,0):v(n.z,0,-n.x).normalize();return [X,v().crossVectors(n,X).normalize()]}
 export function drawSky(w,r){
@@ -318,6 +348,17 @@ export function drawSky(w,r){
    if(q.mode===0){const f=smooth(0,.1,a)*(1-smooth(.9,2.3,a))*Math.min(1,.35+q.share);for(let i=0;i<5;i++){const c=(i-1.4)*.42*q.S;r.puff(q.p.x+q.dir.x*(c*.5+.5*a)+.2*sin(i*2.1+a),q.p.y+1.05*q.S+c,q.p.z+q.dir.z*(c*.5+.5*a)+.2*cos(i*1.7+a),(1+.35*a)*q.S,0,6,0,0,.5*f,9)}}}}
   // A short soft push of violet air, a thin ring that runs out and is gone: what a blow looks like from within.
   else if(q.kind==='puffed'){const [A,B]=across(q.n),rad=q.S*(.35+1.1*Math.sqrt(u));circle(r,q.p.clone().addScaledVector(q.n,.5*u),A,B,rad,.012,.55*k*k,14,36);circle(r,q.p.clone().addScaledVector(q.n,.2*u),A,B,rad*.6,.007,.4*k*k,13,30);r.puff(q.p.x,q.p.y,q.p.z,q.S*.55,0,2,0,0,.3*k*k,9)}
+  else if(q.kind==='nova'){
+   const S=q.S,far=max(1,q.p.distanceTo(eye)/22),B0=smooth(0,.28,u)*(1-.35*smooth(.45,1,u)),rad=2.5*S*(.25+.75*B0),g=(1-u)**1.5,c=rng(q.seed),[A,B]=across(q.n);
+   // The bubble: a bright rim that is seen from everywhere, and hoops that turn on it.
+   circle(r,q.p,X,Y,rad,.1*S*far*(1-.6*u),1.25*g,13,44);circle(r,q.p,X,Y,rad*.93,.5*S*(1-.5*u),.5*g,17,36);for(let i=0;i<4;i++){const a=i*.8+q.seed,h=v(sin(a),.5*cos(a*1.7),cos(a)).normalize(),[E,F]=across(h);circle(r,q.p,E,F,rad*.98,.03*S*far,.8*g,13,34,3+i%2,age*(5+i)+i)}
+   r.puff(q.p.x,q.p.y,q.p.z,rad*1.9,0,5,0,0,.85*g,9);r.puff(q.p.x,q.p.y,q.p.z,rad*.8,0,0,0,0,1.5*(1-u)**4,9);r.puff(q.p.x,q.p.y,q.p.z,rad*1.15,0,1,0,0,.6*g,9)
+   // Rays: long and thin, most of them back along the beam, each dies in its own time.
+   for(let i=0,m=w.heavy?10:20;i<m;i++){const a=c()*TAU,h=c()*2-1,f=Math.sqrt(1-h*h),d=v(A.x*cos(a)*f+B.x*sin(a)*f-q.n.x*(h*.8+.25),A.y*cos(a)*f+B.y*sin(a)*f-q.n.y*(h*.8+.25)+.25,A.z*cos(a)*f+B.z*sin(a)*f-q.n.z*(h*.8+.25)).normalize(),k=clamp(1-u/(.3+.7*c())),L=S*(2.2+5.2*c()*c())*smooth(0,.14,u+.04),o=rad*.35+L*.5*u;if(k<=0)continue;r.ribbon([0,.25,.7,1].map((s,j)=>({x:q.p.x+d.x*(o+L*s),y:q.p.y+d.y*(o+L*s),z:q.p.z+d.z*(o+L*s),w:(.05+.09*c())*S*far*[.35,1,.5,.03][j]*(1-.5*u),a:1.15*k})),i%4?17:13)}
+   // The ring over the ground, and a second one that follows it.
+   if(q.ground!=null)for(const [v0,W,a] of [[1,.34,.9],[.62,.7,.45]]){const R0=S*(1+8.5*(1-Math.exp(-2.6*u*v0))),y=q.ground;r.ribbon(Array.from({length:45},(_,i)=>{const b=i/44*TAU;return {x:q.p.x+cos(b)*R0,y,z:q.p.z+sin(b)*R0,w:W*S*(1-.5*u),a:a*g}}),17);circle(r,v(q.p.x,y+.05,q.p.z),UX,UZ,R0,.05*S*far,.9*g*a,13,44)}
+   for(let i=0,m=w.heavy?4:8;i<m;i++){const a=c()*TAU,o=(.4+1.5*c())*S*(.4+1.1*Math.sqrt(u)),x=q.p.x+cos(a)*o-q.n.x*o*.5,z=q.p.z+sin(a)*o-q.n.z*o*.5;r.puff(x,q.p.y+(c()*1.3-.2+1.7*u)*S,z,(.7+.6*c()+1.1*u)*S,c()*TAU+u*(c()-.5)*2,floor(c()*8),1,clamp(.05+1.02*u),1.05*smooth(0,.07,u)*(1-u)**.6,11)}
+  }
   else if(q.kind==='mist'){const c=rng(q.seed*3+1),n=w.heavy?7:12;for(let i=0;i<n;i++){const a=c()*TAU,h=.15+1.6*c(),o=.1+.22*c(),g=1-Math.exp(-3*u),up=(c()-.25)*.9*g;r.puff(q.p.x+cos(a)*o*(1+1.6*g),q.p.y+h*q.S**.3+up,q.p.z+sin(a)*o*(1+1.6*g),(.34+.34*c())*(.75+.9*g)*q.S**.5,c()*TAU+age*(c()-.5)*1.6,floor(c()*8),0,clamp(.05+.95*u+.2*(c()-.5)),1.15*smooth(0,.05,u)*(1-u)**.5,11)}r.puff(q.p.x,q.p.y+1,q.p.z,1.5*q.S,0,6,0,0,.75*k**3,9)}
   else if(q.kind==='wave'){const a=age-(q.wait||0);if(a<0)continue;const f=clamp(a/(q.life-(q.wait||0))),rad=q.S*(1-Math.exp(-3.6*f)),g=(1-f)**1.25;circle(r,q.p,X,Y,rad,.12+.4*f*q.S*.4,.5*g,14,54);circle(r,q.p,X,Y,rad*1.01,.05+.1*f,.7*g,14,54);r.puff(q.p.x,q.p.y,q.p.z,rad*1.25,0,6,0,0,.22*g,9)}
   else if(q.kind==='sheaf'){const c=rng(q.seed),L=q.a.distanceTo(q.b),d=sub(q.b,q.a).multiplyScalar(1/max(.1,L)),[A,B]=across(d);for(let i=0;i<22;i++){const a=c()*TAU,o=.55*Math.sqrt(c()),from=c()*.45,to=from+.3+.5*c(),tip=min(1,to)*smooth(0,.3,u+.12),tail=max(from,u*1.25*(.6+.6*c()));if(tail>=tip)continue;r.ribbon([0,.3,.75,1].map((s,m)=>{const e=lerp(tail,tip,s)*L;return {x:q.a.x+d.x*e+(A.x*cos(a)+B.x*sin(a))*o,y:q.a.y+d.y*e+(A.y*cos(a)+B.y*sin(a))*o*1.5,z:q.a.z+d.z*e+(A.z*cos(a)+B.z*sin(a))*o,w:(.02+.05*c())*[.1,1,.8,.05][m],a:1.2*k}}),14)}}

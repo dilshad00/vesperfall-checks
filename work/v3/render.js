@@ -1092,7 +1092,7 @@ void main(){
   if(kind>10.5){
    // What stays behind of one who steps out of the world: violet smoke that glows from within.
    vec2 cell=vec2(mod(vAt.z,4.),floor(vAt.z*.25+.01))+.5;float l=texture2D(uMap,(cell+vAt.xy*.45)*vec2(.25,.5),1.5).b,k=(1.-smoothstep(.45,1.,r))*smoothstep(vFire.y*.9,vFire.y*.9+.34,l*.9+.25*(1.-r))*vFire.z;
-   gl_FragColor=vec4(mix(vec3(.3,.08,1.05),vec3(1.25,.95,1.6),smoothstep(.45,.95,l+.35*(1.-r)-.5*vFire.y))*k,k*.35);return;
+   float lit=smoothstep(.45,.95,l+.35*(1.-r)-.5*vFire.y);gl_FragColor=vec4((vFire.x>.5?mix(vec3(.015,.2,.85),vec3(.75,1.5,1.7),lit):mix(vec3(.3,.08,1.05),vec3(1.25,.95,1.6),lit))*k,k*.35);return;
   }
   // Vapour torn off by speed: white, soft, without any lump or edge.
   float lump=texture2D(uMap,(vec2(mod(vAt.z,4.),floor(vAt.z*.25+.01))+.5+vAt.xy*.45)*vec2(.25,.5),3.).b,g=exp(-r*r*3.4)*(1.-smoothstep(.72,1.,r))*(.62+.7*lump),k=clamp(g*vFire.z,0.,1.);

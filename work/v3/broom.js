@@ -65,7 +65,7 @@ export function stepStraws(w,dt){
 const inverse=new WeakMap()
 const local=(o,x,z)=>{let m=inverse.get(o);if(!m){m=o.mat.clone().invert();inverse.set(o,m)}return v(x,o.floor,z).applyMatrix4(m)}
 // Roofs are not walls, so walkers never needed them. A flyer does.
-function roofAt(w,x,z,y){
+export function roofAt(w,x,z,y){
  for(const o of w.town.rooms){
   if(o.fallen||abs(x-o.mid.x)>o.hx+14||abs(z-o.mid.z)>o.hz+14)continue
   const R=rooms[o.type],q=local(o,x,z)

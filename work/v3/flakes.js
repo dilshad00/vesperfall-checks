@@ -3,7 +3,7 @@ import {rng,sin,cos,TAU,PI} from './core'
 // shreds of somebody who steps out of the world and in again. The flakes lie in one buffer that never changes:
 // where each belongs on a body, and its own luck. Everything they do is worked out on the graphics chip from
 // the time since the blow, so that a swarm costs one call, however thick it is.
-//   mode 0: the swarm   1: shreds of one who goes   2: shreds that come together
+//   mode 0: the swarm   1: shreds of one who goes   2: shreds that come together   3: where the beam strikes
 export const MOST=2600
 const VS=`
 precision highp float;
@@ -34,6 +34,11 @@ void main(){
   p+=way*(aInfo.y-.28)*19.*g*size+d*vec3(1.1,.3,1.1)*g*size;p+=.05*vec3(sin(p.y*9.+t*30.+luck*9.),0.,cos(p.y*8.+t*26.+luck*7.))*size;axis=way;live=(1.-smoothstep(life*.45,life,t))*smoothstep(0.,.02,t);
   len=(.06+.3*aInfo.y*aInfo.y)*(.35+.65*smoothstep(0.,.09,t))*size;wid=(.014+.03*aCol.z*aCol.z)*size*(1.-.5*smoothstep(0.,life,t));
   float cool=smoothstep(.0,life*.75,t+.22*aCol.x*aCol.x);vTone=vec4(mix(vec3(1.15,.95,1.3),vec3(.4,.1,1.35),cool)*(.45+.55*aCol.y),.22);
+ }else if(mode>2.5){
+  // Where the great beam strikes: splinters of blue light sprayed back in a fan, that fall, glow and go out.
+  float life=.35+1.1*aInfo.z*aInfo.z,k=2.4+2.*aCol.y,g=(1.-exp(-k*t))/k;vec3 go=(normalize(d-uDir*(.65+.5*aCol.y))+vec3(0.,.35,0.))*(3.+24.*aInfo.y*aInfo.y)*size;p=uAt+d*.35*size+go*g;p.y-=3.6*t*t*(.3+.7*luck);
+  vec3 now=go*exp(-k*t)-vec3(0.,7.2*t*(.3+.7*luck),0.);axis=normalize(now+1e-4);live=(1.-smoothstep(life*.5,life,t))*smoothstep(0.,.02,t);float far=max(1.,distance(p,uEye)/10.);len=(.03+.012*length(now))*far*(.6+.6*aCol.x);wid=(.011+.016*aCol.z)*far;
+  float cool=clamp(t/life,0.,1.);vTone=vec4(mix(mix(vec3(1.6,1.8,1.9),vec3(.25,1.25,1.9),smoothstep(0.,.35,cool)),vec3(.03,.16,.9),smoothstep(.4,1.,cool))*(.7+.6*abs(sin(luck*50.+t*23.))),.25);
  }else{
   // And out of pieces in the air the new body closes up.
   float u=clamp(t/.24,0.,1.),far=(1.-u)*(1.-u);p+=(d*(.5+1.3*aInfo.y)-uDir*(1.+3.2*aInfo.x))*far*size;axis=normalize(d*vec3(.3,1.,.3)*.5-uDir*(.25+far)+vec3(0.,.3,0.));
