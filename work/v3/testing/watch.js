@@ -265,6 +265,7 @@ r.ready.then(()=>{
      else if(what==='beam'){a=foe(22,0,900);foe(24,2.6,300);if(view!=='ground'){takeOff(w);go(40,{up:true})}aim(body(a));per=9;input=()=>({beam:per2<11});each=k=>{aim(body(a));per2=k}}
      else if(what==='shatter'){a=foe(1.7,0,50);a.maxHP=300;takeOff(w);go(16,{up:true});per=4;each=k=>{if(k===0){aim(body(a));w.p.fists={n:2,until:w.s.time+9};w.hit()}if(k===5)per=9}}
      else if(what==='turn'){takeOff(w);go(70,{up:true});go(70,{z:1,run:true});per=9;input=()=>({z:1,run:true,lookX:per2<6?-1.1:1.2});each=k=>{per2=k}}
+     else if(what==='walk'){per=9;input=()=>per2<2?{}:per2<6?{z:.5}:{z:1,run:true,x:per2>8?.5:0};each=k=>{per2=k}}
      else if(what==='cruise'){takeOff(w);go(70,{up:true});per=14;input=()=>({z:1,x:per2>3&&per2<8?.8:0});each=k=>{per2=k}}
      else if(what==='skid'){takeOff(w);go(70,{up:true});w.p.pitch=.34;go(40,{z:1,run:true});per=5;input=()=>({z:w.p.broom?1:0,run:true,guard:!!w.p.broom})}
      else if(what==='slam'){takeOff(w);go(150,{up:true});w.p.pitch=1.1;per=6;input=()=>({z:w.p.broom?1:0,run:true,guard:!!w.p.broom})}

@@ -65,3 +65,8 @@ if(on('cradle')){
   console.log(name,'knee to hand',R.distanceTo(mid).toFixed(2),'back to hand',L.distanceTo(back).toFixed(2),'knee',bend.toFixed(0),'hip',(180-sit).toFixed(0));assert.ok(R.distanceTo(mid)<.3,name+': no arm under the knees '+R.distanceTo(mid));assert.ok(L.distanceTo(back)<.36,name+': no arm behind the back '+L.distanceTo(back));assert.ok(bend<135,name+': legs straight as a log '+bend)}
  console.log('PASS held in both arms')
 }
+// On foot he walks like anybody: no stance, no spell held up before the chest, and no light on him.
+if(on('walk')){
+ const w=make();const arms=(name,i)=>{let high=0,n=0,near=0;go(w,.8,i);go(w,1.6,i,()=>{const F=figureOf(w),c=v(w.p.x,w.p.y,w.p.z);for(const h of F.hands){high=Math.max(high,h.y-w.p.y);near+=Math.hypot(h.x-c.x,h.z-c.z);n++}});console.log(name,'hands at most',high.toFixed(2),'m up');return high};
+ assert.ok(arms('standing',{})<1.12,'stands as if to fight');assert.ok(arms('walking',{z:.5})<1.2,'walks as if to fight');assert.ok(arms('running',{z:1,run:true})<1.45,'runs with his arms up');let lines=0;const F=figureOf(w),r=paper();r.cam={position:v(3,3,46),matrixWorld:r.cam.matrixWorld};r.ribbon=()=>lines++;drawAura(w,r,F.bones,F.hands,F.feet,{});assert.equal(lines,0,'lines on the body of a walker');takeOff(w);go(w,1.5,{up:true});go(w,1,{z:1,run:true});lines=0;const G=figureOf(w);drawAura(w,r,G.bones,G.hands,G.feet,{});console.log('strokes of light in flight',lines);assert.ok(lines<=24,'too many lines');console.log('PASS walks like a man')
+}

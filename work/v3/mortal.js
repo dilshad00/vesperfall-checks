@@ -49,7 +49,7 @@ export function stepMortal(w){seekAhead(w);
   // Whoever knows and is able takes it on. A child runs to tell a grown-up.
   if(!q){
    const who=w.folk.filter(b=>b.knows?.includes(a.id)&&adult(w,b)&&dist(b,middle(a))<70).sort((x,y)=>dist(x,middle(a))-dist(y,middle(a)))[0]
-   if(who){const m=middle(a),own=HEARTS[townOf(a)],town=hypot(own.x-m.x,own.z-m.z)<120?townOf(a):Object.keys(HEARTS).sort((x,y)=>hypot(HEARTS[x].x-m.x,HEARTS[x].z-m.z)-hypot(HEARTS[y].x-m.x,HEARTS[y].z-m.z))[0],p=plot(w,town);if(p){q={id:a.id,name:a.name,phase:'check',finder:who.id,helper:null,...p,town,t:s.time,x:m.x,z:m.z,yaw:0};s.burials.push(q);who.duty=a.id}}
+   if(who){const m=middle(a),home=HEARTS[townOf(a)]?townOf(a):'lane',own=HEARTS[home],town=hypot(own.x-m.x,own.z-m.z)<120?home:Object.keys(HEARTS).sort((x,y)=>hypot(HEARTS[x].x-m.x,HEARTS[x].z-m.z)-hypot(HEARTS[y].x-m.x,HEARTS[y].z-m.z))[0],p=plot(w,town);if(p){q={id:a.id,name:a.name,phase:'check',finder:who.id,helper:null,...p,town,t:s.time,x:m.x,z:m.z,yaw:0};s.burials.push(q);who.duty=a.id}}
    else for(const b of w.folk)if(b.knows?.includes(a.id)&&b.hp>0&&isChild(s,b)&&!b.duty){const to=w.folk.filter(c=>adult(w,c)&&!c.knows?.includes(a.id)&&dist(b,c)<60).sort((x,y)=>dist(b,x)-dist(b,y))[0];if(to){b.duty=a.id;b.errand=to.id}}
   }
  }

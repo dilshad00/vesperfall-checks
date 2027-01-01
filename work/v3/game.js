@@ -409,7 +409,7 @@ class Game{
    if(this.easel)w.p.posing=true;const settle=this.mode==='play'&&!w.halt?between(w,w.lead):null
    // The eye of the painter: the view inside the frame is drawn once more, large and rich.
    try{drawWorld(w,r,view,this.night);if(this.wantPicture){const f=this.wantPicture,q=r.canvas,W=q.width,H=q.height;this.wantPicture=null;const s=r.sitting(1440,900,Math.min(W/16,H/10)*9.4/H,()=>drawWorld(w,r,view,this.night));drawWorld(w,r,view,this.night);f(s)}this.marks?.update(w,r,this.mode==='play'&&!this.panel&&!w.p.posing&&this.opts.marks!==false)}finally{settle?.()}
-   if(!this.panel&&this.mode!=='home')this.sound.update(isAbove(w)?{position:w.p.eye,matrixWorld:r.cam.matrixWorld}:r.cam,w.s.zone,this.night,r.air.rain*(r.enclosed?.35:1),w.p.broom?clamp(w.p.broom.speed/25):0,scene(w,r))
+   if(!this.panel&&this.mode!=='home')this.sound.update(isAbove(w)?{position:w.p.eye,matrixWorld:r.cam.matrixWorld}:r.cam,w.s.zone,this.night,r.air.rain*(r.enclosed?.35:1),w.p.broom?clamp(w.p.broom.speed/25):0,{...scene(w,r),ray:w.beam?.a?{a:w.beam.a,b:w.beam.b,hit:w.beam.end}:null})
  }
  adaptive(dt){
    this.elapsed+=dt;this.count++

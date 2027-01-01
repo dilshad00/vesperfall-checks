@@ -30,7 +30,7 @@ export function wardMind(w,a,dt,walk){
  if(q.by)return borne(w,a,q,p,dt)
  if(q.phase==='go'){
   const e=p.edge||p,far=dist(a,e)
-  if(!walk(w,a,dt,v(e.x,0,e.z),'Going to the hospital',.4,a.hp<35?.95:1.35)&&!(a.stuck>.45&&far<1.5)){if(t-q.t>260){a.x=e.x;a.z=e.z;a.y=w.land.floor(e.x,e.z)}return true}
+  if(!walk(w,a,dt,v(e.x,0,e.z),'Going to the hospital',.4,a.hp<35?.95:1.35)&&!(far<1.5&&t-(q.close??=t)>1.6)){if(t-q.t>260){a.x=e.x;a.z=e.z;a.y=w.land.floor(e.x,e.z)}return true}
   q.phase='sit';q.t=t;return true
  }
  a.speed=0;a.walked=false
@@ -85,7 +85,7 @@ export function staffMind(w,a,dt,walk){
   if(!l)return false;if(a.actionLocked||a.seat>=0||a.carry)interrupt(w,a);if(a.abed)getUp(w,a);a.indoors=null;q=a.visit={id:l.id,step:0,t:0};a.chore=null
  }
  const b=w.folk.find(b=>b.id===q.id),p=b.lie,e=p.edge||p
- if(!q.there){if(!walk(w,a,dt,v(e.x,0,e.z),'Hurrying to '+b.name+'’s bed',.45,2.2)&&!(a.stuck>.45&&dist(a,p)<1.9))return true;q.there=true;q.t=t}
+ if(!q.there){if(!walk(w,a,dt,v(e.x,0,e.z),'Hurrying to '+b.name+'’s bed',.45,2.2)&&!(dist(a,p)<1.9&&t-(q.close??=t)>1.6))return true;q.there=true;q.t=t}
  b.patient.nurse=t;a.yaw=turn(a.yaw,planar(a,p),dt*5);a.speed=0;a.walked=false
  const [act,word,len]=ROUND[q.step];if(act==='mend'){if(!q.begun){q.begun=true;begin(w,a,'mend',len,v(b.x,p.y+.35,b.z),{id:b.id});a.task='Bandaging '+b.name;return true}if(a.actionLocked)return true}
  else{a.task=word+' '+b.name;a.look=v(b.x,p.y+.3,b.z);a.action=act==='write'?'write':act==='dose'?'serve':'idle';a.start=t-(t-q.t)%len;a.duration=len;if(act==='dose'&&!q.drunk&&t-q.t>1.5){q.drunk=true;b.hp=min(100,b.hp+6);w.fx('bite',v(b.x,p.y+.3,b.z),0)}if(t-q.t<len)return true}

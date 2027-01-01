@@ -363,7 +363,7 @@ test('Every furnished room has a walkable aisle, usable objects and solid furnit
  choose(w,'folio','Learn');assert.ok(w.s.magic)
  choose(w,'linen','Pack');assert.equal(w.p.wrap,1)
  w.p.edge=3;choose(w,'bench','Sharpen');assert.equal(w.p.edge,48)
- w=reload(w);assert.equal(w.p.wrap,1);assert.equal(w.town.rooms.length,37)
+ w=reload(w);assert.equal(w.p.wrap,1);assert.equal(w.town.rooms.length,41)
  return checked.length+' usable furnishings'
 })
 test('Lethal sword and axe sweeps detach at the aimed joint and land independently',()=>{

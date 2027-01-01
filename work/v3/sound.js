@@ -82,6 +82,17 @@ export class Sound{
     const up=Float32Array.from({length:24},(_,i)=>Math.sin(i/23*Math.PI/2));e.gain.setValueCurveAtTime(up,at,FADE);e.gain.setValueCurveAtTime(up.slice().reverse(),at+D-FADE-.02,FADE);s.start(at);s.onended=()=>{s.disconnect();e.disconnect()};q.next=at+D-FADE-.02}
   }else if(t-q.idle>25){q.gain.disconnect();delete this.beds[name]}
  }
+ // A sound that lasts as long as its cause: the great beam, and what it does where it strikes. It is there at
+ // once, follows every change, and has no seam: the piece that is repeated was closed to a ring when it was made.
+ last(name,level,where,far=90){
+  const c=this.ctx,t=this.now,L=table.loops?.[name];if(!L||!c)return;const q=(this.lasting??={})[name]??={level:0}
+  if(level>.01&&!q.buffer&&!q.busy){q.busy=true;c.decodeAudioData(bytes(L[1]).buffer).then(b=>{q.buffer=b;q.busy=false}).catch(()=>{})}
+  if(where&&this.eye){const d=hypot(where.x-this.eye.x,where.y-this.eye.y,where.z-this.eye.z);level*=d>far?0:1/(1+(d/(far*.3))**1.6)}
+  if(!q.buffer)return;if(!q.gain){if(level<=.01)return;q.gain=c.createGain();q.gain.gain.value=0;q.gain.connect(this.bus)}
+  if(level>.01&&!q.source){const s=q.source=c.createBufferSource();s.buffer=q.buffer;s.loop=true;s.loopStart=.12;s.loopEnd=.12+L[0];s.connect(q.gain);s.start(t,.12+Math.random()*L[0]*.8)}
+  if(abs(level-q.level)>.01){q.gain.gain.cancelScheduledValues(t);q.gain.gain.setTargetAtTime(level,t,level>q.level?.03:.11);q.level=level}
+  if(level<=.01){q.off??=t;if(q.source&&t-q.off>1){q.source.stop();q.source.disconnect();q.source=null}}else q.off=null
+ }
  // Music comes and goes: a piece, then a while of nothing but the country.
  music(want,t){
   if(this.offline)return
@@ -102,6 +113,7 @@ export class Sound{
  update(cam,zone,night,rain=0,rush=0,at={}){
   const c=this.ctx,p=this.eye=cam.position,e=cam.matrixWorld.elements;this.right={x:e[0],y:e[1],z:e[2]}
   if(!this.enabled||!c||!this.offline&&c.state!=='running')return
+  const ray=at.ray;this.last('beamrun',ray?.72:0,ray?.a);this.last('beamhit',ray?.hit?1:0,ray?.b,130)
   const t=this.now;if(t<(this.due||0))return;this.due=t+.12
   let near=0;if(!zone&&!(dryness('beck')>.5))for(const f of FALLS){const d=hypot(p.x-f.x-f.dx*f.out,p.y-clamp(p.y,f.foot,f.top),p.z-f.z-f.dz*f.out);near=max(near,f.size/(1+(d/8)**1.7)-.03)}
   const {inside,cold=0,storm=0,high=0,brook=0,sea=0,fire=0,town}=at,shut=inside?.25:1,day=night?0:1

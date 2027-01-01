@@ -82,7 +82,7 @@ function step1(w,a,dt){
  if(hit.beast){const b=hit.beast;keep(b,b.x,b.y,b.z,b.yaw);w.fx('arrowsoil',at0,0);hurtBeast(w,b,dmg,'arrow',d,a.owner,at0);if(a.owner==='player'&&hit.head&&!w.silent)w.say('In the head.',.9);w.event('arrowhit',b.kind);return}
  if(hit.person){const q=hit.person;keep(q,q.x,q.y,q.z,q.yaw);w.fx('arrowsoil',at0,0);w.damage(q,dmg,'blade',a.owner==='player',at0,d,a.owner==='player'?null:w.folk.find(f=>f.id===a.owner));w.event('arrowhit',q.id);return}
  if(hit.me){w.hitPlayer(Math.round(dmg*.5),{bolt:1,id:a.owner,x:w.p.x-d.x,z:w.p.z-d.z});a.done=true;return}
- w.fx(hit.ground?'arrowsoil':hit.wall?.stone||hit.thing&&['metal','stone','glass'].includes(hit.thing.spec.mat)?'clink':'arrowhit',at0,hit.ground?4:3)
+ const hard=hit.wall?.stone||hit.thing&&['metal','stone','glass'].includes(hit.thing.spec.mat);w.fx(hit.ground?'arrowsoil':hard?'clink':'arrowhit',at0,hit.ground?4:3)
  if(hit.thing){const b=hit.thing;if(!b.hung)w.loose.kick(b,at0,d.x*a.draw*2.6,d.y*a.draw*2.6,d.z*a.draw*2.6);onto(w,a,b,tail);return}
  a.stuck={o:tail,d:a.d.clone()};if(hit.ground&&a.d.y>-.12)a.stuck.d=a.d.clone().add(v(0,-.16,0)).normalize()
 }

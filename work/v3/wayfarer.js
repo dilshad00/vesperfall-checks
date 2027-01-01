@@ -120,7 +120,7 @@ export function bodySubject(w){
  // Blows, stances, throws and the pale hand: see fight.js.
  if(act)Object.assign(subject,{fight:act.name,moment:act.moment,started:act.born})
  if(swordAway(w)&&(p.tool===0)&&!sw)subject.unarmed=true;if(swordAway(w)&&act)subject.unarmed=act.name!=='hurl'||act.moment>=.355
- if(p.tool===20){subject.unarmed=true;subject.fists=!!act&&!acts[act.name]?.open}
+ if(p.tool===20){subject.unarmed=true;subject.fists=!!act&&!acts[act.name]?.open;if(!act&&!sw&&!p.broom)Object.assign(subject,{wield:null,drawn:0,ready:0,heft:null})}
  if(p.broom?.sky)Object.assign(subject,{sky:{pitch:p.broom.pitch,roll:p.broom.roll+p.broom.spin,flex:flexOf(w)},gait:0,air:false,ready:0,heft:null,speed:0,touch:null,guard:0})
  return subject
 }
