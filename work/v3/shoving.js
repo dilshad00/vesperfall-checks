@@ -27,7 +27,7 @@ export function stepShoving(w,dt){
    what=q.what;load=q.load
    const right=rightFree(p),lat=q.spots.reduce((s,c)=>s+(c.x-p.x)*lx+(c.z-p.z)*lz,0)/q.spots.length
    // One hand or two, and which: the one on the side of the thing.
-   let use=q.spots.length>1?[0,1]:[lat>=(T.what===what&&T.side===1?-.07:.03)?1:0];if(use.length===1)T.side=use[0]
+   let use=q.spots.length>1?[0,1]:[lat>=(T.what!==what?.03:T.side===1?-.3:.3)?1:0];if(use.length===1)T.side=use[0]
    if(!right)use=use.includes(1)||lat>-.2?[1]:[]
    for(const j of use){
     const c=q.spots.length>1?q.spots[j]:q.spots[0],h=T.hands[j],X=c.x-p.x,Z=c.z-p.z
@@ -51,13 +51,13 @@ function person(w,q){
  const {p,t,speed,dx,dz,lx,lz}=q;let best=null,d0=1.16
  for(const a of w.folk){
   if(a.hp<=0||a.fall||a.tumble||a.away||abs(a.y-p.y)>.8||hostile(w,a)||a.bound||a.tied||a.seat>=0||a.action==='sleep'||a.altar!=null||a.wrapped)continue
-  const X=a.x-p.x,Z=a.z-p.z,d=hypot(X,Z),on=X*dx+Z*dz,off=X*lx+Z*lz;if(d>=d0||on<-.06||abs(off)>.56)continue;d0=d;best={a,X,Z,d,on,off}
+  const X=a.x-p.x,Z=a.z-p.z,d=hypot(X,Z),on=X*dx+Z*dz,off=X*lx+Z*lz;if(d>=d0||on<-.06||abs(off)>(w.p.touch?.what===a?.78:.56))continue;d0=d;best={a,X,Z,d,on,off}
  }
  if(!best)return null
  const {a,X,Z,d,off}=best,tall=(a.size||1),side=abs(off)>.05?Math.sign(off):a.aside||=((a.seed||0)%2>1?1:-1),nx=-X/d,nz=-Z/d,y=p.y+clamp((a.y-p.y)+1.27*tall,.72,1.34)
  if(d<.8){
   // Steps rather than slides: most of it sideways, a little of it ahead.
-  const go=min(speed,3.2)*(.35+.65*smooth(.8,.56,d))*q.p.dtNow,sx=dx*.42+lx*side*.95,sz=dz*.42+lz*side*.95,l=hypot(sx,sz);a.aside=side
+  const go=min(speed,3.4)*(.12+.62*smooth(.8,.54,d))*q.p.dtNow,sx=dx*.42+lx*side*.95,sz=dz*.42+lz*side*.95,l=hypot(sx,sz);a.aside=side
   if(!w.p.away)w.space.move(a,sx/l*go,sz/l*go,.24)
   if(!(a.nudged>t-1.1)){
    a.nudged=t;const hard=smooth(3.9,5.4,speed)
