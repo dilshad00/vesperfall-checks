@@ -62,7 +62,7 @@ jobs:
     if: inputs.browser
     runs-on: ubuntu-latest
     timeout-minutes: 32
-    strategy: {fail-fast: false, matrix: {check: [touch, greenswitch, release, steadyplay, bookpage, bookpage tall, mapzoom, mapzoom tall, planpage, storepage, crashlog, ready, looks]}}
+    strategy: {fail-fast: false, matrix: {check: [touch, wheel land, wheel port, wheel desk, bowtouch, bagpage, greenswitch, release, steadyplay, bookpage, bookpage tall, mapzoom, mapzoom tall, planpage, storepage, crashlog, ready, looks]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

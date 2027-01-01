@@ -2,7 +2,8 @@ import {v,at,mul,align,xf,add,mix,sub,Matrix4,Quaternion,clamp,lerp,smooth,sin,c
 import {drawn,rolling} from './combat'
 import {eyeDraw} from './sheath'
 import {steel} from './arms'
-import {swordMesh,armsTier} from './shops'
+import {swordMesh,armsTier,swordAway,enchanted} from './shops'
+import {eyeBrand} from './brand'
 import {flameCard} from './flames'
 import {spellModel,sparkModel} from './equipment'
 import {prop} from './props'
@@ -16,7 +17,7 @@ const low=v(-.33,-.52,-.3),sway=(q,k=1)=>at(v(q.x*k,q.y*k,q.z*k),q.k.x*-.55*k,q.
 const free={f:[.3,.46,.34],t:[.08,.16,.12],fan:.05}
 export function eyeHands(w,r,limb,draw,F,narrow){
  const p=w.p,t=w.s.time,s=p.swing,f=s?clamp((t-s.born)/s.length):0,deed=p.deed,tool=s?.tool??p.tool,q=weigh(w),spell=tool>1,wide=x=>x*(1-.2*narrow)*F
- const put=(a)=>v(wide(a.x),a.y*F,a.z),axe=(spell?p.blade:tool)===1,away=!!w.hurled&&(p.tool===0||p.tool>1),bare=tool===19
+ const put=(a)=>v(wide(a.x),a.y*F,a.z),axe=(spell?p.blade:tool)===1,away=swordAway(w)&&(p.tool===0||p.tool>1),bare=tool===19
  let show={kind:'none',key:'none',tool:null,R:null,L:null,pr:POSE.grip,pl:free},glow=null
  // ------------------------------------------------------------- what the hands do
  if(bare){
@@ -84,7 +85,7 @@ export function eyeHands(w,r,limb,draw,F,narrow){
   const up=v(-side*.12,1,-.1);up.addScaledVector(n,-up.dot(n)).normalize();const frame=palm(pos,up,n),rest=palm(v(side*.33,-.56,-.3),v(-side*.2,.5,-.84),v(-side*.5,.2,-.84))
   if(j){out.L=mixFrame(out.L||rest,frame,k);out.pl=mixPose(out.pl||free,POSE.open,k);pressed=k}else{out.R=mixFrame(out.R||rest,frame,k);out.pr=mixPose(out.pr||free,POSE.open,k)}
  }}
- if(out.tool){limb(1,fistOf(out.tool),POSE.grip);draw(out.kind==='axe'?steel('axe'):swordMesh(armsTier(w.s,'sword')),mul(out.tool,at(v(0,axe?-.187:0,0))));if(out.two>.02&&out.L)out.L=mixFrame(out.L,leftFist(mul(out.tool,at(v(0,-.115,0)))),smooth(0,1,out.two))}
+ if(out.tool){limb(1,fistOf(out.tool),POSE.grip);draw(out.kind==='axe'?steel('axe'):swordMesh(armsTier(w.s,'sword')),mul(out.tool,at(v(0,axe?-.187:0,0))));if(out.kind!=='axe'&&enchanted(w))eyeBrand(w,draw,out.tool);if(out.two>.02&&out.L)out.L=mixFrame(out.L,leftFist(mul(out.tool,at(v(0,-.115,0)))),smooth(0,1,out.two))}
  else if(out.R)limb(1,out.R,out.pr)
  if(out.L)limb(-1,out.L,out.two>.5?POSE.grip:out.pl)
  w.eyePalm=out.L&&spell?{at:t,p:xf(mul(r.cam.matrixWorld,out.L),v(.1,-.05,0))}:null

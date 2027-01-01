@@ -16,7 +16,7 @@ export const carriedOf=w=>{const l=Object.entries(pack(w.s)).filter(([k,n])=>n>0
 export function moveStore(w,b,k,way){
  const S=(w.s.stores??={})[b.id]??={},P=pack(w.s),s=w.s;let n
  if(way>0){n=k==='log'?w.p.logs:k==='coins'?Math.floor(s.purse||0):P[k]||0;if(!(n>0))return 0;if(k==='log')w.p.logs-=n;else if(k==='coins')s.purse-=n;else delete P[k];S[k]=(S[k]||0)+n}
- else{n=S[k]||0;if(k==='log')n=min(n,4-(w.p.logs||0));if(!(n>0)){if(k==='log')w.say?.('Four logs are all your back takes.',1.6);return 0}if(k==='log')w.p.logs=(w.p.logs||0)+n;else if(k==='coins')s.purse=(s.purse||0)+n;else P[k]=(P[k]||0)+n;S[k]-=n;if(!S[k])delete S[k]}
+ else{n=S[k]||0;if(!(n>0))return 0;if(k==='log')w.p.logs=(w.p.logs||0)+n;else if(k==='coins')s.purse=(s.purse||0)+n;else P[k]=(P[k]||0)+n;S[k]-=n;if(!S[k])delete S[k]}
  if(!Object.keys(S).length)delete s.stores[b.id];w.event?.('stored',k);return n
 }
 // A chest that breaks or burns gives back what was in it.

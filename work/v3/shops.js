@@ -1,4 +1,5 @@
 import {fineSword} from './steelwork'
+import {STORMBLADE} from './swords'
 import {v,at,min,max,floor,round,hypot,dist,clamp,sin,cos,PI} from './core'
 import {hour} from './days'
 import {gameHours,hoursDead,phase} from './decay'
@@ -25,10 +26,10 @@ export const GOODS={
  feather:{name:'Goose feather',price:1,icon:'use',pack:1,mat:1,what:'Two for four arrows'},
  billet:{name:'Billet',price:2,icon:'use',mat:1,what:'A split log, dry at heart'},
  bow0:{name:'Hunting bow',price:26,icon:'bow',what:'Plain ash. It shoots where you look',has:w=>!w.s.bowless,buy:w=>w.s.bowless=false},
- bandage:{name:'Clean bandage',price:6,icon:'mend',what:'+45 health, up to five in the pack',has:w=>(w.p.wrap||0)>=5,buy:w=>w.p.wrap=(w.p.wrap||0)+1},
+ bandage:{name:'Clean bandage',price:6,icon:'mend',what:'+45 health',buy:w=>w.p.wrap=(w.p.wrap||0)+1},
  draught:{name:'Healing draught',price:15,icon:'heal',pack:1,what:'+80 health at once',use:w=>{w.p.hp=min(100,w.p.hp+80);w.fx('heal',w.p.eye,10)}},
  focus:{name:'Focus draught',price:14,icon:'ember',pack:1,what:'+70 focus for spells',use:w=>{w.p.mana=min(100,w.p.mana+70);w.fx('spell',w.p.eye,0)}},
- arrows:{name:'Twelve arrows',price:7,icon:'bow',what:'You can carry sixty',has:w=>(w.s.arrows??24)>=60,buy:w=>w.s.arrows=min(60,(w.s.arrows??24)+12)},
+ arrows:{name:'Twelve arrows',price:7,icon:'bow',what:'Ash shafts and goose feathers',buy:w=>w.s.arrows=(w.s.arrows??24)+12},
  whet:{name:'Sharpening',price:5,icon:'axe',what:'Sword and axe like new',has:w=>w.p.edge>=48&&w.p.axe>=64,buy:w=>{w.p.edge=48;w.p.axe=64;w.fx('scrape',w.p.eye,0)}},
  sword1:{name:'Steel longsword',price:70,icon:'sword',one:1,what:'A quarter more harm than the old blade',tier:['sword',1]},
  sword2:{name:'Knight’s blade',price:190,icon:'sword',one:1,what:'Half as much harm again. Cut from one piece of blue steel',tier:['sword',2]},
@@ -77,7 +78,7 @@ export const priceOf=(w,o,id)=>{const g=GOODS[id];let k=manner(o);if(id==='meat'
 export const owned=s=>{if(!s.own){const c=wearing(s);s.own={jerkin:1,dye0:1,dye1:1,dye7:1};if(c.outer!=='none')s.own[c.outer]=1;if(c.fur)s.own.fur=1;for(const k in c.dye)s.own['dye'+c.dye[k]]=1}return s.own}
 export const hasGood=(w,id)=>{const g=GOODS[id];return g.one?!!owned(w.s)[id]:g.has?.(w)||false}
 export const pack=s=>s.provisions??={}
-export function give(w,id){const g=GOODS[id],s=w.s;if(g.pack)pack(s)[id]=(pack(s)[id]||0)+1;if(g.one)owned(s)[id]=1;if(g.tier?.[0]==='bow')s.bowless=false;if(g.tier)(s.arms??={})[g.tier[0]]=max(s.arms[g.tier[0]]||0,g.tier[1]);if(g.wear)g.wear(wearing(s));g.buy?.(w)}
+export function give(w,id){const g=GOODS[id],s=w.s;if(g.pack)pack(s)[id]=(pack(s)[id]||0)+1;if(g.one)owned(s)[id]=1;if(g.tier){addArms(s,...g.tier);if(g.tier[1]>=armsTier(s,g.tier[0])&&!(g.tier[0]==='sword'&&swordAway(w)))useArms(w,...g.tier)}if(g.wear)g.wear(wearing(s));g.buy?.(w)}
 export function consume(w,id){const q=pack(w.s);if(!(q[id]>0)||!GOODS[id].use)return false;q[id]--;if(!q[id])delete q[id];GOODS[id].use(w);return true}
 // ---- what the traveller can sell: name, how many, price each, and how it leaves the pack
 const WORTH={sword:14,helm:12,shield:11,axe:9,hammer:6,goblet:5,platter:6,branch:7,globe:22,tome:6,tomes:9,flask:4,book:4,orrery:40,jug:2,pot:2,bottle:2,coffer:14,chest:10,candle:1,armchair:12,bow:9}
@@ -95,8 +96,22 @@ export function offers(w,o){
 }
 // ---- how good arms and armour are
 export const armsTier=(s,k)=>s.arms?.[k]||0
-export const bite=(s,tool)=>tool?1+.34*armsTier(s,'axe'):[1,1.25,1.5][armsTier(s,'sword')]
+// Every weapon that was ever come by stays in the bag; one of each kind is in use (s.arms).
+export function armoury(s){const o=s.armoury??={};for(const k of ['sword','axe','bow']){const l=o[k]??=k==='bow'&&s.bowless?[]:[0],now=armsTier(s,k);if(!l.includes(now)&&!(k==='bow'&&s.bowless))l.push(now)}return o}
+export const swordName=t=>t===STORMBLADE?'Stormbrand':t?GOODS['sword'+t].name:'Sword'
+// The edge of the others is remembered: the enchanted one never dulls and must not sharpen them.
+export function useArms(w,k,tier){const s=w.s,was=armsTier(s,k);armoury(s);if(k==='sword'&&was!==tier){if(was!==STORMBLADE)s.dull=w.p.edge;if(tier===STORMBLADE)w.p.edge=48;else if(was===STORMBLADE)w.p.edge=s.dull??48}(s.arms??={})[k]=tier;if(k==='bow')s.bowless=false}
+export const addArms=(s,k,tier)=>{if(k==='bow')s.bowless=false;const l=armoury(s)[k];if(!l.includes(tier)){l.push(tier);l.sort()}}
+// The sword in use is out in the world: thrown and not called back yet. Another one may be worn meanwhile.
+export const swordAway=w=>!!w.hurled&&(w.hurled.tier??armsTier(w.s,'sword'))===armsTier(w.s,'sword')
+export const enchanted=w=>armsTier(w.s,'sword')===STORMBLADE
+export const bite=(s,tool)=>tool?1+.34*armsTier(s,'axe'):[1,1.25,1.5,4][armsTier(s,'sword')]
 export const bowPower=s=>[1,1.33,1.67][armsTier(s,'bow')],bowSpeed=s=>[1,1.12,1.24][armsTier(s,'bow')]
 export const armour=s=>{const c=wearing(s);return 1-(c.outer==='plate'?.33:0)-(c.helm?.12:0)}
 // A better sword looks like one.
 export const swordMesh=tier=>fineSword(tier||0)
+// Everything there is, for the Cheats page: all weapons, clothes and dyes, and plenty of the rest.
+export function giveAll(w){
+ const s=w.s,p=w.p,P=pack(s);for(const [id,g] of Object.entries(GOODS)){if(g.tier)addArms(s,...g.tier);if(g.one)owned(s)[id]=1;if(g.pack||g.mat)P[id]=(P[id]||0)+25}
+ P.hide=(P.hide||0)+25;addArms(s,'sword',STORMBLADE);addArms(s,'bow',0);wearing(s).cape=1;s.coat=null;p.logs+=25;p.wrap=(p.wrap||0)+25;s.arrows=(s.arrows??24)+200
+}

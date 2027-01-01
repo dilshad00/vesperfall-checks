@@ -662,7 +662,7 @@ export function pose(a,time,ground=()=>0){
   head=turned(head,11,upper*(1-gaze)).setPosition(neck);const e=torso.elements;lean=atan2(e[6],e[5]);if(raise)head.multiply(at(v(),(.8+.32*bowed.k)*raise,-.06*raise,.07*bowed.k))
  }
  // Palms on what stands in the way (shoving.js): the shoulder goes with the hand that pushes.
- const U=a.touch&&!F&&!bowed&&!a.mounted?a.touch:null,toward=U?[0,1].map(j=>xf(inverse,U.at[j].clone().addScaledVector(U.to[j],-.085)).add(v(0,-.06,0))):null
+ const U=a.touch&&!F&&!bowed&&!a.mounted?a.touch:null,toward=U?[0,1].map(j=>U.grip?local(U.at[j]):xf(inverse,U.at[j].clone().addScaledVector(U.to[j],-.085)).add(v(0,-.06,0))):null
  if(U){const k=max(U.k[0],U.k[1]);torso.multiply(at(v(),U.twist,U.lean,0));neck=xf(torso,v(0,.586,.029));head.setPosition(neck);if(k>.02)head.multiply(at(v(),-U.twist*.7,-U.lean*.55,0))}
  let shut=0
  // Steel that is carried lies in the fist, wherever the arm goes (gait.js).
@@ -790,7 +790,7 @@ export function pose(a,time,ground=()=>0){
    if(a.robe)to.x=side*lerp(side*to.x,max(side*to.x,.25+.12*max(0,1.02-to.y)),smooth(1.24,.86,to.y))
    target.lerp(to,upper);if(j&&free)target.lerp(free.at,free.k);const hw=habit?.[j]?habit.ws?.[j]??habit.w:0;if(hw)target.lerp(habit[j],hw)
   }
-  const reaching=U&&!(j===0&&grip[0])?U.k[j]:0;if(reaching>.003){const to=toward[j];to.x=side*max(side*to.x,-.02);to.z=max(to.z,shoulder.z+max(.06,sqrt(max(0,.115-(to.y-shoulder.y)**2-(to.x-shoulder.x)**2))));target.lerp(to,reaching)} // never inside the shoulder, never across the body
+  const reaching=U&&!(j===0&&grip[0])?U.k[j]:0;if(reaching>.003){const to=toward[j];if(U.grip)target.lerp(to,reaching);else{to.x=side*max(side*to.x,-.02);to.z=max(to.z,shoulder.z+max(.06,sqrt(max(0,.115-(to.y-shoulder.y)**2-(to.x-shoulder.x)**2))));target.lerp(to,reaching)}} // never inside the shoulder, never across the body
   // Clavicle protraction and elbow pole keep tool contacts stable.
   if(tool&&(action==='fell'||action==='buck'||a.wield===1)&&shoulder.distanceTo(target)>.724){
    // Slide the support hand along the haft during the high backswing.
@@ -820,7 +820,7 @@ export function pose(a,time,ground=()=>0){
   if(reaching>.02){
    // The palm is laid on by bending the wrist back, never farther than a wrist goes, and the way there is
    // measured from the forearm: the hand comes along with the arm instead of turning by itself.
-   const fore=sub(hand,elbow).normalize(),flat=pressed(hand,fore,v(-side*.12,1,.1)),was=mul(inverse,bones[A+2]),own=lower||align(elbow,hand,Z,FORE),back=new Matrix4().extractRotation(own).setPosition(hand),there=back.clone().invert()
+   const fore=sub(hand,elbow).normalize(),flat=U.grip?fistHand(hand,U.grip.clone().transformDirection(inverse),fore):pressed(hand,fore,v(-side*.12,1,.1)),was=mul(inverse,bones[A+2]),own=lower||align(elbow,hand,Z,FORE),back=new Matrix4().extractRotation(own).setPosition(hand),there=back.clone().invert()
    const h=mul(back,boneBlend(mul(there,was),mul(there,flat),reaching));bones[A+2]=world(h);if(lower)bones[A+1]=world(rolled(lower,h,side,reaching))
   }
   if((hurt||dressed)&&part.endsWith('arm')&&side===woundSide){
@@ -861,7 +861,7 @@ export function pose(a,time,ground=()=>0){
    let ring=at(origin,hipYaw*.68-weight*.136*i*sway,-seat*[0,.215,.235,.28,.06][i],roll*.42,v(x,1,lerp(z,depth,seat)+weight*.025*i))
    bones[16+i]=world(ring)
  }
- return {root,frame:a.broom?world(at(v(0,.885+(a.broom.eyes||0)*lerp(.35,.11,clamp(a.broom.lean)),.12*(a.broom.eyes||0)),0,-.085-.05*(a.broom.eyes||0))):null,bones,items,log,hands,feet,head:xf(root,xf(head,v(0,.137,0))),tip:tip?xf(root,tip):null,steel:sword0?mul(root,sword0):null,mouth:xf(root,mouth),hold:action==='bear'?3:action==='practise'||action==='mourn'||action==='kneel'||a.infant&&action==='idle'?0:stow||bowed?shut:items.length||log||a.mounted||a.broom||a.climb?(grip[0]?1:0)+(grip[1]?2:0):0,bowl:bowl?xf(root,bowl):null,errors}
+ return {root,frame:a.broom?world(at(v(0,.885+(a.broom.eyes||0)*lerp(.35,.11,clamp(a.broom.lean)),.12*(a.broom.eyes||0)),0,-.085-.05*(a.broom.eyes||0))):null,bones,items,log,hands,feet,head:xf(root,xf(head,v(0,.137,0))),tip:tip?xf(root,tip):null,steel:sword0?mul(root,sword0):null,mouth:xf(root,mouth),hold:action==='bear'?3:action==='practise'||action==='mourn'||action==='kneel'||a.infant&&action==='idle'?0:stow||bowed?shut:U?.grip?(U.k[0]>.5?1:0)+(U.k[1]>.5?2:0):items.length||log||a.mounted||a.broom||a.climb?(grip[0]?1:0)+(grip[1]?2:0):0,bowl:bowl?xf(root,bowl):null,errors}
 }
 // The fist round a hilt: fingers across it, the palm behind it. The forearm says how the hand is turned.
 // The hilt lies aslant across the palm, as in a handshake, so the wrist has less to do (SLANT).

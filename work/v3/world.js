@@ -31,7 +31,9 @@ import {stepLoft,loftPress,loftOf,setDown} from './loft'
 import {stepAltars,altarSpots,offer,altarOf,sacrifice,beaconFlow} from './altar'
 import {stepMoney,stepBags,dropCoins} from './money'
 import {stepEstates} from './estates'
-import {armour,bite,armsTier} from './shops'
+import {armour,bite,armsTier,swordAway,enchanted} from './shops'
+import {stepWorthy} from './worthy'
+import {thunderHit} from './brand'
 import {lop,work,limbPlace} from './woodcraft'
 import {stepCheats} from './cheats'
 import {climb} from './upstairs'
@@ -97,7 +99,7 @@ import {acts} from './fight'
 import {stepAct,stepBlade} from './blade'
 import {stepPoise,throwOff} from './poise'
 import {releaseWisp,startPalm,stepWisp,WISP} from './wisp'
-import {callBack,stepHurl} from './hurl'
+import {callBack,stepHurl,takeUp,withinHand,keepThrown} from './hurl'
 import {feel,bladeWay,facing} from './steer'
 import {embers} from './strikefx'
 import {stepGait} from './going'
@@ -186,7 +188,7 @@ export class World{
   this.s.timber[this.s.zone]=this.timber.export();keep(this)
   if(this.vale)this.s.timber[0]=this.vale.timber.export()
  }
- snapshot(){this.syncTimber();if(this.flood&&!this.s.zone)this.s.flood=this.flood.save();this.land.dirt.saveAll();const down=this.s.actors.filter(a=>a.tumble).map(a=>[a,a.tumble]);for(const [a] of down)delete a.tumble;const out=JSON.stringify(this.s);for(const [a,q] of down)a.tumble=q;return out}
+ snapshot(){this.syncTimber();this.s.thrown=keepThrown(this);if(this.flood&&!this.s.zone)this.s.flood=this.flood.save();this.land.dirt.saveAll();const down=this.s.actors.filter(a=>a.tumble).map(a=>[a,a.tumble]);for(const [a] of down)delete a.tumble;const out=JSON.stringify(this.s);for(const [a,q] of down)a.tumble=q;return out}
  changeZone(zone){
   if(this.timber.held)this.timber.release(false)
   release(this);this.syncTimber();this.p.mount=false;if(!this.s.zone)this.p.fromAbove=this.p.view===ABOVE;this.p.view=zone===0&&this.p.fromAbove?ABOVE:0;this.p.stroll=false;this.s.zone=zone
@@ -355,6 +357,7 @@ export class World{
      consider(dragon,'dragon',dragon.face,.562,limit,.287)
    }
    if(tool!==GRASP)for(const b of this.beasts||[]){const q=species[b.kind]||fowl[b.kind];if(q)consider(b,'beast',v(b.x,b.y+(q.h?q.h*.72:q.s*.5),b.z),max(.16,(q.rx||q.s*.3)+.12),tool>=2&&tool!==SPADE&&tool!==BOW&&tool!==LASSO?range:min(range,2.4),.25)}
+   const own=withinHand(this);if(own&&!this.hold)consider(own,'blade',own.p,.4,2.5,.8)
    const coat=this.s.coat;if(coat&&coat.zone===this.s.zone)consider(coat,'coat',v(coat.x,this.land.floor(coat.x,coat.z)+.15,coat.z),.55,2.9,.2)
   for(let o of this.folk)if(o.hp>0&&!o.fall)consider(o,'npc',v(o.x,o.y+1.054,o.z),.441,range,.746)
    // A spell also reaches somebody who lies tied up farther off. Near by, the ray to the body decides.
@@ -396,7 +399,7 @@ export class World{
    // A press late in one blow is kept, and becomes the next.
    if(p.swing&&(p.swing.tool<2&&p.tool<2||p.swing.act&&p.swing.tool===p.tool)&&this.s.time-p.swing.born>p.swing.length*(p.swing.act?.22:.45))p.swing.next=true
    if(p.swing||p.dodge||p.climb)return
-   if(this.hurled&&p.tool===0){if(!this.timber.held&&!this.hold){callBack(this);return}}
+   if(swordAway(this)&&p.tool===0){if(!this.timber.held&&!this.hold){callBack(this);return}}
    if(p.broom&&(p.tool<2||p.tool===SPADE))return this.say(this.s.magic?'Choose a spell to cast from the broom.':'Both hands are on the broom.')
    if(p.armed===false&&p.tool===0&&!p.mount&&!this.timber.held&&!this.hold){if(!p.drawing)this.say('Your sword is put away. Tap Sword to draw it.',1.8);return}
    if(p.armed===false&&p.tool<2&&!this.timber.held&&!this.hold){if(!p.mount){sheathe(this,true);p.wantHit=true;return}p.armed=true}
@@ -532,8 +535,7 @@ export class World{
   let o=this.focus,t=this.timber,b=t.held||(o?.type=='log'?o.obj:null)
   if(!b||b.len>2.34)return this.say('Look at a short log to pack it.')
   if(b.part){const n=round(b.part*4);t.remove(b);const q=this.s.provisions??={};q.billet=(q.billet||0)+n;return this.say('+'+n+(n>1?' billets':' billet'),1.4)}
-  if(this.p.logs>=4)return this.say('Pack full. Take timber to the rack.')
-  t.remove(b);this.p.logs++;this.say('Timber packed · '+this.p.logs+' / 4')
+  t.remove(b);this.p.logs++;this.say('Timber packed · '+this.p.logs)
  }
  // The button held down: everything that could be done here.
  choices(){if(this.p.seated){standUp(this);return true}if(this.layout||this.p.broom||this.setting||this.p.swing)return false;const t=this.focus=this.target();return choose(this,t,true)}
@@ -546,6 +548,7 @@ export class World{
   if(this.setting)return
   if(this.p.pull)return letGo(this)
   if(t?.type==='chest')return openChest(this,o)
+  if(t?.type==='blade')return takeUp(this)
   if(t?.type==='fish'&&!this.timber.held&&!this.hold)return takeFish(this,o)
   if(t?.type==='sledge'&&!this.timber.held&&choose(this,t))return
   if(t?.type==='sledge')return useSledge(this,o)
@@ -611,7 +614,7 @@ export class World{
  equip(index){
    if(!learned(this.s,index))return this.say(index===8&&this.s.magic?'Thane teaches Frost at the Glass School.':'Learn magic at the College of Glass.')
    // The sword's own button puts it away and takes it out again; thrown, it calls it back.
-   if(index===0&&this.hurled)return void callBack(this)
+   if(index===0&&swordAway(this))return void callBack(this)
    if(index<2&&index===this.p.tool&&!this.p.mount&&!this.p.broom){if(!this.p.swing&&!this.p.deed&&sheathe(this))this.say(armory[index]+(this.p.armed?' drawn':' put away'),.9);return}
    if(index<2)this.p.blade=index
    if(index<2&&(index!==this.p.tool||this.p.armed===false)&&!this.p.mount&&!this.p.swing)this.p.drawing={born:this.s.time,out:true,tool:index}
@@ -784,6 +787,7 @@ export class World{
   if(this.s.zone===2)stepSky(this,dt)
   if(!watching){this.move(dt,input);if(!this.p.away){stepBow(this,dt,input||{});stepLasso(this,dt,input||{});stepWorks(this,dt,input||{});stepLoft(this,dt,input||{});stepSledge(this,dt);stepRegrow(this);stepCast(this,dt,input||{});stepHurl(this,dt,input||{});stepWisp(this,dt,input||{})}}
   stepArrows(this,dt);if(!watching){stepStoop(this);stepMoney(this);stepFrail(this);stepAltars(this);stepBags(this);stepEstates(this,dt)}
+  if(!watching)stepWorthy(this)
   if(this.number%2===0)stepCitizens(this,dt*2)
   if(!watching){stepAtlas(this);stepFlood(this,dt);stepPonds(this,dt);stepAquatic(this,dt);stepSunken(this);stepWaves(this);stepMatter(this,dt)}if(this.straws)stepStraws(this,dt);if(this.blasts)stepBlasts(this);if(this.erupts)stepErupt(this);if(this.shocks)stepShocks(this);if(this.suns)stepSuns(this);if(!watching&&!this.silent)stepRaise(this);if(this.jolt)this.jolt=this.jolt<.02?0:this.jolt*.88;advanceGale(this);this.timber.step(dt);this.projectiles(dt);stepThings(this,dt);stepFlames(this,dt);if(!this.silent)stepDirt(this,dt);stepDoors(this,dt);if(!this.p.away){stepBlazes(this,dt)}if(this.number%12===0)stepCountry(this);if(this.number%30===0&&!watching){stepHollow(this);stepMortal(this);stepMend(this)}if(!watching&&!this.silent)stepUpkeep(this);if(!this.p.away&&!watching)stepSchool(this,dt);if(this.number%60===30&&!watching&&!this.s.zone){stepKin(this);stepLives(this);stepGrowth(this);this.growUp()}if(!watching){stepWater(this,dt);stepFauna(this,dt)}
   if(this.number%40===0)for(const a of this.folk)if(a.fall?.under&&!a.fall.points.every(q=>this.land.floor(q[0],q[2])>q[1]))a.fall.under=false

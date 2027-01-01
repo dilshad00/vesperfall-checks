@@ -44,7 +44,7 @@ export function choicesFor(w,t,all=false){
  }
  if(t.type==='log'&&o.len<=2.34&&!w.timber.held){
   add('Carry on the shoulder','use',()=>{if(p.mount)w.ride();w.timber.hold(o)});if(!all)return l
-  if(p.logs<4||o.part)add(o.part?'Put in the pack as billets':'Put in the pack','pack',()=>{w.focus=t;w.pack()},p.logs?p.logs+' / 4':null);const S=w.s.sledge;if(S&&!w.s.zone&&near(w,S,7)&&loadOf(S)<14)add('Load on the sledge','use',()=>putBackLoad(w,S,o),Math.ceil(loadOf(S))+' / 14');return l
+  add(o.part?'Put in the pack as billets':'Put in the pack','pack',()=>{w.focus=t;w.pack()},p.logs?p.logs+' in the pack':null);const S=w.s.sledge;if(S&&!w.s.zone&&near(w,S,7)&&loadOf(S)<14)add('Load on the sledge','use',()=>putBackLoad(w,S,o),Math.ceil(loadOf(S))+' / 14');return l
  }
  if(t.type==='rock'){add('Break it with the pickaxe','axe',()=>w.toil(PICK));return l}
  if(t.type==='stonework'){add('Take it down with the pickaxe','axe',()=>w.toil(PICK));return l}

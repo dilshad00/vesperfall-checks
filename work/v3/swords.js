@@ -57,3 +57,35 @@ export function scabbardOf(){
  for(const y of [.03,.21]){m.rod(v(.042,y,0),v(.066,y-.09,.03),.0065,.0065,seam,6,M.wood);m.oval(v(.045,y,0),.009,.009,.009,trim,8,5,M.metal)}
  return m.pack()
 }
+// ------------------------------------------------------------- the enchanted sword
+// After the owner's picture: a long straight slab of a blade, dark teal glass on one side and white fire on
+// the other, a line of burning signs between them; a black guard of flat bars that steps down to two
+// points; a thin black grip with rings; a teal stone in a black cage for a pommel.
+// fine: for the steel shader, where the colour holds what a place is (x across the blade 0..1, y the
+// stuff: 0 blade, 1 black iron, 2 orange inlay, 3 stone, 4 grip) and 3. Otherwise plain colours.
+export const STORMBLADE=3,STORMTIP=1.24
+export function stormSword(fine){
+ const m=new Mesh(),W=.043,T=.0095,kinds=[0x1d6f6a,0x15110f,0xd07a1c,0x3dffe0,0x1b1210],mats=[M.metal,M.metal,M.metal,M.glow,M.wood]
+ const put=(p,n,x,k,light)=>m.vertex(p,n,fine?[x,k,3]:light??kinds[k],fine?6:light!=null?M.glow:mats[k])
+ const quad=(a,b,c,d,n,k,X=[0,0,0,0],light)=>{const j=m.count;[a,b,c,d].forEach((p,i)=>put(p,n,X[i],k,light));m.i.push(j,j+1,j+2,j,j+2,j+3)}
+ // ---- the blade: three flats on each side, the middle one sunk a little; straight to the shoulder, then the point
+ const rows=[.15,.3,.45,.6,.75,.9,1.05,1.14,STORMTIP],half=y=>y>1.14?W*(1-(y-1.14)/(STORMTIP-1.14))+.0004:W,cols=[-1,-.16,.2,1],deep=[.0012,T,T*.92,.0012]
+ for(const f of [1,-1])for(let i=0;i<rows.length-1;i++)for(let k=0;k<3;k++){
+  const P=(y,c)=>v(cols[c]*half(y),y,f*deep[c]*(y>1.14?half(y)/W*.8+.2:1)),a=P(rows[i],k),b=P(rows[i+1],k),c=P(rows[i+1],k+1),d=P(rows[i],k+1),n=v([-.42,0,.38][k],0,f).normalize(),u=q=>(cols[q]+1)/2
+  quad(a,b,c,d,n,0,[u(k),u(k),u(k+1),u(k+1)],[0x1d6f6a,0x4dffe6,0xf4fff6][k]===0x1d6f6a?undefined:[0,0x4dffe6,0xf4fff6][k])
+ }
+ // ---- flat bars: a shape given as corners, with thickness z
+ const slab=(pts,z,k)=>{const A=pts.map(([x,y])=>v(x,y,z)),B=pts.map(([x,y])=>v(x,y,-z));for(let i=1;i<pts.length-1;i++){const tri=(a,b,c,n)=>{const j=m.count;for(const p of [a,b,c])put(p,n,0,k);m.i.push(j,j+1,j+2)};tri(A[0],A[i],A[i+1],v(0,0,1));tri(B[0],B[i+1],B[i],v(0,0,-1))}
+  for(let i=0;i<pts.length;i++){const j=(i+1)%pts.length,d=sub(pts[j],pts[i]),n=v(d[1],-d[0],0).normalize();quad(A[i],A[j],B[j],B[i],n,k)}}
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]]
+ slab([[-.05,.106],[.05,.106],[.05,.152],[-.05,.152]],.0165,1)
+ for(const s of [-1,1]){const arm=l=>s>0?l:[...l].reverse(),q=([x,y])=>[x*s,y]
+  slab(arm([[.05,.108],[.124,.14],[.124,.158],[.05,.15]].map(q)),.0125,1);slab(arm([[.124,.14],[.136,.147],[.132,.168],[.124,.168]].map(q)),.0115,1);slab(arm([[.132,.158],[.139,.156],[.186,.206],[.13,.172]].map(q)),.0085,1)}
+ slab([[.016,.1075],[.036,.1075],[.036,.1505],[.016,.1505]],.0172,2)
+ // ---- grip with its rings, and the caged stone
+ const ring=(list,k,n=10)=>{for(let i=0;i<list.length-1;i++)for(let h=0;h<n;h++){const a=h*TAU/n,b=(h+1)*TAU/n,[y0,r0]=list[i],[y1,r1]=list[i+1],p=(y,r,t)=>v(sin(t)*r,y,cos(t)*r*.86),t=(a+b)/2,N=v(sin(t),(r0-r1)/Math.max(.004,y1-y0)*.7,cos(t)).normalize();quad(p(y0,r0,a),p(y0,r0,b),p(y1,r1,b),p(y1,r1,a),N,k)}}
+ ring([[-.158,.0095],[-.148,.0112],[-.11,.0104],[-.1,.0152],[-.088,.0152],[-.078,.0112],[-.02,.0128],[-.008,.0168],[.006,.0168],[.016,.0128],[.07,.0118],[.09,.0165],[.107,.0178]],4)
+ ring([[-.242,.002],[-.236,.0095],[-.222,.0165]],1);ring([[-.222,.0125],[-.198,.0155],[-.176,.0135]],3);ring([[-.178,.0185],[-.168,.0195],[-.156,.0125]],1)
+ for(let i=0;i<4;i++){const a=i*TAU/4+TAU/8,o=v(sin(a)*.0172,-.224,cos(a)*.0155),e=v(sin(a)*.0188,-.172,cos(a)*.0168),n=v(sin(a),0,cos(a)),t=v(cos(a)*.0038,0,-sin(a)*.0038);quad(add(o,t),add(e,t),e.clone().sub(t),o.clone().sub(t),n,1)}
+ return m.pack()
+}

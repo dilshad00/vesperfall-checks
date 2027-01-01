@@ -51,7 +51,7 @@ export function stepSitting(w,dt,input){
  p.y=rise>0?lerp(q.y,max(floor,q.from.y),smooth(.25,1,rise)):lerp(q.from.y,q.y,smooth(.2,1,down))
  p.walkYaw=q.from.yaw+angleDiff(q.from.yaw,q.yaw)*smooth(0,.7,down);q.s=s;p.vx=p.vz=p.vy=0;p.air=false;p.turning=p.surge=0;p.walkWeight=down<.5&&rise===0?.5*sin(PI*down*2):0;p.stride=(p.stride||0)+dt*1.2*(p.walkWeight||0)
  p.eye.set(p.x+sin(q.yaw)*.05*s,p.y+lerp(1.613,1.235,s),p.z+cos(q.yaw)*.05*s);p.slope=0;w.updateLook()
- p.stamina=min(100,p.stamina+20*dt);p.mana=min(100,p.mana+9*dt);w.focus=null
+ p.stamina=min(100,p.stamina+20*dt);p.mana=min(100,p.mana+9*dt);w.focus=w.glow=null
  if(rise>=1){p.seated=null;p.y=max(floor,p.y-.3);if(q.armed)p.armed=true;p.calm=t}
  return true
 }

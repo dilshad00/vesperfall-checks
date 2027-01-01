@@ -14,7 +14,7 @@ import {makeAltar,placeFor} from './altar'
 // what comes out, and the movements in between.
 export const RECIPES=[
  {id:'rope',name:'Rope',pic:'rope',need:{fibre:3},what:'Bast twisted by hand. It holds a bow, a bundle or a grudge.',steps:[['twist',3.2]],make:w=>add1(w,'rope')},
- {id:'arrows',name:'Four arrows',pic:'arrows',need:{stick:2,feather:2},what:'Straight sticks, goose feathers, a sharp point.',steps:[['carve',2.4],['bind',2]],make:w=>{w.s.arrows=min(60,(w.s.arrows??24)+4)},full:w=>(w.s.arrows??24)>56&&'Your quiver is full.'},
+ {id:'arrows',name:'Four arrows',pic:'arrows',need:{stick:2,feather:2},what:'Straight sticks, goose feathers, a sharp point.',steps:[['carve',2.4],['bind',2]],make:w=>{w.s.arrows=(w.s.arrows??24)+4}},
  {id:'bow',name:'Hunting bow',pic:'bow0',need:{stick:3,rope:1},what:'One good stave, two helpers, and a string that sings.',steps:[['carve',3.2],['bind',2.6]],make:w=>{w.s.bowless=false},full:w=>!w.s.bowless&&'You have a bow.'},
  {id:'bandage',name:'Bast bandage',pic:'bandage',need:{fibre:3},what:'Boiled bark fibre, soft enough for a wound.',steps:[['twist',2.4]],make:w=>{w.p.wrap=(w.p.wrap||0)+1},full:w=>(w.p.wrap||0)>=5&&'You carry five already.'},
  {id:'fire',name:'Campfire',pic:'fire',need:{stick:3,billet:2},what:'It burns for a day, wards off the dark, and roasts meat.',steps:[['carve',1.8],['lay',2.2]],make:w=>campAt(w),full:w=>w.s.zone?'Only under the open sky.':w.town?.enclosed?.({cam:{position:w.p.eye}})?'Not indoors.':null},

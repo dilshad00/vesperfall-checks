@@ -2,7 +2,7 @@ import data from '../art/blade.bin'
 import colour from '../art/steel-a.webp'
 import relief from '../art/steel-b.webp'
 import {Mesh} from './mesh'
-import {swordOf} from './swords'
+import {swordOf,stormSword,STORMBLADE} from './swords'
 // The traveller's sword and its scabbard: a real thing that was modelled and photographed (Ornate Medieval
 // Dagger, Poly Haven, CC0), drawn out to a sword by art-tools/convert-sword.py. They are drawn by a
 // shader of their own (render.js renderSteel): polished steel is mostly what it reflects.
@@ -15,7 +15,7 @@ function part(name,tier){
  m.i=Array.from(I);m.pack();m.steel=true;return m
 }
 export const steelImages=[colour,relief]
-export function fineSword(tier=0){const k='s'+tier;if(!made.has(k)){const m=part('sword',tier);m.plain=swordOf(tier);made.set(k,m)}return made.get(k)}
+export function fineSword(tier=0){if(tier===STORMBLADE){if(!made.has('storm')){const m=stormSword(true);m.plain=stormSword(false);m.steel=true;made.set('storm',m)}return made.get('storm')}const k='s'+tier;if(!made.has(k)){const m=part('sword',tier);m.plain=swordOf(tier);made.set(k,m)}return made.get(k)}
 export function fineScabbard(plain){if(!made.has('c')){const m=part('scabbard',0);m.plain=plain();made.set('c',m)}return made.get('c')}
 // ------------------------------------------------------------- the shader (WebGL 2)
 export const steelVS=`#version 300 es
@@ -23,7 +23,8 @@ in vec3 aPos;in vec3 aN;in vec3 aCol;uniform mat4 uVP,uModel;out vec3 vP,vN;out 
 void main(){vec4 p=uModel*vec4(aPos,1.);vP=p.xyz;vN=mat3(uModel)*aN;vUv=aCol.xy;vTier=aCol.z;vY=aPos.y;gl_Position=uVP*p;}`
 export const steelFS=`#version 300 es
 precision highp float;in vec3 vP,vN;in vec2 vUv;flat in float vTier;in float vY;out vec4 ink;
-uniform sampler2D uColour,uRelief;uniform vec3 uEye,uSun,uMist,uFire;uniform float uNight,uShade,uTint,uFog,uHeat,uIn;
+uniform sampler2D uColour,uRelief;uniform vec3 uEye,uSun,uMist,uFire;uniform float uNight,uShade,uTint,uFog,uHeat,uIn,uTime;
+float speck(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // What a mirror sees: a bright band of sky over a dark line of woods, warm ground, clouds as soft bars.
 vec3 world(vec3 d,float rough){
  float az=atan(d.x,d.z),soft=mix(.03,.4,rough),wood=.07+.045*sin(az*5.)+.03*sin(az*13.+1.)+.02*sin(az*29.);
@@ -34,7 +35,24 @@ vec3 world(vec3 d,float rough){
  vec3 c=mix(ground,trees,smoothstep(-.28-soft,-.05,d.y));c=mix(c,sky,smoothstep(wood-soft*.6,wood+soft*.6+.015,d.y));
  return mix(c,vec3(.05,.036,.025)+.16*vec3(.9,.5,.2)*smoothstep(.1,.9,d.y)*(.6+.4*bars),uIn);
 }
+// The enchanted sword burns by itself: signs run down the middle, one side is white fire, the other dark
+// glass full of scratches. Every few seconds a surge of light runs from the guard to the point.
+vec3 enchanted(){
+ vec3 n=normalize(vN),v=normalize(uEye-vP);if(dot(n,v)<0.)n=-n;float what=vUv.y,x=vUv.x,nv=max(dot(n,v),0.);vec3 seen=world(reflect(-v,n),.12),sunny=mix(vec3(1.25,1.08,.82),vec3(.3,.38,.62),uNight)*(1.-uShade)*max(dot(n,uSun),0.);
+ if(what<.5){
+  float cell=floor(vY*58.),f=fract(vY*58.),sign=step(.32,speck(vec2(cell,3.)))*smoothstep(.08,.2,f)*smoothstep(.95,.8,f),run=.72+.28*sin(vY*23.-uTime*5.)+.25*speck(vec2(floor(uTime*9.),cell));
+  float core=exp(-pow((x-.485)/.055,2.)),wide=exp(-pow((x-.47)/.2,2.)),white=smoothstep(.56,.68,x),scratch=step(.965,speck(vec2(floor(x*60.+vY*19.),floor(vY*90.))));
+  float beat=fract(uTime*.31),surge=exp(-pow((vY-.1-beat*1.5)/.13,2.))*(1.-beat*.5);
+  vec3 teal=vec3(.05,.92,.78),c=seen*vec3(.2,.5,.47)*.8+vec3(.006,.05,.046)+sunny*vec3(.03,.08,.07);
+  c+=teal*(core*(.55+1.5*sign)*run+wide*.34)+scratch*vec3(.16,.3,.28);
+  c=mix(c,vec3(1.05,1.16,1.04)+seen*.25,white*(.9+.1*run));c+=vec3(1.5,1.3,.85)*surge*(.35+.65*smoothstep(.1,.5,x));return c;}
+ if(what<1.5)return seen*vec3(.06,.055,.05)*(1.+3.*pow(1.-nv,4.))+vec3(.006,.005,.005)+sunny*.025;
+ if(what<2.5)return vec3(.85,.34,.05)*(.3+.5*nv)+seen*vec3(.3,.15,.04)+sunny*vec3(.3,.13,.03);
+ if(what<3.5)return vec3(.06,1.1,.92)*(.75+.25*sin(uTime*3.1))*(.45+.75*pow(nv,2.))+vec3(.7,1.,.95)*pow(nv,14.);
+ return vec3(.022,.014,.011)+seen*.05+sunny*vec3(.05,.03,.02);
+}
 void main(){
+ if(vTier>2.5){vec3 col=sqrt(max(enchanted(),0.))*uTint;float far=length(uEye-vP);col=mix(col,uMist,uFog*(1.-exp(-far*.011))*.6);ink=vec4(col,sqrt(min(far*.025,.9925)));return;}
  vec3 c=texture(uColour,vUv).rgb,m=texture(uRelief,vUv).rgb;c*=c;float metal=1.-step(.503,m.b),rough=metal>.5?m.b*2.02:(m.b-.506)*2.02;
  vec3 n=normalize(vN),v=normalize(uEye-vP);if(dot(n,v)<0.)n=-n;
  vec3 a=dFdx(vP),b=dFdy(vP);vec2 s=dFdx(vUv),t=dFdy(vUv);vec3 bp=cross(b,n),ap=cross(n,a),T=bp*s.x+ap*t.x,B=bp*s.y+ap*t.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));

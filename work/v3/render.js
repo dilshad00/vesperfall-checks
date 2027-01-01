@@ -2637,10 +2637,10 @@ export class Renderer extends SceneFrame{
  // Polished steel: what it shows is mostly what stands around it (steelwork.js).
  renderSteel(overlay){
   if(!this.list.some(o=>o.m.steel&&o.show&&o.overlay===overlay))return
-  const g=this.gl,q=this.steel,p=q.program,u=q.own??=Object.fromEntries(['VP','Model','Eye','Sun','Mist','Fire','Night','Shade','Tint','Fog','Heat','In','Colour','Relief'].map(k=>[k,g.getUniformLocation(p,'u'+k)])),c=this.cam.position,inside=!!(this.enclosed||this.room&&Math.abs(c.x-this.room.mid.x)<this.room.hx&&Math.abs(c.z-this.room.mid.z)<this.room.hz)
+  const g=this.gl,q=this.steel,p=q.program,u=q.own??=Object.fromEntries(['VP','Model','Eye','Sun','Mist','Fire','Night','Shade','Tint','Fog','Heat','In','Time','Colour','Relief'].map(k=>[k,g.getUniformLocation(p,'u'+k)])),c=this.cam.position,inside=!!(this.enclosed||this.room&&Math.abs(c.x-this.room.mid.x)<this.room.hx&&Math.abs(c.z-this.room.mid.z)<this.room.hz)
   g.useProgram(p);this.oreMaps.forEach((t,i)=>{g.activeTexture(g.TEXTURE11+i);g.bindTexture(g.TEXTURE_2D,t)});g.activeTexture(g.TEXTURE0);g.uniform1i(u.Colour,11);g.uniform1i(u.Relief,12)
   g.uniformMatrix4fv(u.VP,false,this.vp.elements);g.uniform3f(u.Eye,c.x,c.y,c.z);g.uniform3f(u.Sun,this.sun.x,this.sun.y,this.sun.z);g.uniform3fv(u.Mist,this.mist);g.uniform3f(u.Fire,this.fire.x,this.fire.y,this.fire.z);g.uniform1f(u.Night,this.night)
-  g.uniform1f(u.Shade,inside||this.zone===1?.85:clamp(.5*(this.grove||0)+.6*(this.air.storm||0)));g.uniform1f(u.Heat,this.heat||1);g.uniform1f(u.In,inside||this.zone===1?1:0)
+  g.uniform1f(u.Shade,inside||this.zone===1?.85:clamp(.5*(this.grove||0)+.6*(this.air.storm||0)));g.uniform1f(u.Heat,this.heat||1);g.uniform1f(u.Time,this.time%1000);g.uniform1f(u.In,inside||this.zone===1?1:0)
   for(const o of this.list){if(!o.m.steel||!o.show||o.overlay!==overlay)continue;const type=this.lay(o.m);g.uniformMatrix4fv(u.Model,false,(o.posed?o.model[0]:o.model).elements);g.uniform1f(u.Tint,overlay?1:o.tint>1?1+(o.tint-1)*.3:o.tint);g.uniform1f(u.Fog,overlay?0:o.fog);g.drawElements(g.TRIANGLES,o.m.i.length,type,0);this.calls++;this.tris+=o.m.i.length/3}
   this.lift();this.pass=(this.pass||0)+1;this.live=null
  }

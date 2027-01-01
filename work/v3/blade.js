@@ -9,6 +9,8 @@ import {flash,dust} from './strikefx'
 import {shake} from './combat'
 import {isChild} from './kin'
 import {hostile} from './citizens'
+import {enchanted} from './shops'
+import {thunderHit} from './brand'
 // Steel is where the hand is. In every step of a blow the blade is taken from the body as it stands
 // (fight.js, motion.js), and the surface it has swept since the step before is laid against
 // everything that is near. Who is touched, where, from which side and how fast all follow from that.
@@ -59,12 +61,12 @@ export function stepBlade(w,dt){
  const p=w.p,s=p.swing;if(!s?.act||s.tool>1||p.mount||p.broom)return
  const A=acts[s.act];if(!A.hit)return;const u=share(w,s),near=u>A.hit[0]-.09&&u<A.hit[1]+.05;if(!near){s.at=null;return}
  const m=steelOf(w);if(!m)return;const now={a:xf(m,v(0,PART,0)),b:xf(m,v(0,s.tool?.72:1.127,0))},was=s.at;s.at=now
- ;(w.edgeTrail??=[]).push({a:now.a,b:now.b,t:w.s.time,k:smooth(A.hit[0]-.09,A.hit[0]+.02,u)});if(w.edgeTrail.length>12)w.edgeTrail.shift()
+ ;(w.edgeTrail??=[]).push({a:now.a,b:now.b,t:w.s.time,storm:!s.tool&&enchanted(w),k:smooth(A.hit[0]-.09,A.hit[0]+.02,u)});if(w.edgeTrail.length>(w.edgeTrail[0].storm?22:12))w.edgeTrail.shift()
  if(!was||u<A.hit[0]||u>A.hit[1]||s.turned)return
  sweep(w,was,now,dt,{skip:s.struck},(o,at,vel,f)=>{
   if(s.turned)return;s.struck.add(o);const speed=vel.length(),dir=vel.clone();dir.y*=.6;if(dir.lengthSq()<.01)dir.copy(w.forward);dir.normalize();const S=clamp(speed/24,.6,1.1)*(A.heavy?1.3:1)
-  if(o.kind){hurtBeast(w,o,Math.round((s.tool?34:27)*clamp(speed/24,.75,1.15)*(A.heavy?1.35:1)),'blade',dir,'player',at);p[s.tool?'axe':'edge']--;flash(w,at,dir,.8*S);w.halt=max(w.halt||0,.06);shake(w,.22);w.hook.vibrate?.(18);return}
-  land(w,o,s.tool,at,{dir,speed,S,f,act:s.act})
+  if(o.kind){hurtBeast(w,o,Math.round((s.tool?34:27)*clamp(speed/24,.75,1.15)*(A.heavy?1.35:1)*(!s.tool&&enchanted(w)?4:1)),'blade',dir,'player',at);p[s.tool?'axe':'edge']--;if(!s.tool)thunderHit(w,at,dir,o,S,A.heavy);flash(w,at,dir,.8*S);w.halt=max(w.halt||0,.06);shake(w,.22);w.hook.vibrate?.(18);return}
+  land(w,o,s.tool,at,{dir,speed,S,f,act:s.act});if(!s.tool)thunderHit(w,at,dir,o,S,A.heavy)
  })
  // Stone and timber stop steel with sparks.
  if(!s.rang)for(const f of [1,.7]){const q=now.a.clone().lerp(now.b,f),hit=w.space.around(q.x,q.z,.06).find(o=>!o.body&&w.space.contact(q.x,q.z,q.y-.04,.08,.05,o));const low=q.y<w.land.floor(q.x,q.z)+.03;if(hit||low){s.rang=true;const d=now.b.clone().sub(was.b).normalize();if(low&&!hit){if(A.heavy){dust(w,q,d,1.5);w.fx('land',q,5);shake(w,.4);w.halt=max(w.halt||0,.05)}break}flash(w,q,d.multiplyScalar(-.6),.55);w.fx(hit.rad&&!hit.stone?'chop':'tap',q,4);shake(w,.12);break}}

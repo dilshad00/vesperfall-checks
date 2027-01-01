@@ -39,7 +39,7 @@ const tell=(w,text)=>{w.record(text);if(!w.silent&&!w.p.away&&!w.p.stroll)w.say(
 const next=(w,c,phase)=>{c.phase=phase;c.t=w.s.time;c.step=0;w.event('case',phase+':'+c.kind)}
 const free=a=>{if(a){a.law=null}}
 const able=(w,b)=>b.hp>47&&!b.far&&!b.undead&&person(b)&&!b.duty&&!b.law&&!b.bound&&!(b.scared>w.s.time)
-const roomy=(w,b)=>able(w,b)&&!isChild(w.s,b)&&!b.infant&&!b.abed&&!(b.perch>0)&&!b.mend&&!b.chore
+export const roomy=(w,b)=>able(w,b)&&!isChild(w.s,b)&&!b.infant&&!b.abed&&!(b.perch>0)&&!b.mend&&!b.chore
 const calm=(w,b)=>{if(b.actionLocked||b.seat>=0||b.carry||b.dish)interrupt(w,b)}
 // ------------------------------------------------------------- crimes
 export function commit(w,a,kind,victim,x=a.x,z=a.z){

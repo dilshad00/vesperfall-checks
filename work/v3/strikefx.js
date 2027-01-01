@@ -1,5 +1,6 @@
 import {v,hypot,sin,cos,min,max,clamp,smooth,TAU} from './core'
 import {cloud} from './blast'
+import {drawSwing} from './brand'
 // What one sees when steel meets something: a star of light that stands for a few pictures, long
 // sparks that fly on in the direction of the blow, fall and bounce, and dust from cloth and earth.
 //   w.flashes=[{p,born,S,tone,spin,sparks}]     tone 0 steel (white gold), 1 the pale hand (sea green)
@@ -37,6 +38,6 @@ export function drawStrikes(w,r){
     for(let i=0;i<4;i++){const b=q.spin+i*TAU/8+(i%2?.12:0),f=L*(i%2?.5:1)*(i===0?1.5:1),x=cos(b)*f,y=sin(b)*f,X=e[0]*x+e[4]*y,Y=e[1]*x+e[5]*y,Z=e[2]*x+e[6]*y;r.ribbon([{x:p.x-X,y:p.y-Y,z:p.z-Z,w:.002,a:.2*g},{x:p.x,y:p.y,z:p.z,w:.034*S*(i%2?.7:1),a:1.2*g},{x:p.x+X,y:p.y+Y,z:p.z+Z,w:.002,a:.2*g}],q.tone?5:12)}}
    for(const s of q.sparks){if(a>s.life)continue;const f=a/s.life,tail=s.slow?.016:.034,heat=(1.75-1.45*f)*(s.slow?.75+.25*sin(t*37+s.v.x*9):1);r.ribbon([max(0,a-tail),max(0,a-tail*.45),a].map((u,i)=>({...grain(q,s,u),w:s.w*(.3+.35*i)*(1-.45*f),a:(i?i:.12)*.62*heat*(1-f**4)})),k)}}
  }
- const b=w.edgeTrail;if(b?.length>1){w.edgeTrail=b.filter(q=>t-q.t<.13);const g=w.edgeTrail;if(g.length>1){const at0=(q,f)=>({x:q.a.x+(q.b.x-q.a.x)*f,y:q.a.y+(q.b.y-q.a.y)*f,z:q.a.z+(q.b.z-q.a.z)*f});for(const [f,W,A] of [[.96,.05,.5],[.72,.1,.2],[.46,.1,.1]])r.ribbon(g.map((q,i)=>({...at0(q,f),w:W*(.3+.7*i/(g.length-1)),a:A*(i/(g.length-1))*(1-(t-q.t)/.14)*q.k})),q0(g))}}
+ const b=w.edgeTrail;if(b?.length>1){w.edgeTrail=b.filter(q=>t-q.t<(q.storm?.3:.13));const g=w.edgeTrail;if(g.length>1){const at0=(q,f)=>({x:q.a.x+(q.b.x-q.a.x)*f,y:q.a.y+(q.b.y-q.a.y)*f,z:q.a.z+(q.b.z-q.a.z)*f});if(g[0].storm)drawSwing(w,r,g,at0);else for(const [f,W,A] of [[.96,.05,.5],[.72,.1,.2],[.46,.1,.1]])r.ribbon(g.map((q,i)=>({...at0(q,f),w:W*(.3+.7*i/(g.length-1)),a:A*(i/(g.length-1))*(1-(t-q.t)/.14)*q.k})),q0(g))}}
 }
 const q0=g=>g[0].tone?5:1

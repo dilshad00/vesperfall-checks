@@ -1,3 +1,4 @@
+import {swordName} from './shops'
 import {seatIn} from './sitting'
 import {fallen} from './shoving'
 import {ghostLabel,workLabel} from './works'
@@ -77,6 +78,7 @@ export function focusLabel(w){
  if(t?.type==='plan')return siteLabel(w,t.obj)
  if(t?.type==='rock')return ['Boulder'+(w.p.tool===16?' · Attack breaks it':''),'Choose']
  if(t?.type==='stonework')return [STONEWORK[t.obj.k].name,'Choose']
+ if(t?.type==='blade')return [swordName(t.obj.tier||0),'Take up']
  if(t?.type==='chest')return ['An old chest · '+t.obj.name,'Open']
  if(t?.type==='fish'){const q=water[t.obj.kind];return [q.name+(t.obj.hp>0?' · Out of the water':''),'Take']}
  if(t?.type==='corpse'&&t.obj.altar!=null&&!w.hold){const A=altarOf(w.s,t.obj);if(A)return altarLabel(w,A)}

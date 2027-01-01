@@ -15,7 +15,7 @@ if(!only||only==='seats'){
   w.focus=w.target();assert.equal(w.focus?.obj,b,kind+' is not found from beside it');assert.equal(focusLabel(w)[1],'Sit')
   w.p.armed=true;w.hook.choose=()=>assert.fail('a tap should sit, not ask');w.use();assert.ok(w.p.seated,kind+': the button does not sit');assert.equal(focusLabel(w)[1],'Stand up');let jump=0,last=w.p.eye.clone();run(w,90,{},()=>{jump=Math.max(jump,last.distanceTo(w.p.eye));last=w.p.eye.clone()});const q=seatIn(b),s=bodySubject(w),hip=figureOf(w).bones[0].elements,over=hypot(hip[12]-b.c.x,hip[14]-b.c.z),high=hip[13]-(b.c.y-b.spec.size[1]/2)-q.high
   console.log(kind.padEnd(9),s.action,'hips',over.toFixed(2),'m from the middle,',high.toFixed(2),'m above the seat, eye',(w.p.eye.y-y).toFixed(2),'largest move in a picture',jump.toFixed(3),'seat moved',hypot(b.c.x-53.3,b.c.z-24).toFixed(2))
-  assert.equal(s.action,'rest');assert.ok(over<(q.long?1.3:.16),'beside the seat');assert.ok(high>.02&&high<.2,'in or over the seat');assert.ok(jump<.09,'he jumps');assert.ok(hypot(b.c.x-53.3,b.c.z-24)<.05,'the seat moves')
+  assert.equal(s.action,'rest');assert.ok(!w.glow,'the seat is still outlined');assert.ok(over<(q.long?1.3:.16),'beside the seat');assert.ok(high>.02&&high<.2,'in or over the seat');assert.ok(jump<.09,'he jumps');assert.ok(hypot(b.c.x-53.3,b.c.z-24)<.05,'the seat moves')
   run(w,60,{z:1});assert.ok(!w.p.seated,'he does not get up');assert.ok(w.p.armed,'the sword is lost');run(w,20,{});assert.ok(w.p.y>y-.3&&w.p.y<y+.6)
  }
  // What gives way under him lets him stand; somebody else's seat is not taken.

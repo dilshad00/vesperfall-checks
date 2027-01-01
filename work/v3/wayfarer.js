@@ -5,7 +5,9 @@ import {reloading} from './bow'
 import {burdenOf} from './carry'
 import {tyingOf,whirlOf,flingOf} from './lasso'
 import {stooping} from './craft'
-import {swordMesh,armsTier} from './shops'
+import {swordMesh,armsTier,swordAway} from './shops'
+import {STORMBLADE} from './swords'
+import {drawBrand} from './brand'
 import {cycle} from './moves'
 import {broomCamera,drawBroom} from './broom'
 import {landing,rolling,drawn,climbAt,SLIDE} from './combat'
@@ -68,6 +70,7 @@ export function drawTraveller(w,r,traveller){
  if(!worn.cape)forgetCape(a)
  if(worn.cape&&!inside&&!a.swim){const k=s.zone===1?0:.3+5*(w.air?.storm||0)+1.6*(w.air?.rain||0);r.draw(drapeCape(a,posed.bones,ground,s.time,v(k,.1*k,.45*k),capeCut(worn.dye.cape),r.p.detail>=.7,a.robe?4:a.plate?2:0,a.plate?.034:0,w.space,a.broom?posed.frame:null),undefined,v(a.x,a.y+1,a.z),2.2,.71,true,1.2)}
  for(let item of posed.items)r.draw(item.mesh,item.matrix,a,2.4)
+ if(armsTier(s,'sword')===STORMBLADE){const q=posed.items.find(i=>i.mesh===a.blade);if(q?.fist)drawBrand(w,r,q.matrix)}
 }
 export function lowCamera(w,x,z,aspect,offset=0,subject=null){
  let h=w.land.floor(x,z),narrow=aspect<.84
@@ -112,7 +115,7 @@ export function bodySubject(w){
  }
  // Blows, stances, throws and the pale hand: see fight.js.
  if(act)Object.assign(subject,{fight:act.name,moment:act.moment,started:act.born})
- if(w.hurled&&(p.tool===0)&&!sw)subject.unarmed=true;if(w.hurled&&act)subject.unarmed=act.name!=='hurl'||act.moment>=.355
+ if(swordAway(w)&&(p.tool===0)&&!sw)subject.unarmed=true;if(swordAway(w)&&act)subject.unarmed=act.name!=='hurl'||act.moment>=.355
  return subject
 }
 const fighting=w=>{const p=w.p;if(p.dodge?.act&&!p.mount)return {name:p.dodge.act,moment:rolling(p,w.s.time),born:p.dodge.born,yaw:p.walkYaw??p.yaw};const s=p.swing?.act?p.swing:p.deed;if(!s||p.mount||p.broom||p.swim||p.climb||p.slide)return null;const u=(w.s.time-s.born)/s.length,m=acts[s.act].hold?u%1:clamp(u);return {name:s.act,moment:m,born:s.born,yaw:(s.face??p.yaw)+spinning(s.act,m)}}

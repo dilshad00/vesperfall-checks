@@ -9,7 +9,9 @@ import {hurt} from './things'
 import {waterNow} from './flood'
 import {splash} from './water'
 import {gush} from './gore'
-import {swordMesh,armsTier} from './shops'
+import {swordMesh,armsTier,swordAway,enchanted,useArms} from './shops'
+import {STORMBLADE} from './swords'
+import {drawBrand,skyBolt} from './brand'
 import {strikeWall,wallAt,ownerOf,breach,foreseeWalls} from './destroy'
 import {isRock,breakRock,stoneSpots,hurtStones} from './quarry'
 import {strikeWorks} from './breaking'
@@ -24,7 +26,8 @@ import {hostile} from './citizens'
 // climbs over what blocks it, and its weight turns the one who catches it.
 //   w.hurled={p,v,f,th,om,phase:'fly'|'stuck'|'lie'|'back',in,born,struck}
 // p is the middle of its weight, f the way it flies, th the angle of the blade in that plane.
-const MIDDLE=.5,TIP=.63,END=.5,G=9.81,g0=v()
+export const MIDDLE=.5
+const TIP=.63,END=.5,G=9.81,g0=v()
 export const bladeDir=q=>v(q.f.x*cos(q.th),sin(q.th),q.f.z*cos(q.th))
 const ends=q=>{const d=bladeDir(q);return {a:q.p.clone().addScaledVector(d,-END),b:q.p.clone().addScaledVector(d,TIP)}}
 export const holdsOn=w=>{const p=w.p;return !p.mount&&!p.broom&&!p.swim&&!w.timber.held&&!w.hold&&!w.setting&&(p.tool===0&&p.armed!==false||p.tool===19)}
@@ -39,7 +42,10 @@ function meant(w,far){
 export function aimPoint(w,far=95){const p=w.p,f=w.forward,m=meant(w,min(far,60));if(m)return m;for(let d=2;d<far;d+=d<20?.25:.6){const q=p.eye.clone().addScaledVector(f,d);if(q.y<w.land.floor(q.x,q.z)+.03)return q;if(w.space.around(q.x,q.z,.08).some(o=>!o.body&&w.space.contact(q.x,q.z,q.y-.06,.12,.06,o)))return q;for(const a of w.folk)if(a.hp>0&&!a.fall&&hypot(a.x-q.x,a.z-q.z)<.34&&q.y>a.y&&q.y<a.y+1.85)return q;for(const b of w.beasts||[])if(b.hp>0&&hypot(b.x-q.x,b.z-q.z)<.5&&q.y>b.y&&q.y<b.y+1.3)return q}return Object.assign(p.eye.clone().addScaledVector(f,far),{sky:true})}
 export function stepHurl(w,dt,input={}){
  const p=w.p,t=w.s.time,s=p.swing,d=p.deed
- if(w.hurled&&(w.s.zone!==w.hurled.zone||p.hp<=0)){w.hurled=null}
+ if(!w.hurled&&w.s.thrown){const q=w.s.thrown;w.hurled={...q,p:v(...q.p),f:v(...q.f),v:v(),om:0,phase:'stuck',born:t,struck:new Set(),trail:[],far:9,rest:t}}w.s.thrown=null
+ // Wherever he goes, and whatever happens to him: it stays where it fell until it is called.
+ const H=w.hurled;if(H&&H.zone!==w.s.zone){if(H.phase==='back')w.hurled=null;else if(H.phase==='fly'){H.phase='lie';H.drop=true;H.v.set(0,0,0)}if(H.phase==='held')H.phase='stuck'}
+ else if(H?.drop){H.drop=false;H.th=-PI/2;H.p.y=w.land.floor(H.p.x,H.p.z)+.47;H.phase='stuck'}
  // A blow that is held on becomes the stance.
  if(p.tool===0&&!w.hurled&&input.cast&&s?.act&&s.act!=='hurl'&&s.act!=='finish'&&acts[s.act].hit&&!s.next&&share(w)>acts[s.act].hit[1]+.04&&holdsOn(w)&&!p.air){p.swing=null;p.deed={act:'aim',born:t,length:acts.aim.len,face:p.body??p.yaw,goal:p.yaw,k:0};if(p.view===2)p.view=1;w.fx('unsheathe',p.eye,0);w.event('aims',p.id);if(!w.s.threw){w.s.threw=true;w.say('Let go to throw. Attack calls it back.',3)}}
  if(d?.act==='aim'){
@@ -47,7 +53,7 @@ export function stepHurl(w,dt,input={}){
   else if(!input.cast){const charge=clamp((t-d.born)/.85);p.deed=null;p.swing={...begin(w,'hurl'),near:null,goal:p.yaw,face:d.face,k:hypot(p.vx,p.vz)>1?1:.6,charge,move:'over'};w.fx('swish',p.eye)}
  }
  if(d?.act==='call'&&!w.hurled)p.deed=null
- if(w.hurled)fly(w,dt)
+ if(w.hurled&&w.hurled.zone===w.s.zone)fly(w,dt)
 }
 export function letFly(w,s){
  const p=w.p,m=steelOf(w);if(w.hurled||!m)return;const hand=xf(m,v(0,FIST,0)),dir=sub(xf(m,UP),xf(m,g0)).normalize(),from=hand.clone().addScaledVector(dir,MIDDLE-FIST),goal=aimPoint(w),S=lerp(20,35,s.charge??.6),o=goal.who,lead=o&&(o.speed||0)>.15?min(1.2,goal.distanceTo(from)/S):0
@@ -58,15 +64,17 @@ export function letFly(w,s){
  if(goal.sky)vel.setLength(S);else vel.y+=.5*G*T+.0022*S*far*.5;const h=hypot(vel.x,vel.z)||1,f=v(vel.x/h,0,vel.z/h)
  // Whoever throws well chooses the turn so that the point arrives first.
  const th=Math.atan2(dir.y,dir.x*f.x+dir.z*f.z),air=goal.sky?(vel.y+Math.sqrt(vel.y*vel.y+3*G))/G:T,last=Math.atan2(vel.y-G*air,h),n=max(1,Math.round(air*1.9)),om=(last-th-n*TAU)/air
- w.hurled={p:from,v:vel,f,th,om,phase:'fly',born:w.s.time,zone:w.s.zone,struck:new Set(),trail:[],far};p.edge-=.5;w.fx('swish',p.eye,0);w.fx('gale',p.eye,0);shake(w,.22);w.kick=.7;w.hook.vibrate?.(22);w.event('hurled',S)
+ w.hurled={p:from,v:vel,f,th,om,phase:'fly',tier:armsTier(w.s,'sword'),born:w.s.time,zone:w.s.zone,struck:new Set(),trail:[],far};p.edge-=.5;w.fx('swish',p.eye,0);w.fx('gale',p.eye,0);shake(w,.22);w.kick=.7;w.hook.vibrate?.(22);w.event('hurled',S)
 }
 export function callBack(w){
- const q=w.hurled,p=w.p;if(!q||q.phase==='back')return false;q.tug=q.phase==='stuck'?.2:.05;q.phase='back';q.at=w.s.time;q.struck=new Set();q.slow=0;if(!p.mount&&!p.broom&&!p.swim)p.deed={act:'call',born:w.s.time,length:acts.call.len,face:p.body??p.yaw,goal:p.yaw};w.fx('spell',p.eye,0);w.event('called',p.id);return true
+ const q=w.hurled,p=w.p;if(!q||q.phase==='back'||!swordAway(w))return false
+ // From another country, or from the far end of this one, it comes over the horizon.
+ const away=q.zone!==w.s.zone,off=away?999:hypot(q.p.x-p.x,q.p.z-p.z);if(off>150){const a=away?p.yaw:Math.atan2(q.p.x-p.x,q.p.z-p.z);q.zone=w.s.zone;q.in=q.thing=null;q.p.set(p.x+sin(a)*(w.s.zone===1?6:130),p.y+(w.s.zone===1?2.2:26),p.z+cos(a)*(w.s.zone===1?6:130));q.v.set(0,0,0)}q.drop=q.up=false;q.by=null;q.tug=q.phase==='stuck'?.2:.05;q.phase='back';q.at=w.s.time;q.struck=new Set();q.slow=0;if(!p.mount&&!p.broom&&!p.swim)p.deed={act:'call',born:w.s.time,length:acts.call.len,face:p.body??p.yaw,goal:p.yaw};w.fx('spell',p.eye,0);w.event('called',p.id);return true
 }
 const wooden=(w,o)=>o.rad?!o.stone:!/stone|wall|rock|tower|castle/.test(o.id||'')&&!['stone'].includes(o.mat)
 function strike(w,q,o,where,vel){
  const S=vel.length(),dir=vel.clone().normalize(),lead=bladeDir(q).dot(dir),k=lead>.35?1:.5,back=q.phase==='back';q.struck.add(o)
- const power=Math.round((back?26+S*1.6:20+S*1.75)*(back?1:k)*(w.s.fang?1.25:1));flash(w,where,dir,back?.9:1.25);dust(w,where,dir,.9);w.fx('chop',where,0);w.halt=max(w.halt||0,back?.016:.07);w.hook.vibrate?.(26)
+ const power=Math.round((back?26+S*1.6:20+S*1.75)*(back?1:k)*(w.s.fang?1.25:1)*(q.tier===STORMBLADE?3:1));if(q.tier===STORMBLADE)skyBolt(w,where,back?.5:1);flash(w,where,dir,back?.9:1.25);dust(w,where,dir,.9);w.fx('chop',where,0);w.halt=max(w.halt||0,back?.016:.07);w.hook.vibrate?.(26)
  if(o.kind)hurtBeast(w,o,power,'blade',dir,'player',where);else{w.damage(o,power,'blade',true,where,dir);if(o.hp>0&&!o.tumble&&S>24&&!back)tumble(w,o,dir,30+S,.25)}
  w.event('hurlhit',o.id);return lead
 }
@@ -76,13 +84,18 @@ function stickIn(w,q,o,where){
 }
 const turned=(p,a)=>v(p.x*cos(a)+p.z*sin(a),p.y,-p.x*sin(a)+p.z*cos(a))
 const anchor=o=>o.fall?.points?v(...o.fall.points[1]):o.tumble?.s?.points?v(...o.tumble.s.points[1]):v(o.x,o.y+(o.kind?.6:1.1),o.z)
-const setDir=(q,d)=>{const h=hypot(d.x,d.z);if(h>.05){const s=d.x*q.f.x+d.z*q.f.z<0?-1:1;q.f.set(d.x/h*s,0,d.z/h*s);q.th=Math.atan2(d.y,h*s)}else q.th=d.y>0?PI/2:-PI/2}
+export const setDir=(q,d)=>{const h=hypot(d.x,d.z);if(h>.05){const s=d.x*q.f.x+d.z*q.f.z<0?-1:1;q.f.set(d.x/h*s,0,d.z/h*s);q.th=Math.atan2(d.y,h*s)}else q.th=d.y>0?PI/2:-PI/2}
 function fly(w,dt){
  const q=w.hurled,p=w.p,t=w.s.time
+ if(q.phase==='held')return
  if(q.phase==='stuck'||q.phase==='lie'){
   if(q.in){const o=q.in,c=anchor(o),y=o.fall?q.yawAt??=o.yaw:o.yaw;q.p.copy(c).add(turned(q.off,y));setDir(q,turned(q.dir,y))}
   if(q.thing){const b=q.thing;if(b.gone){q.thing=null;q.phase='fly';q.om=-3}else{const m=w.loose.matrix(b);q.p.copy(xf(m,q.off));setDir(q,sub(xf(m,add(q.off,q.dir)),q.p))}}
-  if(t-q.born>120||dist(q.p,p)>140)callBack(w);return
+  // What it stuck in may be carried off, buried or gone: then it falls out.
+  const o=q.in;if(o&&(o.kind?!(w.beasts||[]).includes(o):o.buried||o.gone||o.wrapped)){q.in=null;q.phase='fly';q.v.set(0,.5,0);q.om=-3;return}
+  // The enchanted one does not lie about. It rises and plants itself.
+  if(q.tier===STORMBLADE&&q.phase==='lie'){q.phase='stuck';q.th=-PI/2;q.p.y=w.land.floor(q.p.x,q.p.z)+.47;q.struckEarth=false}
+  if(q.tier===STORMBLADE&&!q.struckEarth){q.struckEarth=true;if(!o)skyBolt(w,q.p.clone().addScaledVector(bladeDir(q),.5),1.15)}return
  }
  q.trail.push(q.p.clone());if(q.trail.length>16)q.trail.shift()
  const back=q.phase==='back',N=4,h=dt/N
@@ -156,9 +169,17 @@ function caught(w,q){
 // ------------------------------------------------------------- the picture
 export function drawHurled(w,r){
  const q=w.hurled,p=w.p,t=w.s.time;if(p.deed?.act==='aim'){const k=smooth(0,.85,t-p.deed.born);r.mark=k}
- if(!q)return;const d=bladeDir(q),side=v(q.f.z,0,-q.f.x),mesh=swordMesh(armsTier(w.s,'sword')),base=q.p.clone().addScaledVector(d,-MIDDLE);r.draw(mesh,mul(align(base,q.p,side,0),at(v())),q.p,1.2,1,true,1.15)
- const live=q.phase==='fly'||q.phase==='back',tone=q.phase==='back'?5:1;if(live&&q.trail.length>2)for(const [W,A] of [[.035,.9],[.12,.28]])r.ribbon([...q.trail,q.p].map((c,i,l)=>({x:c.x,y:c.y,z:c.z,w:W*(.2+.8*i/l.length),a:A*(i/l.length)**1.5})),tone)
+ if(!q||q.zone!==w.s.zone)return;const d=bladeDir(q);if(q.strain>t)d.add(v(.012*sin(t*71),0,.012*sin(t*83))).normalize();const side=v(q.f.z,0,-q.f.x),mesh=swordMesh(q.tier??armsTier(w.s,'sword')),base=q.p.clone().addScaledVector(d,-MIDDLE),M=align(base,q.p,side,0),storm=q.tier===STORMBLADE;r.draw(mesh,M,q.p,1.2,1,true,1.15);if(storm)drawBrand(w,r,M,q.strain>t||q.phase==='held'?1.5:1)
+ const live=q.phase==='fly'||q.phase==='back',tone=storm?12:q.phase==='back'?5:1;if(live&&q.trail.length>2)for(const [W,A] of [[.035,.9],[.12,.28]])r.ribbon([...q.trail,q.p].map((c,i,l)=>({x:c.x,y:c.y,z:c.z,w:W*(.2+.8*i/l.length),a:A*(i/l.length)**1.5})),tone)
  // The runes glow when it is far from its hand.
- const g=q.phase==='back'?1:.45+.2*sin(t*3);for(const s of [-.12,.12,.36])r.puff(q.p.x+d.x*s,q.p.y+d.y*s,q.p.z+d.z*s,.16,0,1,0,0,.4*g,9)
+ const g=q.phase==='back'?1:.45+.2*sin(t*3);if(!storm)for(const s of [-.12,.12,.36])r.puff(q.p.x+d.x*s,q.p.y+d.y*s,q.p.z+d.z*s,.16,0,1,0,0,.4*g,9)
  if(q.phase==='back'&&w.number%2===0&&!w.silent)cloud(w,{p:q.p.clone(),v:v(0,.2,0),born:t,life:.35,r0:.05,r1:.16,kind:9,tint:1,alpha:.35})
 }
+// Walked up to and taken by the hand.
+export const withinHand=w=>{const q=w.hurled;return q&&q.zone===w.s.zone&&['stuck','lie','held'].includes(q.phase)?q:null}
+export function takeUp(w){
+ const q=withinHand(w),p=w.p;if(!q||p.mount||p.broom||w.hold||w.timber.held)return false;const o=q.in;w.hurled=null;if(q.tier!=null&&q.tier!==armsTier(w.s,'sword'))useArms(w,'sword',q.tier)
+ if(o&&o.hp!==undefined&&!o.kind&&o.hp<=0&&!w.silent)gush(w,o,'chest',v(0,1,0),20,{at:q.p.clone()});p.tool=0;p.armed=true;p.calm=w.s.time;p.deed=null;w.fx('unsheathe',q.p,0);dust(w,q.p,v(0,1,0),.6);if(enchanted(w))skyBolt(w,v(p.x,p.y+1.9,p.z),.7,false);w.hook.vibrate?.(28);w.event('taken',p.id);return true
+}
+// For the saved game.
+export const keepThrown=w=>{const q=w.hurled,g=a=>[a.x,a.y,a.z];if(!q||q.phase==='back')return null;const loose=q.in||q.thing||q.phase==='fly',y=loose&&q.zone===w.s.zone?w.land.floor(q.p.x,q.p.z)+.47:q.p.y;return {p:[q.p.x,y,q.p.z],f:g(q.f),th:loose?-PI/2:q.th,tier:q.tier??armsTier(w.s,'sword'),zone:q.zone,struckEarth:true}}

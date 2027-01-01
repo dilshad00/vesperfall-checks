@@ -12,6 +12,7 @@ import {upkeepWork} from './upkeep'
 import {isChild,childhood} from './kin'
 import {lawMind} from './law'
 import {faithMind} from './faith'
+import {marvelMind} from './worthy'
 import {weddingMind} from './lives'
 import {pioneerMind} from './growth'
 import {SMALL} from './crowd'
@@ -639,6 +640,7 @@ function think(w,a,dt){
     return
    }
  }
+ if(a.marvel&&!w.s.deluge&&marvelMind(w,a,dt,motion))return
  if(a.wedding&&!a.law&&weddingMind(w,a,dt,motion))return
  if((a.law||a.plot)&&lawMind(w,a,dt,motion,begin))return
  if(w.s.deluge&&floodMind(w,a,dt,motion))return

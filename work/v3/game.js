@@ -12,7 +12,8 @@ import {Pages,toolIcons,trips} from './pages'
 import {siteName,focusLabel} from './story'
 import {glyph,icons} from './glyphs'
 import {Sound,tread,scene} from './sound'
-import {Wheel} from './wheel'
+import {Wheel,iconOf} from './wheel'
+import {art} from './painted'
 import {heldSpell} from './magic'
 import {nightAmount} from './days'
 import {buildBody,waiting} from './body'
@@ -33,7 +34,7 @@ const write=(key,str)=>{try{localStorage.setItem(key,str);return true}catch{retu
 const text=(key,value)=>{let e=ui(key);if(e.textContent!==value)e.textContent=value}
 const button=(id,icon)=>{
  let e=ui(id)
- if(e.dataset.icon!==icon){e.dataset.icon=icon;e.innerHTML=glyph(icon)}
+ if(e.dataset.icon!==icon){e.dataset.icon=icon;e.innerHTML=art(icon)||glyph(icon)}
 }
 const rate=1/60
 // The text of this very script: the second thread starts from it.
@@ -372,7 +373,7 @@ class Game{
     ui('manaBar').hidden=!s.magic&&!s.cheats?.spells
     for(let id of ['hp','mana','stamina'])ui(id).style.transform='scaleX('+clamp(p[id]/100)+')'
     this.wheel.update()
-    let tool=held?'pack':toolIcons[p.tool]
+    let tool=held?'pack':iconOf(s,p.tool)
     button('tool',tool);button('hit',held?'arrow':tool)
     let durability=p.tool===0?p.edge:p.tool===1?p.axe:Math.floor(p.mana)
     text('item',held?'Carrying':armory[p.tool]+(p.tool===12||p.tool===15?'':' · '+(p.tool===13?arrowsLeft(s)+' arrows':durability)))

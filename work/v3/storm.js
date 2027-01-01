@@ -11,12 +11,13 @@ import {burstAt} from './blast'
 import {waterNow} from './flood'
 import {heartOf,aimedAt} from './impact'
 import {stunWater} from './aquatic'
+import {goldBolt} from './brand'
 // Lightning. The bolt strikes whatever is aimed at, then leaps to what stands
 // near. Rain carries it further, and water carries it to everyone in the pool.
 const wetness=w=>w.s.zone?0:w.air?.rain||0
 const middle=a=>heartOf(a)
 const inWater=(w,p)=>{const q=w.s.zone?null:waterNow(p.x,p.z);return !!q&&w.land.floor(p.x,p.z)<q.y-.05}
-function victims(w,p,reach,done){
+export function victims(w,p,reach,done){
  const list=[]
  for(const a of w.folk)if(a.hp>0&&!done.has(a)){const c=middle(a),d=c.distanceTo(p);if(d<reach)list.push({o:a,c,d,kind:'npc'})}
  for(const b of w.beasts||[])if(b.hp!==0&&!done.has(b)){const c=v(b.x,b.y+.5,b.z),d=c.distanceTo(p);if(d<reach)list.push({o:b,c,d:d+.4,kind:'beast'})}
@@ -85,6 +86,7 @@ export function drawStorm(w,r){
   const seg=(p,q,k,glow=true)=>{
    const l=p.distanceTo(q);if(l<1e-3)return
    const near=min(1,.16+p.distanceTo(r.cam.position)*.16),wide=(1.1+1.5*a.k)*k*near*(.35+.65*fade),mid=mix(p,q,.5)
+   if(a.gold){const g=align(p,q),s=.05*wide;g.scale(v(s,1,s));r.draw(goldBolt(),g,mid,l,.2,false,.5+.8*fade);return}
    const core=align(p,q);core.scale(v(wide,1,wide));r.draw(prop('bolt'),core,mid,l,.2,false)
    if(glow){const halo=align(p,q);halo.scale(v(.24*near*k,1,.24*near*k));r.draw(haloMesh(),halo,mid,l,.2,false,.35+.65*fade)}
   }

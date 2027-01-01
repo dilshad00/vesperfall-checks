@@ -103,7 +103,7 @@ export function stepArrows(w,dt){
   if(q.ref&&q.ref.hp<=0){const e=placed(w,a);if(q.ref.kind){const b=[...(w.loose?.bodies||[])].reverse().find(b=>b.beastId===q.ref.id);if(b)onto(w,a,b,e.o,e.d);else a.done=true}else if(q.ref.fall){const n=q.ref.fall.points[1];q.fall=q.ref.fall;q.off=sub(e.o,v(...n));q.dir=e.d;a.stuck={fallen:q.ref,off:q.off.multiplyScalar(.6),o:e.o,d:e.d}}else a.done=true;continue}
   if(q.fallen){const f=q.fallen.fall;if(!f||q.fallen.buried||q.fallen.wrapped){a.done=true;continue}q.o=v(...f.points[1]).add(q.off)}
   if(q.body?.gone||q.ref&&!q.ref.kind&&!w.folk.includes(q.ref)||q.ref?.kind&&q.ref.hp>0&&!w.beasts.includes(q.ref)||t-a.born>600){a.done=true;continue}
-  if(!q.ref&&w.number%6===0&&p.hp>0&&!p.mount){const e=placed(w,a).o;if(hypot(e.x-p.x,e.z-p.z)<1&&abs(e.y-p.y-.8)<1.5){a.done=true;if(a.owner==='player'||true){w.s.arrows=min(60,(w.s.arrows??24)+1);w.fx('clink',e,0);w.say('Arrow · '+w.s.arrows,.7)}}}
+  if(!q.ref&&w.number%6===0&&p.hp>0&&!p.mount){const e=placed(w,a).o;if(hypot(e.x-p.x,e.z-p.z)<1&&abs(e.y-p.y-.8)<1.5){a.done=true;if(a.owner==='player'||true){w.s.arrows=(w.s.arrows??24)+1;w.fx('clink',e,0);w.say('Arrow · '+w.s.arrows,.7)}}}
  }
  if(l.some(a=>a.done))w.arrows=l.filter(a=>!a.done)
 }

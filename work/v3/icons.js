@@ -10,6 +10,7 @@ import {swordMesh} from './shops'
 import {coilMesh} from './lasso'
 import {piece} from './woodcraft'
 import {DYES} from './wardrobe'
+import {hasArt,paintInto} from './painted'
 // Pictures of things for the bag and the shops. Every picture is the real model,
 // drawn once by a small rasterizer on the processor. It needs no graphics
 // context of its own, so it cannot disturb the game's.
@@ -90,7 +91,7 @@ export function picture(key){
  else if(make[name])make[name](m,d?d[2]!=null?DYES[+d[2]][1]:usualTone[name]:0);else m.append(gear('coinbag'))
  return raster(m,...(lay[name]||(g?[.4,.62,0]:[.45,.28,0])),stout[name])
 }
-export const drawable=key=>/^dye\d+$/.test(key)||!!make[dyed.exec(key)?.[1]||key]
+export const drawable=key=>hasArt(key)||/^dye\d+$/.test(key)||!!make[dyed.exec(key)?.[1]||key]
 // Returns OUT x OUT pixels, red green blue alpha.
 export function raster(m,yaw,tip,roll,fat=1){
  const V=m.v,n=V.length/12,T=mul(at(v(),0,0,roll),mul(at(v(),0,tip),mul(at(v(),yaw),new (at().constructor)().makeScale(fat,1,fat)))),e=T.elements,P=new Float32Array(n*3),N=new Float32Array(n*3);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9
@@ -122,5 +123,5 @@ const put=(c,px)=>c.getContext('2d').putImageData(new ImageData(px,OUT,OUT),0,0)
 // The page opens at once; the pictures follow, a few in every frame.
 function work(){busy=false;const t=performance.now();while(queue.length&&performance.now()-t<9){const [c,key]=queue.shift();let px=done.get(key);if(!px)done.set(key,px=picture(key));put(c,px);c.classList.add('drawn')}if(queue.length){busy=true;requestAnimationFrame(work)}}
 export function icon(key,className=''){
- const c=document.createElement('canvas');c.width=c.height=OUT;c.className='pic '+className;const px=done.get(key);if(px){put(c,px);c.classList.add('drawn')}else{queue.push([c,key]);if(!busy){busy=true;requestAnimationFrame(work)}}return c
+ const c=document.createElement('canvas');c.width=c.height=OUT;c.className='pic '+className;if(hasArt(key)){paintInto(c,key,OUT);return c}const px=done.get(key);if(px){put(c,px);c.classList.add('drawn')}else{queue.push([c,key]);if(!busy){busy=true;requestAnimationFrame(work)}}return c
 }

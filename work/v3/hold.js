@@ -1,4 +1,4 @@
-import {GOODS,KEEPERS,stockOf,priceOf,hasGood,give,offers,owned,pack,consume,armsTier,bite,bowPower,armour} from './shops'
+import {armoury,useArms,swordName,swordAway,GOODS,KEEPERS,stockOf,priceOf,hasGood,give,offers,owned,pack,consume,armsTier,bite,bowPower,armour} from './shops'
 import {purse,pay,earn} from './money'
 import {arrowsLeft} from './bow'
 import {wearing,wearRole,toggle,usual,DYES} from './wardrobe'
@@ -7,6 +7,7 @@ import {learned,costOf,SPADE,BOW,LASSO,PICK,HOE} from './equipment'
 import {lodgeSteps} from './layout'
 import {icon,drawable} from './icons'
 import {glyph} from './glyphs'
+import {art} from './painted'
 import {mirror,speaker} from './parley'
 import {RECIPES,hindrance,haveOf,craft,bench,nearFire} from './craft'
 import {v,ui,min,max,round,floor,clamp} from './core'
@@ -19,7 +20,7 @@ const tale={
  stick:'Dry, straight, and full of plans.',fibre:'Peeled in long strips from under the bark.',rope:'Your own hands made this hold.',feather:'Light enough to make iron fly.',billet:'Split clean along the grain.',
 
  apple:'From the old trees behind Harrow Farm.',bread:'Baked before sunrise. Still warm if you are early.',cheese:'Hard, yellow and honest.',fish:'Smoked over alder by the harbour.',pie:'Nobody asks what is in it. Everybody asks for more.',roast:'Turned slowly over the fire all morning.',mead:'Honey, water and a good deal of patience.',meat:'Straight from the butcher’s block.',bandage:'Boiled linen, rolled tight.',draught:'Bitter first, then warm all the way down.',focus:'It tastes of cold glass and starlight.',arrows:'Ash shafts and goose feathers.',whet:'A minute with the stone saves an hour of regret.',
- sword:'It has been with you longer than most people.',sword1:'Folded twice and quenched in oil.',sword2:'Made for a knight who never came back to pay for it.',axe:'Good for pines, and for those who hide behind them.',axe1:'Too heavy to carry for nothing.',bow0:'Plain ash. It shoots where you look.',bow1:'Cut from one stave of mountain yew.',bow2:'Horn, sinew and glue. It took two winters to make.',spade:'Every garden and every grave begins with it.',
+ sword:'It has been with you longer than most people.',sword1:'Folded twice and quenched in oil.',sword2:'Made for a knight who never came back to pay for it.',sword3:'Nobody forged it. It was found standing in a stone, and the stone was warm.',axe:'Good for pines, and for those who hide behind them.',axe1:'Too heavy to carry for nothing.',bow0:'Plain ash. It shoots where you look.',bow1:'Cut from one stave of mountain yew.',bow2:'Horn, sinew and glue. It took two winters to make.',spade:'Every garden and every grave begins with it.',
  plate:'Hammered to fit, and polished so that others see it.',helm:'Leave the hair, save the head.',robe:'The cut of the Glass School.',jerkin:'Leather that has learned the shape of your shoulders.',shirt:'Linen, washed a hundred times.',legs:'Wool. Warm when dry, honest when wet.',cape:'It keeps out the rain and turns heads.',scarf:'Somebody knitted this for you.',gloves:'Thin enough to feel a bowstring.',fur:'Winter in the north begins at the neck.',
  log:'Pine, short enough to carry.',hide:'A tailor or a butcher will want it.',bell:'The tongue of the bell of Cloudrest. It hums when the wind rises.',key:'The key to a house that has never been locked.',scale:'Rhyl’s scale guards the edge of your blades.'}
 const rank=(id,price)=>price>=150?'rare':price>=45?'fine':''
@@ -28,10 +29,12 @@ export const typeOf=id=>/^(sword|axe|bow|spade|pickaxe|hoe)/.test(id)?'Weapon':i
 export function bag(w){
  const s=w.s,p=w.p,c=wearing(s),own=owned(s),l=[],put=(id,kind,name,q={})=>l.push({id,kind,name,pic:id,what:'',type:typeOf(id),tale:tale[id]||'',...q})
  const arm=(id,i,name,what,q)=>put(id,'arms',name,{on:p.tool===i,what,label:p.tool===i?p.armed===false?'At your side':'In your hand':'Take in hand',act:p.tool===i?null:()=>w.equip(i),...q})
- const sw=armsTier(s,'sword'),ax=armsTier(s,'axe'),bo=armsTier(s,'bow')
- arm(sw?'sword'+sw:'sword',0,sw?GOODS['sword'+sw].name:'Sword','',{rank:sw>1?'rare':sw?'fine':'',stats:[['Attack',round(27*bite(s,0))],['Edge',p.edge+' / 48']]})
- arm(ax?'axe1':'axe',1,ax?GOODS.axe1.name:'Axe','Fells trees and splits trunks.',{rank:ax?'fine':'',stats:[['Attack',round(34*bite(s,1))],['Edge',p.axe+' / 64']]})
- if(!s.bowless)arm('bow'+bo,BOW,bo?GOODS['bow'+bo].name:'Bow','Hold to draw, let go to loose.',{rank:bo>1?'rare':bo?'fine':'',stats:[['Power',round(56*bowPower(s))],['Arrows',arrowsLeft(s)]]})
+ // Every weapon one owns lies here; the one in use is what the wheel takes in hand.
+ const own0=armoury(s),arms=(k,i,t,name,what,q)=>{const now=armsTier(s,k)===t,id=k+(k==='bow'?t:t||''),held=now&&p.tool===i;put(id,'arms',name,{on:now,what,pic:id,tale:tale[id]||'',label:held?p.armed===false?'At your side':'In your hand':now?'Take in hand':'Equip',
+  act:held?null:()=>{if(!now){if(k==='sword'&&w.hurled?.tier===t){useArms(w,k,t);p.tool=0;p.armed=true;return w.say('It is not here. Call it back.',1.8)}useArms(w,k,t);if(p.tool===i){p.armed=true;w.fx('unsheathe',p.eye,0);return w.say(name,1)}}if(!(i===0&&swordAway(w)))w.equip(i)},...q})}
+ for(const t of own0.sword)arms('sword',0,t,swordName(t),t===3?'Golden lightning lives in it. It leaps from whoever it strikes to the next, and only the worthy can lift it.':'',{rank:t>1?'rare':t?'fine':'',stats:[['Attack',round(27*[1,1.25,1.5,4][t])],['Edge',t===3?'Never dulls':armsTier(s,'sword')===t?p.edge+' / 48':'48']]})
+ for(const t of own0.axe)arms('axe',1,t,t?GOODS.axe1.name:'Axe','Fells trees and splits trunks.',{rank:t?'fine':'',stats:[['Attack',round(34*(1+.34*t))],['Edge',p.axe+' / 64']]})
+ for(const t of own0.bow)arms('bow',BOW,t,t?GOODS['bow'+t].name:'Bow','Hold to draw, let go to loose.',{rank:t>1?'rare':t?'fine':'',stats:[['Power',round(56*[1,1.33,1.67][t])],['Arrows',arrowsLeft(s)]]})
  arm('lasso',LASSO,'Lasso','Hold to swing, let go to throw. Hold again to pull. Beside the caught: Use to tie.',{type:'Tool'})
  arm('pickaxe',PICK,'Pickaxe','Breaks boulders into stones for tombs, walls and hearths.',{type:'Tool'});arm('hoe',HOE,'Hoe','Clears grass, flowers and bushes. The ground stays bare for days.',{type:'Tool'})
  arm('spade',SPADE,'Shovel','Digs soil, graves and foundations.',{type:'Tool'})
@@ -43,8 +46,8 @@ export function bag(w){
  worn('scarf','Scarf','scarf',!!c.scarf,()=>toggle(w,'scarf'),'cape');worn('gloves','Gloves','hands',!!c.gloves,()=>toggle(w,'gloves'));worn('legs','Trousers','legs',true,null,'legs')
  for(const [k,n] of Object.entries(pack(s)))if(n>0&&GOODS[k]?.mat)put(k,'goods',GOODS[k].name,{n,what:GOODS[k].what,type:'Material'});else if(n>0&&GOODS[k])put(k,k==='meat'?'goods':'food',GOODS[k].name,{n,what:GOODS[k].what,label:/^(draught|focus|mead)$/.test(k)?'Drink':'Eat',act:()=>consume(w,k)})
  if(p.wrap)put('bandage','food','Clean bandage',{n:p.wrap,what:'+45 health',label:'Dress wounds',act:()=>{if(p.hp>=100)return w.say('You are already well.');p.hp=min(100,p.hp+45);p.wrap--;w.fx('heal',p.eye,6)}})
- if(arrowsLeft(s))put('arrows','goods','Arrows',{n:arrowsLeft(s),what:'You can carry sixty.'})
- if(p.logs)put('log','goods','Short log',{n:p.logs,what:'Up to four on your back. Racks, hearths and smiths take them.',type:'Timber'})
+ if(arrowsLeft(s))put('arrows','goods','Arrows',{n:arrowsLeft(s),what:'Ash shafts and goose feathers.'})
+ if(p.logs)put('log','goods','Short log',{n:p.logs,what:'Racks, hearths and smiths take them.',type:'Timber'})
  if(pack(s).hide)put('hide','goods','Hide',{n:pack(s).hide,type:'Trade good'})
  if(s.echo&&!s.chimed)put('bell','key','Silver tongue',{type:'Key item',rank:'rare',what:'Take it to Cloudrest.'})
  if(s.crown==='free'&&s.lodge>=lodgeSteps&&!s.keyGiven)put('key','key','Una’s key',{type:'Key item',rank:'rare',what:'Give it to Una.'})
@@ -58,13 +61,13 @@ const kinds=[['all','All','menu'],['arms','Weapons','sword'],['wear','Clothing',
 // One square with a thing in it.
 function tile(P,box,q,{on,pick,go,price,dim,dear}={}){
  const b=el('button','tile '+(q.rank||'')+(q.on?' worn':'')+(on?' picked':'')+(dim?' dim':'')+(dear?' dear':''),box);b.setAttribute('aria-label',q.name);b.title=q.name
- if(q.glyph)b.insertAdjacentHTML('beforeend','<span class="rune">'+glyph(q.glyph)+'</span>');else b.appendChild(icon(q.pic));el('span','sr',b,q.name)
+ if(q.glyph)b.insertAdjacentHTML('beforeend','<span class="rune">'+(art(q.glyph)||glyph(q.glyph))+'</span>');else b.appendChild(icon(q.pic));el('span','sr',b,q.name)
  if(q.n>1)el('i','n',b).dataset.n=q.n;if(price!=null)el('i','cost',b).dataset.n=price;if(q.off)b.disabled=true
  b.onclick=e=>{e.stopPropagation();P.g.sound.fx('select');if(on&&go)go();else pick()};return b
 }
 const blanks=(box,n)=>{for(let i=0;i<n;i++)el('div','tile empty',box)}
 function card(P,mid,q,rows,buttons){
- const c=el('div','card '+(q.rank||''),mid),top=el('div','top',c),name=el('div','',top);el('h3','',name,q.name);el('span','type',name,q.type+(q.on?'  ·  Equipped':''));if(!q.glyph)top.appendChild(icon(q.pic,'big'));else top.insertAdjacentHTML('beforeend','<span class="rune big">'+glyph(q.glyph)+'</span>')
+ const c=el('div','card '+(q.rank||''),mid),top=el('div','top',c),name=el('div','',top);el('h3','',name,q.name);el('span','type',name,q.type+(q.on?'  ·  Equipped':''));if(!q.glyph)top.appendChild(icon(q.pic,'big'));else top.insertAdjacentHTML('beforeend','<span class="rune big">'+(art(q.glyph)||glyph(q.glyph))+'</span>')
  for(const [a,b,d] of rows||q.stats||[]){const r=el('div','stat',c);el('span','',r,a);el('b',d>0?'better':d<0?'worse':'',r,b)}
  if(q.what)el('p','what',c,q.what);if(q.tale)el('p','tale',c,q.tale)
  const row=el('div','acts',c);buttons?.(row);if(!row.children.length)row.remove();return c
@@ -83,11 +86,11 @@ export function showBag(P,arg={}){
  const runes=spells.map((q,i)=>q&&{id:'spell'+i,name:q[0],glyph:['','','ember','mend','gale','bloom','grasp','storm','frost','blast','curse','raise','','','matter','','','','sunfall','palehand'][i],type:'Spell',what:q[1],tale:'',on:p.tool===i,off:!learned(s,i),stats:[['Focus',costOf(s,i)]],label:p.tool===i?'In your hand':'Take in hand',act:p.tool===i?null:()=>w.equip(i)}).filter(Boolean)
  const list=magic?runes:items.filter(q=>(P.sort||'all')==='all'||q.kind===P.sort||P.sort==='goods'&&q.kind==='key'),all=magic?runes:items;let sel=all.find(q=>q.id===P.pick&&!q.off)||all.find(q=>q.on)||(magic?null:all[0]);const pick=q=>()=>{P.pick=q.id;again()}
  // ---- who you are: what you wear round a list of numbers
- const doll=el('div','doll',left),part=k=>items.find(q=>q.part===k&&q.on),weapon=k=>items.find(q=>q.id.startsWith(k)&&q.kind==='arms')
+ const doll=el('div','doll',left),part=k=>items.find(q=>q.part===k&&q.on),weapon=k=>items.find(q=>q.id.startsWith(k)&&q.kind==='arms'&&(q.on||k==='spade'))
  for(const [q,ghost] of [[part('head'),'guard'],[part('neck'),'cloak'],[part('scarf'),'cloak'],[part('back'),'cloak'],[weapon('sword'),'sword'],[part('chest'),'cloak'],[part('shirt'),'cloak'],[weapon('bow'),'bow'],[weapon('axe'),'axe'],[part('hands'),'grasp'],[part('legs'),'cloak'],[weapon('spade'),'dig']])
   if(q){const b=tile(P,doll,q,{on:sel===q&&!magic,pick:()=>{P.pick=q.id;P.sort='all';showBag(P,{tab:'bag'})},go:q.act&&doing(q)});b.querySelector('.sr').remove()}else el('div','tile empty',doll).innerHTML=glyph(ghost)
  const nums=el('div','nums',left),bar=(k,a,b,c)=>{const r=el('div','num',nums);el('span','',r,k);el('b','',r,b?floor(a)+' / '+b:a);if(b)el('i','',r).style.cssText='--k:'+max(0,min(1,a/b))+';--c:'+c}
- bar('Health',p.hp,100,'#c8463a');bar('Stamina',p.stamina,100,'#6fa05a');if(s.magic||s.cheats?.spells)bar('Focus',p.mana,100,'#4f8fd0');bar('Sword',round(27*bite(s,0)));bar('Axe',round(34*bite(s,1)));bar('Bow',round(56*bowPower(s)));bar('Armour',round((1-armour(s))*100)+' %');bar('Logs',p.logs,4,'#a8743a')
+ bar('Health',p.hp,100,'#c8463a');bar('Stamina',p.stamina,100,'#6fa05a');if(s.magic||s.cheats?.spells)bar('Focus',p.mana,100,'#4f8fd0');bar('Sword',round(27*bite(s,0)));bar('Axe',round(34*bite(s,1)));bar('Bow',round(56*bowPower(s)));bar('Armour',round((1-armour(s))*100)+' %');bar('Logs',p.logs)
  // ---- the thing you look at, and yourself behind it
  if(sel)card(P,mid,sel,null,row=>{
   if(sel.act)press(P,row,sel.label,sel.glyph||(sel.kind==='food'||sel.id==='meat'?'use':'check'),doing(sel),'gold')
@@ -99,7 +102,7 @@ export function showBag(P,arg={}){
  spin(P,mid)
  // ---- everything else
  if(!magic){const f=el('div','sorts',right);for(const [k,label,ic] of kinds){const b=el('button',(P.sort||'all')===k?'now':'',f);b.innerHTML=glyph(ic);b.setAttribute('aria-label',label);b.title=label;b.onclick=()=>{g.sound.fx('select');P.sort=k;showBag(P,{tab})}}el('span','',f,(kinds.find(k=>k[0]===(P.sort||'all'))[1]))}
- const box=el('div','tiles',right);for(const q of list)tile(P,box,q,{on:sel===q,pick:pick(q),go:q.act&&doing(q)});blanks(box,max(0,(magic?20:30)-list.length))
+ const box=el('div','tiles',right);for(const q of list)tile(P,box,q,{on:sel===q,pick:pick(q),go:q.act&&doing(q)});blanks(box,max(0,magic?20-list.length:list.length<30?30-list.length:(5-list.length%5)%5))
  if(keep)[...P.root.querySelectorAll('.tiles')].forEach((e,i)=>e.scrollTop=keep[i]||0)
  g.dirty=true
 }
