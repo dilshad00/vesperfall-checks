@@ -1,0 +1,9 @@
+// Does the open book eat memory? Reads the heap and the whole process on every chapter.
+import {launch} from './look.mjs'
+import {pathToFileURL} from 'node:url'
+const b=await launch(),c=await b.newContext({viewport:{width:412,height:860},hasTouch:true,isMobile:true,deviceScaleFactor:1.6}),p=await c.newPage();p.setDefaultTimeout(60000);p.on('crash',()=>{console.log('CRASHED');process.exit(1)})
+await p.goto(pathToFileURL('dist/test.html').href,{timeout:90000});await p.waitForFunction(()=>window.game&&!document.getElementById('home').hidden);await p.locator('#enter').dispatchEvent('click');await p.waitForFunction(()=>!document.getElementById('hud').hidden);await p.waitForTimeout(500)
+const s=await c.newCDPSession(p);await s.send('Performance.enable');const read=async n=>{const m=Object.fromEntries((await s.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));console.log(n.padEnd(12),'heap',(m.JSHeapUsedSize/1e6).toFixed(0),'MB of',(m.JSHeapTotalSize/1e6).toFixed(0),'nodes',m.Nodes,'layouts',m.LayoutCount,'styles',m.RecalcStyleCount)}
+await read('play');for(const id of (process.argv[2]||'journal,magic,map,paint').split(',')){await p.evaluate(id=>window.game.open('book',{go:id}),id);await p.waitForTimeout(1500);await read(id);await p.waitForTimeout(6000);await read(id+' +6s')}
+if(process.argv[3]){await p.evaluate(()=>window.game.pose());await p.waitForTimeout(500);await read('pose');await p.evaluate(()=>document.querySelector('#paintIt').click());for(let i=0;i<9;i++){await p.waitForTimeout(3000);await read('painting '+(await p.evaluate(()=>window.game.pages.book.busy)))}await p.evaluate(()=>window.game.close());await p.evaluate(()=>window.game.open('book',{go:'paint'}));for(let i=0;i<6;i++){await p.waitForTimeout(3000);await read('again '+(await p.evaluate(()=>document.querySelectorAll('.painting img').length)))}}
+await b.close()

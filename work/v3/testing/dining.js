@@ -1,0 +1,14 @@
+// The west wing of the castle: every door leads on, the furniture is solid, loose and breakable, and people reach their places.
+import {strict as assert} from 'node:assert'
+import {World} from '../world'
+import {HALL} from '../banquet'
+import {v,xf,hypot,atan2} from '../core'
+import {shatter} from '../things'
+const w=new World();w.s.safe=true;const o=w.town.rooms.find(o=>o.id==='royal'),p=w.p,inv=o.mat.clone().invert(),to=(x,z)=>xf(o.mat,v(x,0,z))
+const go=path=>{for(const [x,z] of path){const q=to(x,z);let t=0;while(hypot(p.x-q.x,p.z-q.z)>.45&&t<12){p.yaw=atan2(q.x-p.x,q.z-p.z);w.updateLook();w.halt=0;w.step(1/60,{z:1});t+=1/60}const L=xf(inv,v(p.x,p.y,p.z));assert.ok(hypot(p.x-q.x,p.z-q.z)<.6,'stuck at '+L.x.toFixed(1)+','+L.z.toFixed(1)+' on the way to '+x+','+z)}}
+const s=to(-4.2,-4.6);w.p.mount=false;w.warp(s.x,s.z);w.folk=[];for(let i=0;i<30;i++)w.step(1/60)
+go([[-6.9,-4.6],[-7.2,-1],[-7.4,2.6],[-7.4,4.6],[-8.3,5.6],[-7.4,4.6],[-7.4,2.6],[-7.2,-1],[-7.6,-4.8],[-7.6,-6.8],[-9.8,-7.2],[-7.6,-6.6],[-7.6,-4.8]]);console.log('PASS from the throne hall through the feast to the kitchen and the guardroom')
+{const q=to(-7.2,-1.1);w.warp(q.x,q.z);const e=to(-12,-1.1);for(let i=0;i<200;i++){p.yaw=atan2(e.x-p.x,e.z-p.z);w.updateLook();w.halt=0;w.step(1/60,{z:1})}const L=xf(inv,v(p.x,p.y,p.z));assert.ok(L.x>HALL.table[0]-.2,'walked through the table to '+L.x.toFixed(2));console.log('PASS the table stands in the way')}
+{const n={};for(const b of w.loose.bodies)if(b.room==='royal'&&xf(inv,b.c.clone()).x<HALL.x1&&b.c.y<o.floor+3)n[b.spec.name]=(n[b.spec.name]||0)+1;assert.equal(n.feast,1);assert.equal(n.form,4);assert.equal(n.seat,4);assert.ok(n.goblet>=11&&n.platter>=11&&n.branch>=5,JSON.stringify(n))
+ for(const k of ['feast','form','seat']){const b=w.loose.bodies.find(b=>b.spec.name===k&&b.room==='royal'&&xf(inv,b.c.clone()).x<HALL.x1),was=w.loose.bodies.length;shatter(w,b,v(0,1,1));for(let i=0;i<60;i++)w.step(1/60);assert.ok(b.gone||!w.loose.bodies.includes(b),k);assert.ok(w.loose.bodies.length>was+2,k+' leaves no pieces')}console.log('PASS table, benches and chairs are things of their own and break into pieces')}
+{const w=new World(),L=a=>xf(inv,v(a.x,0,a.z)),wren=L(w.s.actors.find(a=>a.id==='wren'));assert.ok(wren.x<-11.4&&wren.z<-6,'Wren is in the cell');w.s.clock=11;const seen={};const q=to(-7.3,-1);w.p.mount=false;w.warp(q.x,q.z);w.s.safe=true;for(let i=0;i<60*70;i++){w.step(1/60);for(const id of ['joan','hugh']){const a=w.folk.find(a=>a.id===id);if(a)(seen[id]??=new Set()).add(a.task)}}for(const id in seen){const a=w.folk.find(a=>a.id===id),k=L(a);assert.ok(Math.abs(k.x)<14.6&&Math.abs(k.z)<9.6||id==='hugh',id+' at '+k.x.toFixed(1)+','+k.z.toFixed(1))}console.log('PASS Wren in the cell, '+Object.entries(seen).map(([k,s])=>k+': '+[...s].join(' / ')).join('; '))}

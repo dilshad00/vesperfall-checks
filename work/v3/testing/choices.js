@@ -1,0 +1,21 @@
+// One button, many choices; dragging; plants that stay on the ground: node testing/sim.mjs testing/choices.js [list|drag|growth|goods]
+import {strict as assert} from 'node:assert'
+import {World} from '../world'
+import {setHour} from '../days'
+import {gameHours,growthAt} from '../decay'
+import {v,PI,hypot} from '../core'
+import {choicesFor,drag} from '../choices'
+import {spawn} from '../things'
+import {makeSledge,loadOf} from '../haul'
+import {pose} from '../motion'
+import {travellerCamera} from '../wayfarer'
+const part=process.argv[3]||'',on=k=>!part||part===k,X=57,Z=30
+const start=()=>{const w=new World();w.p.mount=false;w.s.safe=true;w.s.crimeAt=1e9;setHour(w.s,10);w.s.weather={kind:'clear',until:1e9,count:0};w.warp(X,Z+4,PI,.2);w.p.view=0;w.folk=[];w.beasts=[];return w}
+const go=(w,t,i={},f)=>{const l=w.mine||[];for(let k=0;k<t*60;k++){w.halt=0;w.beasts=[];w.folk=l;w.p.hp=100;w.step(1/60,i);f?.(k)}}
+const body=(w,dead=true)=>{const a=w.s.actors.find(a=>a.id==='orr');Object.assign(a,{x:w.p.x,z:w.p.z-1.6,y:w.p.y,hp:dead?5:100});w.mine=w.folk=[a];if(dead)w.damage(a,60,'timber',false,v(a.x,a.y+1.2,a.z),v(0,0,-1));go(w,2.5);return a}
+const names=l=>l.map(q=>q.label)
+if(on('list')){const w=start(),a=body(w),p=a.fall.points[0];const t={type:'corpse',obj:a,part:1,len:1.5,pos:v(...p)};assert.deepEqual(names(choicesFor(w,t)),['Carry','Drag along the ground']);let shown=null;w.hook.choose=q=>shown=q;w.target=()=>t;w.use();assert.equal(shown?.list.length,2);assert.ok(!w.hold);shown.list[0].run();assert.ok(w.hold?.shoulder);go(w,1.4);assert.ok(names(choicesFor(w,null,true)).includes('Drag instead'));w.hold=null;a.fall.pins=null;
+ w.hook.choose=null;w.use();assert.ok(w.hold?.shoulder,'without a list the first choice is taken');console.log('PASS list: two choices for the dead, one press each')}
+if(on('drag')){const w=start(),a=body(w),t={type:'corpse',obj:a,part:1,len:1.5,pos:v(...a.fall.points[0])};drag(w,t);assert.ok(w.hold.drag&&[5,8,11,14].includes(w.hold.part));w.p.view=1;w.p.yaw=0;const z0=a.fall.points[0][2],x0=w.p.z;let high=0;go(w,5,{z:1},k=>{if(k>60)high=Math.max(high,a.fall.points[0][1]-w.land.floor(a.fall.points[0][0],a.fall.points[0][2]));if(k%20===0){const s=travellerCamera(w,1.7)?.subject;const q=pose({...s,role:'wayfarer',hp:100},w.s.time,(x,z)=>w.land.floor(x,z));assert.ok(q.bones.every(m=>m.elements.every(Number.isFinite)))}});assert.ok(w.hold,'slipped out of the hand');const way=w.p.z-x0,came=a.fall.points[0][2]-z0,gap=hypot(a.fall.points[0][0]-w.p.x,a.fall.points[0][2]-w.p.z);assert.ok(way>3,'too slow '+way);assert.ok(came>way-1.8,'left behind '+came);assert.ok(high<.75,'it flies '+high);assert.ok(a.fall.points[0][2]<w.p.z,'not behind');w.use();assert.ok(!w.hold);console.log('PASS drag:',way.toFixed(1),'m in 5 s, the body',gap.toFixed(1),'m behind on the ground')}
+if(on('growth')){const w=start(),o={},x=X,z=Z,h=()=>200;w.s.day=20;assert.ok(growthAt(w,o,x,z,h())>.9,'old bones on the meadow');assert.equal(growthAt(w,o,x+3,z,h()),0,'the flowers came along');assert.equal(w.s.patches.length,1);assert.equal(w.s.patches[0].x,x);w.s.day=24;assert.ok(growthAt(w,o,x+3,z,h()+96)>.1);const q={};assert.equal(growthAt(w,q,9,2,300),0,'indoors');const s={};assert.equal(growthAt(w,s,157.5,4.6,300),0,'on the paving of Saltmere');void gameHours;console.log('PASS growth: plants stay where they grew, none on paving or indoors')}
+if(on('goods')){const w=start(),c=spawn(w,'oaktable',v(X,w.land.floor(X,Z+2)+.42,Z+2)),b=w.timber.spawnLoad(v(X+1,w.land.floor(X+1,Z+2)+.2,Z+2),{len:1.9,rad:.15,axis:v(1,0,0)},'player');go(w,1);const T=(type,obj)=>({type,obj,len:1.5,pos:v(X,1,Z)});assert.deepEqual(names(choicesFor(w,T('thing',c))),['Drag','Push over']);const z=c.c.z;w.p.yaw=PI;w.updateLook();choicesFor(w,T('thing',c))[1].run();go(w,1);assert.ok(hypot(c.c.z-z)>.05,'did not move');assert.equal(choicesFor(w,T('log',b)).length,1);makeSledge(w);const l=choicesFor(w,T('log',b),true);assert.ok(names(l).includes('Load on the sledge'));l.find(q=>q.label==='Load on the sledge').run();assert.equal(loadOf(w.s.sledge),1);assert.deepEqual(names(choicesFor(w,{type:'sledge',obj:{sledge:w.s.sledge,end:'load'},len:1,pos:v()})),['Take a log','Pull the sledge']);console.log('PASS goods: tables are dragged or pushed, logs go to the shoulder, the pack or the sledge')}

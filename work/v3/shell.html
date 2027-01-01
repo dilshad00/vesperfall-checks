@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10191c">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Vesperfall III · The Timber Oath</title>
+<meta name="claude:search" content="Vesperfall, a dark fantasy open world role-playing game that runs in the browser in 3D. Ride, fight, cast spells, fly a broom and live among villagers in an endless autumn country with a castle. Touch and keyboard controls.">
+<style>/*STYLE*/</style>
+</head><body data-phase="loading">
+<canvas aria-label="The Amber Vale in 3D" id="stage"></canvas>
+<div id="vignette"></div>
+<div id="injury"></div>
+<div id="loading"><div class="diamond"></div><span>Opening the Vale</span></div>
+<section id="home" hidden>
+ <div id="ahead" hidden><div><i></i></div><span id="aheadWord"></span></div>
+ <div class="homecopy">
+ <svg id="emblem" viewBox="0 0 226 50" aria-hidden="true">
+ <g stroke="currentColor" stroke-width=".95" fill="none">
+ <path d="M0 29h82l12-5 19-22 19 22 12 5h82M33 32h48l21 6 11 10 11-10 21-6h48M90 29l23 13 23-13-23-24z"/>
+ <path d="M113 9l-4 14h2v9l-6-7-2-6-3 9 13 11 13-11-3-9-2 6-6 7v-9h2z" fill="currentColor"/>
+ <path d="M74 22l2 3-2 3-2-3zM152 22l2 3-2 3-2-3zM49 29l2-2 2 2-2 2zM173 29l2-2 2 2-2 2z" fill="currentColor"/>
+ </g></svg>
+ <h1>Vesperfall</h1>
+ <div class="kicker">The Timber Oath</div>
+ <div class="startrow">
+  <button id="enter" class="gold"><span id="enterLabel">Enter the Vale</span><span data-icon="arrow"></span></button>
+  <button id="fresh" class="watch" data-icon="restart" hidden>New game</button>
+  <button id="forest" class="watch" data-icon="compass">Forest walk</button>
+  <button id="watch" class="watch" data-icon="play">Village life</button>
+ </div>
+ </div>
+ <div class="corner">
+  <button class="icon" aria-label="Toggle sound" id="homeAudio" data-icon="sound"></button>
+  <button class="icon" aria-label="Settings" id="options" data-icon="settings"></button>
+  <button class="icon full" aria-label="Full screen" data-icon="full"></button>
+ </div>
+</section>
+<section id="hud" hidden>
+ <div id="status">
+  <button id="tool" class="round" aria-label="Equipment" data-icon="sword"></button>
+  <div class="vitals">
+   <div class="bar"><i id="hp"></i></div>
+   <div class="bar"><i id="stamina"></i></div>
+   <div class="bar" id="manaBar" hidden><i id="mana"></i></div>
+   <span id="item"></span><span id="purse"></span>
+  </div>
+ </div>
+ <div id="heading"><div class="bearing"><i></i><b id="direction">N</b><i></i></div><span id="place"></span><span id="mark" hidden><i></i><b></b></span></div>
+ <div id="hudCorner" class="corner">
+  <button id="journal" data-icon="journal" class="icon" aria-label="Journal"></button>
+  <button id="menu" data-icon="menu" class="icon" aria-label="Pause"></button>
+ </div>
+ <button id="camera" class="icon" aria-label="Change camera" data-icon="eye" title="Change camera (C)" hidden></button>
+ <div id="aim"></div><div id="focus"></div>
+ <div id="desktop"><span><kbd>WASD</kbd> Move</span><span><kbd>E</kbd> Use</span><span><kbd>R</kbd> Ride</span><span><kbd>B</kbd> Broom</span><span><kbd>Q</kbd> Gear</span><span><kbd>Esc</kbd> Menu</span></div>
+ <div id="wheel"><button id="spells" aria-label="Choose a weapon or spell" aria-expanded="false"></button></div>
+ <div id="pad">
+  <div id="stick"><div id="knob"></div></div>
+  <button class="round" id="ride" aria-label="Mount or dismount" data-icon="horse"></button>
+  <button class="round" id="broom" aria-label="Call or leave the broom" data-icon="broom"></button>
+  <button class="round" id="jump" aria-label="Jump" data-icon="jump"></button>
+  <button class="round" id="use" aria-label="Interact" data-icon="use"><span id="useLabel">Use</span></button>
+  <button class="round" id="guard" aria-label="Hold to block, tap to dodge" data-icon="guard"></button>
+  <button class="round" id="hit" aria-label="Attack" data-icon="sword"></button>
+ </div>
+ <div id="note" role="status"></div>
+</section>
+<section id="director" hidden>
+ <div id="wTop">
+  <div class="watchTitle"><span class="eyebrow">Village life</span><div id="subject"></div></div>
+  <div class="corner">
+   <button class="icon" id="hold" data-icon="pause" aria-label="Pause or play"></button>
+   <button class="icon" id="speed" aria-label="Playback speed">1×</button>
+   <button class="icon" id="leave" aria-label="Exit village life" data-icon="close"></button>
+  </div>
+ </div>
+ <div id="wBottom">
+  <div id="watchProgress"><i id="elapsed"></i></div>
+  <div id="scenes" aria-label="Choose an activity"></div>
+  <button id="join" class="gold" data-icon="arrow">Play in village</button>
+ </div>
+</section>
+<div id="perf" hidden></div>
+<div id="shade" hidden>
+ <section id="panel" aria-labelledby="panelTitle" role="dialog" aria-modal="true">
+  <header><div><div id="panelOver" class="eyebrow"></div><h2 id="panelTitle"></h2></div>
+  <nav id="panelTabs" aria-label="Pages"></nav><span id="panelPurse" hidden></span>
+  <button class="icon" id="close" data-icon="close" aria-label="Close"></button></header>
+  <div id="content"></div>
+ </section>
+</div>
+<div id="error" hidden><h2>Couldn’t open the Vale</h2><p id="reason"></p><small>This crash has been written to the crash log.</small><button id="copyCrash" class="watch">Copy crash report</button><button onclick="location.reload()" class="gold">Try again</button></div>
+<script>/*APP*/</script></body></html>

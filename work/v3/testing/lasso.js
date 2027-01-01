@@ -1,0 +1,37 @@
+// The lasso with the controls alone: node testing/sim.mjs testing/lasso.js [guilty|innocent|slip|beast|horse]
+import {strict as assert} from 'node:assert'
+import {World} from '../world'
+import {LASSO} from '../equipment'
+import {chestOf,cutFree,liftTied} from '../lasso'
+import {putDown} from '../grasp'
+import {commit,accuse,casesOf} from '../law'
+import {purse} from '../money'
+import {burdenOf} from '../carry'
+import {pose} from '../motion'
+import {travellerCamera} from '../wayfarer'
+import {v,PI,hypot,dist} from '../core'
+const part=process.argv[3]||'',on=k=>!part||part===k,get=(w,id)=>w.s.actors.find(a=>a.id===id)
+const start=()=>{const w=new World();w.p.mount=false;w.s.safe=true;w.s.crimeAt=1e9;w.s.clock=10;w.s.weather={kind:'clear',until:1e9,count:0};w.warp(57,33,PI,0);w.p.view=1;w.equip(LASSO);w.beasts=[];return w}
+let only=null;const go=(w,s,i={},f)=>{for(let k=0;k<s*60;k++){w.halt=0;if(!only?.beast)w.beasts=[];w.folk=w.folk.filter(a=>only?.ids?.includes(a.id));w.step(1/60,i);if(f?.())return k/60;const a=k%20===0&&travellerCamera(w,1.7)?.subject;if(a){const q=pose({...a,role:'wayfarer',hp:100},w.s.time,(x,z)=>w.land.floor(x,z));assert.ok(q.bones.every(m=>m.elements.every(Number.isFinite)))}}return null}
+const put=(w,id,x,z)=>{const a=get(w,id);Object.assign(a,{x,z,y:w.land.floor(x,z),zone:0,yaw:0,route:[],abed:null});if(!w.folk.includes(a))w.folk.push(a);return a}
+const aim=(w,o)=>{const e=w.p.eye,c=chestOf(o);w.p.yaw=Math.atan2(c.x-e.x,c.z-e.z);w.p.pitch=Math.atan2(e.y-c.y,hypot(c.x-e.x,c.z-e.z));w.updateLook?.()}
+const catchIt=(w,o)=>{aim(w,o);go(w,.8,{cast:true});assert.equal(w.rope?.phase,'swing');aim(w,o);go(w,.05,{cast:true});assert.equal(w.ropeMark?.o,o,'no mark on it');go(w,1.5);assert.equal(w.rope?.phase,'on','missed: '+w.rope?.phase)}
+if(on('guilty')){
+ const w=start();only={ids:['jonas','edric']};const a=put(w,'jonas',57,24),c=commit(w,a,'assault',get(w,'dob'));accuse(w,c);c.officer=null;a.nature=-.2;only.ids=['jonas'];go(w,.1);catchIt(w,a);assert.ok(a.fall&&a.hp>0&&a.roped,'not down');const d0=dist(chestOf(a),w.p);go(w,3,{cast:true});const d1=dist(chestOf(a),w.p);assert.ok(d1<d0-3,'not hauled in '+d0.toFixed(1)+' -> '+d1.toFixed(1));go(w,2,{cast:true});aim(w,a);w.p.z=chestOf(a).z+1.2;w.p.x=chestOf(a).x;aim(w,a);w.p.pitch=1;w.updateLook?.()
+ const {tie}=await import('../lasso');tie(w,a);go(w,3.3);assert.ok(a.tied&&!w.rope,'not tied');go(w,3);const P=a.fall.points;assert.ok(hypot(P[5][0]-P[8][0],P[5][1]-P[8][1],P[5][2]-P[8][2])<.4,'hands apart');assert.ok(P.every(q=>q.every(Number.isFinite)))
+ liftTied(w,a);go(w,2);assert.ok(burdenOf(w)?.u>.95);const up=a.fall.points[0][1]-w.p.y;assert.ok(up>1.2,'not on the shoulder '+up);go(w,3,{z:1});assert.ok(dist(chestOf(a),w.p)<1.2,'lost on the way');only.ids=['jonas','edric'];const g=put(w,'edric',w.p.x+1.5,w.p.z-1);const before=purse(w.s);go(w,.5);assert.ok(purse(w.s)>=before+45,'no reward '+(purse(w.s)-before));assert.ok(a.bound&&!a.tied&&!a.fall&&c.phase==='held');assert.equal(g.law?.as,'officer');go(w,6);assert.ok(/Led away|Bound/.test(a.task),a.task);console.log('PASS guilty: roped, hauled from',d0.toFixed(1),'to',d1.toFixed(1),'m, tied, carried, handed over for',purse(w.s)-before,'coins')
+}
+if(on('innocent')){const w=start();only={ids:['wat','maud']};const a=put(w,'wat',57,25),b=put(w,'maud',54,25);b.yaw=PI/2;w.warp(57,33,PI,0);w.equip(LASSO);go(w,.1);catchIt(w,a);assert.ok(w.s.law>0,'nobody minds');assert.ok(a.trust<0);const {tie}=await import('../lasso');w.p.z=chestOf(a).z+1.3;w.p.x=chestOf(a).x;tie(w,a);go(w,3.2);assert.ok(a.tied);cutFree(w,a);go(w,5);assert.ok(!a.tied&&!a.fall&&!a.tumble&&a.hp>0,'does not get up');assert.ok(dist(a,w.p)>1);console.log('PASS innocent: witnesses call the watch, cut free and up again')}
+if(on('slip')){const w=start();only={ids:['jonas']};const a=put(w,'jonas',57,24);a.nature=.5;catchIt(w,a);const t=go(w,30,{},()=>!w.rope||w.rope.phase!=='on');assert.ok(t!=null&&t>6,'slips after '+t);go(w,5);assert.ok(!a.fall&&!a.roped);console.log('PASS slip: free after',t.toFixed(0),'s without knots')}
+if(on('beast')){const w=start();w.warp(0,92,PI,0);w.equip(LASSO);only={ids:[],beast:1};w.fauned=true;const q={id:'d9',kind:'deer',x:0,z:84,y:w.land.floor(0,84),yaw:1,hp:42,state:'graze',until:0,home:{x:0,z:84,r:9},seed:3,gait:0,speed:0,stride:0,size:1};w.beasts=[q];go(w,.1);if(!w.beasts.includes(q)){console.log('SKIP beast list is rebuilt')}else{catchIt(w,q);assert.ok(q.roped);const far=[];go(w,14,{cast:true},()=>{far.push(dist(q,w.p));return w.rope?.phase!=='on'});assert.ok(Math.min(...far)<4.5,'never came closer than '+Math.min(...far));console.log('PASS beast: a doe roped at',far[0].toFixed(1),'m, brought to',Math.min(...far).toFixed(1),'m,',q.led?'follows':'tore loose')}}
+if(on('horse')){const w=start();only={ids:['jonas']};const a=put(w,'jonas',57,31.6);const {tumble}=await import('../impact'),{tie}=await import('../lasso');tumble(w,a,v(0,0,-1),20);a.fall=a.tumble.s;a.tumble=null;go(w,1);tie(w,a);w.p.x=chestOf(a).x;w.p.z=chestOf(a).z+1;go(w,3.2);assert.ok(a.tied);liftTied(w,a);go(w,2);w.ride();assert.ok(w.p.mount&&w.p.cargo==='jonas');go(w,5,{z:1});const d=dist(chestOf(a),w.p);assert.ok(d<1.6,'fell off the horse '+d);assert.ok(a.fall.points[0][1]-w.land.floor(w.p.x,w.p.z)>.9);w.ride();go(w,2);assert.ok(!w.p.cargo&&a.tied&&dist(chestOf(a),w.p)<5.5,'rolled away');console.log('PASS horse: across the saddle and down again');void putDown;void casesOf}
+// The owner's complaints of 2026-12-30: a tied body turned round by itself, and whoever carried it was pushed to the left and slowed down.
+const tied=async(w,id,x,z)=>{const a=put(w,id,x,z),{tumble}=await import('../impact'),{tie}=await import('../lasso');tumble(w,a,v(0,0,-1),20);a.fall=a.tumble.s;a.tumble=null;go(w,1.5);tie(w,a);w.p.x=chestOf(a).x;w.p.z=chestOf(a).z+.9;go(w,3.4);assert.ok(a.tied,'not tied');return a}
+if(on('still')){
+ let worst=0,far=0;for(const id of ['jonas','maud']){const w=start();only={ids:[id]};const a=await tied(w,id,57,30);go(w,2);const P=()=>a.fall.points,way=()=>Math.atan2(P()[2][0]-P()[0][0],P()[2][2]-P()[0][2]);let old=way(),sum=0;const c0=v(...P()[0]);w.warp(57,36,PI,0);for(let k=0;k<20;k++){go(w,1);const n=way();let d=n-old;while(d>PI)d-=2*PI;while(d<-PI)d+=2*PI;sum+=d;old=n;worst=Math.max(worst,Math.abs(sum))}far=Math.max(far,c0.distanceTo(v(...P()[0])));const gap=(i,j)=>hypot(P()[i][0]-P()[j][0],P()[i][1]-P()[j][1],P()[i][2]-P()[j][2]);assert.ok(gap(5,8)<.24,'wrists '+gap(5,8));assert.ok(gap(11,14)<.28,'ankles '+gap(11,14))}
+ console.log('turned by',(worst*180/PI).toFixed(0),'degrees and moved',far.toFixed(2),'m in 20 s');assert.ok(worst<.7,'spins: '+worst);assert.ok(far<.6,'travels '+far);console.log('PASS still: a tied body stays where it is')
+}
+if(on('shoulder')){
+ const run=async load=>{const w=start();only={ids:['jonas']};if(load){const a=await tied(w,'jonas',57,31.5);liftTied(w,a);go(w,2.2);assert.ok(w.hold?.a===a)}w.p.yaw=PI/2;w.p.vx=w.p.vz=0;const x0=w.p.x,z0=w.p.z;go(w,3);const idle=hypot(w.p.x-x0,w.p.z-z0),x1=w.p.x,z1=w.p.z;go(w,2,{z:1});return {idle,side:Math.abs(w.p.z-z1),ahead:Math.abs(w.p.x-x1)}}
+ const free=await run(false),full=await run(true);console.log('standing',full.idle.toFixed(3),'m, sideways',full.side.toFixed(3),'m, forward',full.ahead.toFixed(2),'of',free.ahead.toFixed(2));assert.ok(full.idle<.03,'drifts by itself '+full.idle);assert.ok(full.side<free.side+.12,'pushed aside '+full.side);assert.ok(full.ahead>free.ahead*.9,'slowed down');console.log('PASS shoulder: straight on, and hardly slower')
+}

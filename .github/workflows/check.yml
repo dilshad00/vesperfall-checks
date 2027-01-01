@@ -1,0 +1,75 @@
+name: check
+run-name: "${{ inputs.note }}"
+on:
+  workflow_dispatch:
+    inputs:
+      note: {default: check}
+      scenes: {description: 'JSON list of scenes to draw', default: '[]'}
+      size: {default: '960x540'}
+      suites: {description: 'JSON list of shards, like ["1/8","2/8"]', default: '[]'}
+      browser: {description: 'also run the touch and release checks', type: boolean, default: false}
+      tools: {description: 'JSON list of checks from testing/, like ["blink flood 40"]', default: '[]'}
+permissions: {contents: read}
+defaults: {run: {working-directory: work/v3}}
+jobs:
+  scene:
+    if: inputs.scenes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {scene: "${{ fromJSON(inputs.scenes) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 26}
+      - run: cd .. && npm ci --ignore-scripts --no-audit --no-fund
+      - run: node build.mjs --test testing/watch.js testing/lab.html
+      - env: {SIZE: "${{ inputs.size }}", SCENE: "${{ matrix.scene }}"}
+        run: case "$SCENE" in art_*) node testing/paint.mjs "${SCENE#art_}";; *) W=${SIZE%x*} H=${SIZE#*x} node testing/look.mjs "$SCENE";; esac
+      - uses: actions/upload-artifact@v4
+        with: {name: "scene-${{ matrix.scene }}", path: work/v3/shots/*.jpg, retention-days: 3}
+  suites:
+    if: inputs.suites != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {shard: "${{ fromJSON(inputs.suites) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 26}
+      - run: cd .. && npm ci --ignore-scripts --no-audit --no-fund
+      - env: {SHARD: "${{ matrix.shard }}", JOBS: 2}
+        run: node testing/all.mjs
+      - if: failure()
+        run: tail -n 25 dist/logs/*.txt
+  tool:
+    if: inputs.tools != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: {fail-fast: false, max-parallel: 18, matrix: {tool: "${{ fromJSON(inputs.tools) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 26}
+      - run: cd .. && npm ci --ignore-scripts --no-audit --no-fund
+      - run: mkdir -p shots && PLAIN=1 node build.mjs --test testing/watch.js testing/lab.html
+      - env: {TOOL: "${{ matrix.tool }}"}
+        run: set -o pipefail; set -- $TOOL; name=$1; shift; if [ -f "testing/$name.mjs" ]; then W=640 H=360 node "testing/$name.mjs" "$@"; else node testing/sim.mjs "testing/$name.js" "$@"; fi 2>&1 | tee "shots/log_${TOOL// /_}.txt"
+        shell: bash
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "tool-${{ matrix.tool }}", path: work/v3/shots/*.*, retention-days: 3, if-no-files-found: ignore}
+  browser:
+    if: inputs.browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: {fail-fast: false, matrix: {check: [touch, greenswitch, release, steadyplay, bookpage, bookpage tall, mapzoom, mapzoom tall, planpage, storepage, crashlog, ready, looks]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 26}
+      - run: cd .. && npm ci --ignore-scripts --no-audit --no-fund
+      - env: {CHECK: "${{ matrix.check }}"}
+        run: mkdir -p shots && node build.mjs && node build.mjs --test && set -- $CHECK && node "testing/$1.mjs" $2
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "browser-${{ matrix.check }}", path: "work/v3/shots/*.*", retention-days: 3, if-no-files-found: ignore}

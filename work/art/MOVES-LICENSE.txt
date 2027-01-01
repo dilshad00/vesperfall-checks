@@ -1,0 +1,24 @@
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+Consider supporting me on Patreon!
+
+https://www.patreon.com/quaternius
+
+-------------------------------------------------------
+Join the Discord Server:
+https://discord.gg/vJqnRUYRfT
+
+gaits.bin (walking, running, stepping aside and back, standing and the roll of the traveller) was made
+with convert-gaits.mjs from two libraries of recorded human movement:
+- Carnegie Mellon University Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, free for any use.
+  The data was obtained from mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217.
+  BVH conversion by Bruce Hahne. Used: 08_01, 08_06, 35_01, 35_02, 35_05, 35_17-35_26, 102_05, 102_10, 127_24.
+- The 100STYLE Dataset by Ian Mason, Sebastian Starke and Taku Komura (2022), zenodo.org/records/8127870,
+  licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Changed: single strides were cut out,
+  averaged, made to loop and fitted to another skeleton. Used: Neutral_ID, BW, SW, SR.

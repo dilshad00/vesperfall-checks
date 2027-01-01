@@ -1,0 +1,41 @@
+// Blueprints filled without aiming, furniture, the seal, and everything breaking: node testing/sim.mjs testing/blueprint.js [plans|build|stack|loft|furniture|seal|break|fire|save|lighthouse]
+import {strict as assert} from 'node:assert'
+import {World} from '../world'
+import {setHour} from '../days'
+import {v,PI,hypot} from '../core'
+import {PLANS,planOf,partsOf,needOf,layOut,commit,cancel,turnLayout,layoutSpot,leftOf,addAll,siteSpots,siteDeeds,modelOf} from '../blueprint'
+import {standing,kindOfLog,suggest} from '../works'
+import {pack} from '../shops'
+import {hurtWork,lifeOf,hurtAltar} from '../breaking'
+import {offer,light,stepAltars,beaconFlow,sacrifice,takeBlood,SEATS} from '../altar'
+import {strength} from '../equipment'
+import {stackOf} from '../haul'
+import {specOf} from '../things'
+import {tumble} from '../impact'
+const part=process.argv[3]||'',on=k=>!part||part===k,X=57,Z=30
+const start=()=>{const w=new World();w.p.mount=false;w.s.safe=true;w.s.crimeAt=1e9;setHour(w.s,10);w.s.weather={kind:'clear',until:1e9,count:0};w.warp(X,Z+4,PI,.2);w.p.view=1;w.folk=[];w.beasts=[];return w}
+const go=(w,t,i={},f)=>{for(let k=0;k<t*60;k++){w.halt=0;w.beasts=[];w.folk=w.keepFolk||[];w.p.hp=100;w.p.mana=100;w.step(1/60,i);f?.(k)}}
+const log=(w,k='full')=>{const b=w.timber.spawnLoad(v(w.p.x,w.p.y+1.4,w.p.z),{len:1.95,rad:k==='full'?.15:.08,axis:v(1,0,0)},'player');if(k!=='full')Object.assign(b,{part:k==='half'?.5:.25,R:.16});w.timber.hold(b);w.timber.lift.born-=9;return b}
+const lay=(w,id)=>{layOut(w,id);for(let i=0;i<64&&!layoutSpot(w).ok;i++)w.warp(X+(i%8-4)*3,Z+(i>>3)*3-9,PI,.2);for(let i=0;i<900&&!layoutSpot(w).ok;i++)w.warp(-130+(i%30)*9,-90+(i/30|0)*7,PI,.2);assert.ok(layoutSpot(w).ok,id+': '+layoutSpot(w).why);w.use();return w.s.sites[w.s.sites.length-1]}
+if(on('plans')){let n=0;for(const q of PLANS){const need=needOf(q);assert.ok(Object.values(need).every(c=>c>0)&&Object.keys(need).length,q.id);const m=modelOf(q);assert.ok(m.i.length>30&&m.v.every(Number.isFinite),'model '+q.id+' '+m.i.length+' '+[...m.v].findIndex(x=>!Number.isFinite(x)));if(q.build){const l=partsOf(q.id);assert.equal(standing(l).size,l.length,q.id+' does not stand: '+l.filter(p=>!standing(l).has(p.i)).map(p=>p.k));for(const p of l)assert.ok(p.on.every(i=>l.findIndex(o=>o.i===i)<l.indexOf(p)),q.id+' order')}if(q.thing){const s=specOf(q.thing);assert.ok(s.size.every(x=>x>0))}n++}console.log('PASS plans:',n,'blueprints, all stand;',PLANS.filter(q=>q.build).map(q=>q.name+' '+JSON.stringify(needOf(q))).join('; '))}
+if(on('build')){
+ for(const id of ['leanto','fence','cabin']){const w=start(),s=lay(w,id);assert.ok(s&&!w.layout,'not laid');let n=0;w.p.yaw=0;for(;w.s.sites.length&&n<400;n++){const l=leftOf(w,s);if(!Object.keys(l).length){go(w,.5);break}const k=l.full&&n%5!==4?'full':l.half?'half':l.quarter?'quarter':'full';log(w,k);go(w,.05);if(!w.ghost){w.timber.release(false);w.timber.bodies=[];log(w,k==='half'?'full':'half');go(w,.05)}if(w.ghost?.site!==s){const q=['full','half','quarter'].find(k=>{w.timber.bodies=[];w.timber.held=null;log(w,k);go(w,.05);return w.ghost?.site===s});assert.ok(q,id+' stuck with '+JSON.stringify(leftOf(w,s)))}w.use();go(w,.7);if(w.timber.held)w.timber.release(false);w.timber.bodies=[];go(w,.02)}
+  assert.equal(w.s.sites.length,0,id+' unfinished '+JSON.stringify(leftOf(w,s)));const L=w.s.works.list;assert.equal(L.length,partsOf(id).length);assert.equal(standing(L).size,L.length);console.log('PASS build',id+':',L.length,'pieces from',n,'logs, never aimed')}
+}
+if(on('stack')){const w=start(),s=lay(w,'palisade');log(w);w.p.stack=[{len:1.95,rad:.15},{len:1.95,rad:.15}];w.p.yaw+=2.6;let n=0;for(let i=0;i<4;i++){go(w,.1);if(w.timber.held){assert.equal(w.ghost?.site,s);w.use();n++}go(w,.75)}assert.equal(w.s.works.list.length,3);assert.ok(!w.timber.held);console.log('PASS stack: three logs from the shoulder one after the other, looking away')}
+if(on('furniture')){const w=start(),P=pack(w.s);let n=0;for(const id of ['bed','table','bookcase','barrel','crate','armchair','desk','wardrobe','cradle']){const s=lay(w,id);for(const [k,c] of Object.entries(planOf(id).need))P[k]=c;const t=siteSpots(w).find(q=>q[0]===s);assert.ok(t);assert.ok(addAll(w,s)>0);assert.equal(w.s.sites.length,0,id);go(w,1.2);const o=w.loose.bodies.filter(b=>b.spec.key===planOf(id).thing).pop();assert.ok(o,'no '+id);const h=o.c.y-w.land.floor(o.c.x,o.c.z);assert.ok(h>0&&h<o.spec.size[1],'floats '+id+' '+h);w.loose.bodies=w.loose.bodies.filter(b=>b!==o);n++}
+ const s=lay(w,'chair');log(w);go(w,.05);assert.ok(w.ghost?.feed);w.use();go(w,.1);assert.equal(leftOf(w,s).billet,undefined);layOut(w,'stool');const y=w.layout.yaw;turnLayout(w);assert.notEqual(w.layout.yaw,y);w.hit();assert.ok(!w.layout);console.log('PASS furniture:',n,'pieces made on the spot, logs count as billets, turned and put back')}
+if(on('seal')){
+ const w=start(),people=w.s.actors.filter(a=>a.hp>0&&a.zone===0&&!/^kid|child/.test(a.role)&&a.born==null&&!['king','wolf','wraith'].includes(a.role)).slice(0,6);let s=lay(w,'circle');s.have={...planOf('circle').need};go(w,.6);const c=w.s.circles[0];assert.ok(c);assert.equal(w.s.altars.length,5);w.warp(c.x,c.z+2,PI,0)
+ w.keepFolk=people;const alone=strength(w.s,'x'),flow=beaconFlow(w.s);let n=0;for(const a of people){Object.assign(a,{x:w.p.x+.5,z:w.p.z,y:w.p.y,hp:100});tumble(w,a,v(0,0,1),20,.1);go(w,.05);a.fall=a.tumble.s;a.tumble=null;w.hold={a,shoulder:1,born:0};if(offer(w,c))n++;w.hold=null}
+ assert.equal(w.s.altars.filter(A=>A.who).length,5,'bound '+w.s.altars.filter(A=>A.who).length);go(w,2);for(const A of w.s.altars)light(w,A);go(w,.1);assert.equal(w.s.burning,5);assert.ok(beaconFlow(w.s)>30&&strength(w.s,'x')>alone*1.5);void flow;layOut(w,'ring');assert.ok(layoutSpot(w).ok,layoutSpot(w).why);w.use();w.s.sites[0].have={...planOf('ring').need};go(w,.6);assert.equal(c.rings,2);assert.equal(w.s.altars.length,12);c.reap=w.s.time;go(w,6);assert.equal(c.bowl,5,'basin '+c.bowl);takeBlood(w,c);assert.equal(w.s.slain,5);assert.ok(w.s.altars.every(A=>!A.lit));console.log('PASS seal: five slabs, five burning,',(strength(w.s,'x')/alone).toFixed(2),'times as strong after the reaping, second ring with',SEATS[1],'more')
+ const x=new World(JSON.parse(w.snapshot()));assert.equal(x.s.circles[0].rings,2);const A=w.s.circles[0];w.keepFolk=[];while(!hurtAltar(w,A,60,v(A.x,A.y+.4,A.z)));assert.equal(w.s.circles.length,0);assert.equal(w.s.altars.length,0);go(w,1);console.log('PASS seal: crumbles')
+}
+if(on('break')){
+ const w=start();lay(w,'cabin');siteDeeds[0][1](w);go(w,.2);assert.equal(w.s.sites.length,0,'deed');const L=w.s.works.list,n=L.length,q=L.find(q=>q.k==='wall'&&!q.gap);let hits=0;while(w.s.works.list.includes(q)){hurtWork(w,q,13,v(...q.a),v(0,0,1));hits++}assert.ok(hits>=6&&hits<=12,'sword blows '+hits);go(w,2);assert.ok(w.timber.bodies.length>0);const left=w.s.works.list.length;assert.ok(left<n);
+ // A trunk that comes down on it.
+ const t=w.s.works.list.filter(q=>q.k==='plank').sort((a,b)=>b.a[1]-a.a[1])[0],b=w.timber.spawnLoad(v(t.a[0],t.a[1]+3,t.a[2]),{len:5,rad:.24,axis:v(1,0,0)},'storm');b.vel.set(0,-8,0);const m=w.s.works.list.length;go(w,2);assert.ok(w.s.works.list.length<m,'the trunk broke nothing');console.log('PASS break: a wall log takes',hits,'sword blows; a falling trunk took',m-w.s.works.list.length,'pieces of',m)}
+if(on('fire')){const w=start();lay(w,'leanto');siteDeeds[0][1](w);go(w,.2);const n=w.s.works.list.length;w.s.works.list[4].fire=w.s.time;w.air={rain:0,storm:0,wet:0,flash:0,fog:0};go(w,120);assert.ok(w.s.works.list.length<n,'nothing burned '+w.s.works.list.filter(q=>q.fire!=null).length);console.log('PASS fire: after 120 s',w.s.works.list.length,'of',n,'pieces stand')}
+if(on('save')){const w=start(),s=lay(w,'terrace');log(w);go(w,.05);w.use();go(w,.7);const x=new World(JSON.parse(w.snapshot()));assert.equal(x.s.sites.length,1);assert.equal(Object.keys(x.s.sites[0].ids).length,1);assert.deepEqual(leftOf(x,x.s.sites[0]),leftOf(w,s));console.log('PASS save')}
+if(on('lighthouse')){const w=start();w.s.beacon=true;go(w,.5);assert.equal(w.s.beacon,true);assert.equal(beaconFlow(w.s),0);console.log('PASS lighthouse: the Gull Light keeps burning')}
+void kindOfLog;void suggest;void hypot;void cancel;void stackOf;void lifeOf;void stepAltars;void sacrifice;void commit

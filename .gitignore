@@ -1,0 +1,9 @@
+node_modules/
+work/v3/dist/
+work/v3/shots/
+work/v3/captures/
+reference/
+assets-source/
+work/v3/maps/
+
+work/refs/

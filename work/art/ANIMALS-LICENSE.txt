@@ -1,0 +1,15 @@
+The animals in Vesperfall III are made from these 3D models, all under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). They were changed for the game: fewer corners, colours kept in the corners,
+fewer bones, other sizes. The fawn, the white bear, the fox, the dog, the pig and the rooster are made from the models named here.
+
+"Deer Animated Cel Shading 3D Model" by WildMesh_3D, https://sketchfab.com/3d-models/f798cc7ee1214ddcb3417329636c4433, CC Attribution
+"Doe Animated Cel Shading 3D Model" by WildMesh_3D, https://sketchfab.com/3d-models/60fc44be35c44736a0fdcb816a89d903, CC Attribution
+"Realistic Animated Elk 3D Model" by WildMesh_3D, https://sketchfab.com/3d-models/787834f9caa2474d9f1814b807c072d7, CC Attribution
+"Moose Animated Cel Shading 3D Model" by WildMesh_3D, https://sketchfab.com/3d-models/33ce37106a24493ba4a6a6e2a9433bb6, CC Attribution
+"Realistic Animated Bear 3D Model" by WildMesh_3D, https://sketchfab.com/3d-models/bffc3c87d2d148ff8533e1cc8a11c9f1, CC Attribution
+"Horse" by henry_7, https://sketchfab.com/3d-models/a6f860e43e364619bccb174a1ac7d0c9, CC Attribution
+"Farm Cow Animated Dairy cattle" by rukh3d, https://sketchfab.com/3d-models/0e780cb5ab6d457198ded7d4e191a03e, CC Attribution
+"Boar" by anru97580, https://sketchfab.com/3d-models/30e7851e9ab14d51aff4bcd7d93836bb, CC Attribution
+"Gray Wolf (Northwestern Wolf) Rigged, Animated" by animalanimator, https://sketchfab.com/3d-models/747ff8f2e4ca4a4c8df2ae315db97c7b, CC Attribution
+"Animated Sheep" by igor-lir, https://sketchfab.com/3d-models/b99698502dea4905b916fce0bcf2dfc0, CC Attribution
+"Chicken" by MAXDESIGN, https://sketchfab.com/3d-models/4ab19d3a675343959815ae770f8b178e, CC Attribution

@@ -1,0 +1,50 @@
+import {strict as assert} from 'node:assert'
+import {World} from '../world'
+import {v,PI} from '../core'
+const tick=(w,seconds)=>{for(let i=0;i<Math.round(seconds*60);i++)w.timber.step(1/60)}
+let w=new World()
+w.p.mount=false;w.warp(.71,13,PI)
+function stick(x,z,h,axis=v(1,0,0),r=.156,len=1.84){
+ return w.timber.spawnLoad(v(x,w.land.floor(x,z)+h,z),{axis,rad:r,len},'player')
+}
+let base=stick(0,11,.2)
+tick(w,2)
+assert.ok(base.sleep,'Base should settle at the level south gate '+base.c.toArray())
+const floor=w.land.floor(0,11)
+let top=stick(.06,11,.746)
+tick(w,4)
+console.log('Stack height',(top.c.y-floor).toFixed(4),'base',base.sleep,'top',top.sleep,'on',top.on,'offset',top.c.z-base.c.z)
+assert.ok(base.sleep&&top.sleep&&top.on.includes(base.id))
+assert.ok(Math.abs(top.c.y-floor-.468)<.013)
+const tilt=Math.abs(top.axis.y)
+let ids=[base.id,top.id]
+w=new World(JSON.parse(w.snapshot()))
+base=w.timber.get(ids[0]);top=w.timber.get(ids[1])
+assert.deepEqual(top.on,[base.id])
+w.timber.remove(base)
+tick(w,.14)
+assert.ok(!top.sleep&&top.vel.y<-.4,'unsupported stack wakes')
+tick(w,3)
+assert.ok(top.sleep&&Math.abs(top.c.y-floor-top.rad)<.01)
+console.log('PASS reload, removal and gravity')
+w.warp(0,11,PI)
+w.p.y=floor+1.35;w.p.air=true;w.p.vy=-.2
+for(let i=0;i<55;i++)w.step(1/60)
+assert.ok(!w.p.air&&Math.abs(w.p.y-top.c.y-top.rad)<.01)
+for(let i=0;i<33;i++)w.step(1/60,{z:1})
+assert.ok(!w.p.air&&Math.abs(w.p.y-w.land.floor(w.p.x,w.p.z))<.01)
+console.log('PASS landing on a trunk and stepping off')
+w.timber.remove(top)
+const supports=[stick(0,10.51,.18),stick(0,11.49,.18)]
+tick(w,2)
+const bridge=stick(0,11,.621,v(0,0,1))
+tick(w,5)
+console.log('Cross stack',bridge.sleep,bridge.on,bridge.axis.y,bridge.c.y-floor)
+assert.ok(bridge.sleep&&bridge.on.length===2)
+assert.ok(Math.abs(bridge.axis.y)<.027)
+assert.ok(supports.every(a=>bridge.on.includes(a.id)))
+w.timber.hold(supports[0]);tick(w,.12)
+assert.ok(!bridge.sleep)
+assert.ok(Math.abs(bridge.omega.x)>.03)
+assert.ok(tilt<.015,'stack tilt '+tilt)
+console.log('PASS crossing logs transfer weight to both rails, then tip when one is lifted')
