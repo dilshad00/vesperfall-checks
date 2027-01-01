@@ -87,7 +87,7 @@ const wheel=(r,p,rad,wide,a,kind,spin=0,n=40)=>r.ribbon(Array.from({length:n+1},
 export function drawRite(w,r){
  const q=w.s.rite;if(!q||q.phase==='call'||w.s.zone)return;const a=get(w.s,q.who);if(!a)return;const t=w.s.time,since=t-q.t
  if(r.cam.position.distanceTo(v(q.x,q.y,q.z))>70)return
- drawPerson(r,{...a,x:q.x,y:q.y,z:q.z,hp:100,fall:null,abed:'sky',lie:{x:q.x-sin(q.yaw)*.9*(1-(q.tilt||0)),y:q.y-.1*(1-(q.tilt||0)),z:q.z-cos(q.yaw)*.9*(1-(q.tilt||0)),yaw:q.yaw,tilt:q.tilt||0}},t,(x,z)=>w.land.floor(x,z))
+ drawPerson(r,{...a,x:q.x,y:q.y,z:q.z,hp:100,fall:null,abed:'sky',lie:{x:q.x,y:q.y-.1*(1-(q.tilt||0)),z:q.z,yaw:q.yaw,tilt:q.tilt||0}},t,(x,z)=>w.land.floor(x,z))
  const power=q.phase==='lift'?smooth(0,2,since):q.phase==='walk'?.7:q.phase==='circle'?.8:q.phase==='rise'?1+1.1*smooth(2,13,since):2*(1-smooth(2,4.8,since)),c=v(q.x,q.y+.12,q.z);if(power<.02)return
  r.puff(c.x,c.y,c.z,.9,0,5,0,0,.28*power,9)
  // Threads of light from every mage's hands to the one who floats.

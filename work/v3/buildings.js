@@ -33,6 +33,8 @@ import {upperBoxes} from './upstairs'
 import {wings,roomsSeen,storeysSeen,storeyAt} from './sightlines'
 import {laneShell,laneYard,innThings} from './lane'
 import {hospitalShell} from './hospital'
+import {academyShell,academyGrounds,academyBoxes} from './academy'
+import {ACADEMY} from './places'
 import {raising,hollowYard,STAGES} from './newhomes'
 import {drainWorks,SLUICE} from './drains'
 import {HOLLOW,plots,SCHOOL,PRACTICE,POND,RING,ISLE} from './places'
@@ -499,6 +501,7 @@ export class Buildings{
    this.lodge()
    this.s.hollow??={stage:[4,0,0,0],work:0}
    for(let i=0;i<plots.length;i++)this.raise(i)
+   this.fixed('academy',m=>academyGrounds(m,false,turret),v(ACADEMY.x,18,ACADEMY.z),46);{const o=this.objects[this.objects.length-1];o.keep=true;o.far=model('fixture/academyfar',()=>{const m=new Mesh();academyGrounds(m,true,turret);return m.pack()})}academyBoxes((id,x,z,a,b,y0,y1)=>this.boxes.push(aabb(id,x,z,a,b,y0,y1)))
    this.add({id:'school',x:SCHOOL.x,z:SCHOOL.z,angle:-half,type:'school',title:'The Glass School'});this.objects[this.objects.length-1].plot=true
    this.fixed('schoolyard',schoolYard,v(PRACTICE.x,18,PRACTICE.z+4),16);this.fixed('stones',stoneRing,v(RING.x,2,RING.z),8);this.fixed('isle',isleModel,v(ISLE.x,3.4,ISLE.z),4)
    for(let i=0;i<7;i++){const a=i*TAU/7+.2;this.boxes.push(aabb('stone',RING.x+sin(a)*5,RING.z+cos(a)*5,.9,.9,0,4))}
@@ -572,6 +575,7 @@ export class Buildings{
     let m=new Mesh()
     if(type=='tower')portal(m,id,detail)
     else if(type==='hospital')hospitalShell(m,detail)
+    else if(rooms[type]?.keepAll)academyShell(m,type,detail)
     else if(rooms[type]?.lane){if(detail&&type!=='chapel'){glazed(rooms[type],()=>(laneShell(m,type,detail),m));punch(m,m.panes);garrets(m,type,rooms[type],m.panes)}else laneShell(m,type,detail)}
     else if(type==='lamp')towerModel(m,detail)
     else if(type==='school'){if(detail){glazed(rooms.school,()=>(schoolHouse(m,true,turret),m));punch(m,m.panes)}else schoolHouse(m,false,turret)}
@@ -580,8 +584,8 @@ export class Buildings{
     else cabin(m,type,detail)
     return m.pack()
   })
-  let keep=type=='castle'||type==='lamp'||type==='school'
-  this.objects.push({id,type,near:make(true),far:make(false),mat,mid:type==='school'?add(p,v(0,11,0)):keep?type==='lamp'?add(p,v(0,8,0)):add(p,v(0,20,-10)):add(p,v(0,rooms[type]?4.4:3,0)),radius:type==='school'?17:type==='lamp'?11:keep?39:rooms[type]?.tall?13:type==='mill'?12:type==='hospital'?12.5:rooms[type]?8.2:6.8,keep})
+  let keep=type=='castle'||type==='lamp'||type==='school'||!!rooms[type]?.keepAll
+  this.objects.push({id,type,near:make(true),far:make(false),mat,mid:rooms[type]?.keepAll?add(p,v(0,7,0)):type==='school'?add(p,v(0,11,0)):keep?type==='lamp'?add(p,v(0,8,0)):add(p,v(0,20,-10)):add(p,v(0,rooms[type]?4.4:3,0)),radius:type==='ahall'?18:rooms[type]?.keepAll?13:type==='school'?17:type==='lamp'?11:keep?39:rooms[type]?.tall?13:type==='mill'?12:type==='hospital'?12.5:rooms[type]?8.2:6.8,keep})
   const o=this.objects[this.objects.length-1],R=rooms[type],inner=type==='castle'?'court':R&&type;o.key=type==='tower'?id:type
   source(o.key,{kind:stuff[type],near:()=>o.near,far:()=>o.far,glass:()=>o.near.glass,room:inner?()=>this.interior(inner):null,shift:type==='castle'?at(v(0,0,-12.7)):null,size:type==='castle'?2.7:type==='school'?1.9:keep||type==='tower'||R?.tall?1.6:1.15,w:type==='castle'||type==='tower'||type==='lamp'?0:R?.w,d:type==='castle'||type==='tower'||type==='lamp'?0:R?.d,H:type==='castle'||!R?0:R.H,reach:type==='lion'?1.7:1})
  }

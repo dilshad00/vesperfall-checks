@@ -3,14 +3,15 @@ import {gameHours} from './decay'
 import {finished} from './hollow'
 import {looks} from './body'
 import {childOf,grownFrom,SMALL} from './crowd'
+import {callingOf} from './classes'
 // Families. Couples have children, children grow up beside the people they
 // like best, and grown children take up that person's work.
 const couples=[['wat','maud'],['dunstan','maren'],['torvald','sigrid'],['hob','tamsin'],['hask','linnet'],['hollis','berta']]
 const parents={robin:['wat','maud'],tib:['dunstan','maren'],pip:['tamsin'],una:['emmet']}
 // Hours these three had already lived when the game begins.
-const lived={tib:78,robin:96,pip:112,nia:104,osric:92,fen:118}
+const lived={tib:78,robin:96,pip:112,nia:104,osric:92,fen:118,bryn:70,mabli:88,otto:58,sable:99,corin:80,wenna:64}
 // The vale can feed so many. New lives make up for lost ones.
-export const BABY=30,GROWN=150,CAP=8,FOLK=80
+export const BABY=30,GROWN=150,CAP=8,FOLK=94
 const girls=['Ada','Brin','Elsie','Hild','Nell','Runa','Tilda','Yrsa'],boys=['Arlo','Cob','Finn','Leif','Perrin','Wil','Osk','Rowan']
 const get=(s,id)=>s.actors.find(a=>a.id===id)
 export const townOf=a=>a.town||(a.home.z<-70&&a.home.x<-34?'high':a.home.x>110?'salt':a.home.x>30?'farm':a.home.x<-34&&a.home.z>5?'hollow':'bell')
@@ -77,6 +78,7 @@ export function comeOfAge(w,a){
  if(a.id==='robin'||a.id==='pip'){w.record(a.name+' has grown up.');return}
  const town=s.actors.filter(b=>b!==a&&person(b)&&townOf(b)===townOf(a)&&w.hasTrade(b))
  // Work that a dead neighbour left behind comes first, then what they learned.
+ const call=callingOf(s,a);if(call&&!town.some(b=>b.hp<=0&&!s.actors.some(c=>c.hp>0&&c.trade===b.id))){a.trade=call.by.trade||call.by.id;a.memory.unshift('Alderwick taught me what I am.');w.record(a.name+' has finished school at Alderwick, and becomes a '+{sword:'soldier',bow:'hunter',magic:'mage',letters:'scribe'}[call.what]+'.');w.event('grown',a.id);return}
  const left=town.find(b=>b.hp<=0&&!s.actors.some(c=>c.hp>0&&c.trade===b.id)),skill=Object.entries(a.skills||{}).sort((x,y)=>y[1]-x[1])[0]?.[0]
  const by=left||town.find(b=>b.id===skill&&b.hp>0)||town.find(b=>parentsOf(a).includes(b.id)&&b.hp>0)||town.find(b=>b.hp>0)
  if(!by){w.record(a.name+' has grown up.');return}

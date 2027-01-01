@@ -16,7 +16,7 @@ import {Mesh,MAT as M,ring} from './mesh'
 //   all else  somebody stands a moment at the empty place, kneels, and takes up the tools
 //   s.vacant[dead id]={id,kind,at,phase,t,who,name}     a.office={v,as,i}     a.was: what one did before
 const HALLWAY={x:.05,z:-101},BEFORE=v(.05,0,-98.9),GUARDROOM=[-9.4,-103.2,-2],LIBRARY=[[47.4,63.9,PI/2],[47.5,59.6,PI/2],[31.8,60.6,-PI/2]],CLIMB=[[.8,44],[7.6,47.6],[11.5,49.6],[16.5,52.5],[24,53.6],[31,55.2],[36,59],[41,62]]
-const magic=new Set(['sage','magistra','pyrist','warder','mage']),arms=new Set(['guard','soldier']),never=new Set(['captive','lad','bandit','wolf','wraith','una','woodman'])
+const magic=new Set(['sage','magistra','pyrist','warder','mage','spellmistress']),arms=new Set(['guard','soldier']),never=new Set(['captive','lad','bandit','wolf','wraith','una','woodman'])
 const kindOf=a=>a.role==='king'?'king':['healer','physician','surgeon','nurse'].includes(a.role)?'healer':magic.has(a.role)?'mage':arms.has(a.role)?'soldier':'craft'
 const WAIT={king:45,soldier:28,healer:9,mage:40,craft:50}
 const get=(s,id)=>s.actors.find(a=>a.id===id)
@@ -30,7 +30,7 @@ const placed=new Set(['king','lady','priest','healer','physician','surgeon','nur
 export function chooseFor(w,V,besides=[]){
  const s=w.s,a=get(s,V.id),kids=V.kind==='king'?childrenOf(s,a).map(b=>b.id):[];let best=null,most=-99
  for(const b of w.folk){if(!roomy(w,b)||b.office||besides.includes(b)||placed.has(b.role)||b.was||woman(b)!==woman(a)||b.hp<60||b.marvel&&b.marvel.as!=='look')continue
-  const y=yearsOf(s,b)||30;let k=natureOf(b)*(V.kind==='king'?2:1)+.25*(b.trust||0)/5-dist(b,V.kind==='king'||V.kind==='soldier'?HALLWAY:a.home)/260+.3*hash((b.seed||0)*2.1,V.id.length);if(hasTrade(b))k-=.7;if(pillar(b))k-=2;if(KEEPERS[b.id])k-=1.5;if(kids.includes(b.id))k+=5;if(a&&b.skills?.[post(a)])k+=min(1.2,b.skills[post(a)]*.1);if(y>56)k-=V.kind==='soldier'?3:.5;if(k>most){most=k;best=b}}
+  const y=yearsOf(s,b)||30;let k=natureOf(b)*(V.kind==='king'?2:1)+.25*(b.trust||0)/5-dist(b,V.kind==='king'||V.kind==='soldier'?HALLWAY:a.home)/260+.3*hash((b.seed||0)*2.1,V.id.length);if(hasTrade(b))k-=.7;if(pillar(b))k-=2;if(KEEPERS[b.id])k-=1.5;if(kids.includes(b.id))k+=5;if(V.kind==='mage'&&b.schooling?.magic)k+=1;if(V.kind==='soldier'&&b.schooling?.sword)k+=.6;if(a&&b.skills?.[post(a)])k+=min(1.2,b.skills[post(a)]*.1);if(y>56)k-=V.kind==='soldier'?3:.5;if(k>most){most=k;best=b}}
  return best
 }
 const take=(w,b,V,as,i=0)=>{if(b.actionLocked||b.seat>=0||b.carry||b.dish)interrupt(w,b);b.indoors=null;b.chore=null;b.office={v:V.id,as,i}}

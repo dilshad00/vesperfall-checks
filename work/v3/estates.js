@@ -25,7 +25,7 @@ import {coinsOf} from './money'
 //   s.estates[house] = {level, work, owner}     s.farms = [{x,z,yaw,owner,hand,stage,at}]
 //   s.built = [{id,x,z,angle,type,title,owner,stage}]
 const POOR=['gold5','wrens','salt5'],COST=[45,95,190],LAND=110,WAGE=5,HOUSE=360,HX=3.4,HZ=2.5,MOST=18
-const keepers=new Set(['royal','school','college','inn','quay','watch','chapel','farm','camp','hospital'])
+const keepers=new Set(['royal','school','college','inn','quay','watch','chapel','farm','camp','hospital','ahall','arcane','letters'])
 const oak=0x65422a,board=0x96653c,stone=0x9a978e
 const cache=new Map(),model=(k,f)=>{let m=cache.get(k);if(!m){m=new Mesh();f(m);cache.set(k,m.pack())}return m}
 // ---- round the house, in its own frame, the door towards +Z

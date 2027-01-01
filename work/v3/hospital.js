@@ -7,12 +7,12 @@ import {skin,rug,lancet,rose} from './throne'
 import {drop,fixed} from './sink'
 import * as J from './joinery'
 import {sides,pane,roof,stack,steps,wallLamp,ivy,lightUp,shellOf,back,light,onSides,range,room,entry,framing,post} from './lane'
-// The Hospital of Saint Alder, between Newhollow and Bellwick: a long ward under an open roof, beds down both
+// The Hospital of Saint Alder, at the edge of Newhollow: a long ward under an open roof, beds down both
 // sides with screens between them, and at the far end the surgery and the apothecary's wall.
 // +z is the door. The sick lie with their heads to the wall, as they did in the old hospitals.
 const half=PI/2,oak=0x7a5436,walnut=0x5a3823,board=0x85562f,pale=0xb8b0a2,field=0xa8a090,cream=0xffeec8,slate=0x5f6a6c,iron=0x3c3a42,brass=0xb98a3a,linen=0xe9e0cc,green=0x2f6b58,bone=0xe6dcc0,red=0x7c1820
 // Smooth limewash and plain linen: the painted pictures of plaster are too rough from near.
-const lime={k:M.rock,size:1},cloth={k:M.cloth,size:1}
+const lime={k:M.cloth,size:1},cloth={k:M.cloth,size:1}
 const W=5.6,D=8,H=3.7,R=4.3
 export const WARD={beds:[-3.2,-.9,1.4,3.7,6],staff:[-5.6],surgery:[0,-5.2]}
 const warm=[1,.78,.54],day=[.84,.86,.86],fire=[1,.64,.38]

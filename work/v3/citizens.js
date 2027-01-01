@@ -16,6 +16,7 @@ import {marvelMind} from './worthy'
 import {officeMind} from './offices'
 import {wardMind,staffMind,bearerMind} from './ward'
 import {riteMind} from './rite'
+import {classMind,teacherMind} from './classes'
 import {weddingMind} from './lives'
 import {pioneerMind} from './growth'
 import {SMALL} from './crowd'
@@ -652,6 +653,8 @@ function think(w,a,dt){
  if(a.wedding&&!a.law&&weddingMind(w,a,dt,motion))return
  if((a.law||a.plot)&&lawMind(w,a,dt,motion,begin))return
  if(w.s.deluge&&floodMind(w,a,dt,motion))return
+ if(a.class&&!w.s.zone&&classMind(w,a,dt,motion))return
+ if(!a.mend&&teacherMind(w,a,dt,motion))return
  if(a.mend&&!w.s.zone&&mendWork(w,a,dt,motion,begin))return
  if(a.chore&&!w.s.zone&&!a.actionLocked&&upkeepWork(w,a,dt,motion,begin))return
  if(a.perch>0&&aloft(w,a,dt,begin))return
@@ -694,7 +697,7 @@ function think(w,a,dt){
  if(hour(w.s)>17.9&&a.seat>=0&&a.seat<4&&seatMeal(w,a,dt))return
  if(routine(w,a,dt))return
  const trade=a.trade||a.id
- if(!w.s.zone&&(a.born!=null||a.id==='tib')&&isChild(w.s,a)&&hour(w.s)>6.5){childhood(w,a,dt,motion);return}
+ if(!w.s.zone&&(a.born!=null||a.id==='tib'||a.town==='school')&&isChild(w.s,a)&&hour(w.s)>6.5){childhood(w,a,dt,motion);return}
  if(crew.includes(trade)&&!a.infant&&!w.s.zone&&working(w)&&build(w,a,dt,motion,begin))return
  if(job==='host'){steward(w,a,dt);return}
  if(job==='courier'){courier(w,a,dt);return}
@@ -736,7 +739,13 @@ function think(w,a,dt){
    if(motion(w,a,dt,to,'Carrying water for Rin',.3,1.5)){a.task='Helping at the infirmary';a.action=t%47<24?'read':'idle'}
    return
  }
- if(job=='king'&&!w.s.zone&&dist(a,a.home)>.5&&!motion(w,a,dt,a.home,'Returning to the throne',.35,1.5))return
+ if(job=='king'&&!w.s.zone&&dist(a,a.home)>.06){
+  // Home by the bridge, the road and the great door, and up to the throne from the front.
+  const way=[[.2,-17],[.2,-31],[trailAt(-45),-45],[trailAt(-58),-58],[0,-70],[0,-80],[0,-90],[.05,-98.7]];if(a.homeAt==null||t-(a.homeSeen||0)>3){a.homeAt=way.findIndex(q=>q[1]<a.z-.4);if(a.homeAt<0||a.z< -84&&abs(a.x)<16)a.homeAt=a.z< -84&&abs(a.x)<16?7:0;if(a.z< -97.5&&a.z>-101.5&&abs(a.x)<1.6)a.homeAt=8}a.homeSeen=t
+  const q=way[a.homeAt];if(q){if(motion(w,a,dt,v(q[0],0,q[1]),'Returning to the throne',a.homeAt<7?1.3:.3,1.5))a.homeAt++;return}
+  const d=dist(a,a.home),k=min(1,dt*1.1/max(.01,d));a.x+=(a.home.x-a.x)*k;a.z+=(a.home.z-a.z)*k;a.y=w.land.floor(a.x,a.z);a.speed=1.1;a.walked=true;a.stride=(a.stride||0)+dt*1.5;a.action='walk';a.task='Going up to the throne';a.yaw=turn(a.yaw,d>.4?planar(a,a.home):0,dt*6);return
+ }
+ if(a.homeAt!=null)a.homeAt=null
  if(job=='king'){a.yaw=turn(a.yaw,0,dt*3);a.task='Holding court';a.look=v(p.x,p.y+1.42,p.z);return}
  if(job==='sage'&&a.id==='bell'&&w.dragon&&w.s.chimed){
    const state=w.s.roost?.state,afraid=state==='hostile'

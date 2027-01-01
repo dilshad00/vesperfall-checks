@@ -22,6 +22,7 @@ import {kinds as joinery,greatBed} from './joinery'
 import {hiddenThing} from './sightlines'
 import {kinds as laneKinds} from './lane'
 import {kinds as wardKinds} from './hospital'
+import {kinds as academyKinds} from './academy'
 import {emptied} from './household'
 import {stoneKinds} from './quarry'
 import {Hand} from './millhand'
@@ -96,7 +97,7 @@ export const brokenParts=key=>{const q=specOf(key);return fragments(key,meshOf(q
 let cutter=null;export const lendPieces=f=>cutter=f
 export const prepareParts=key=>{if(hasPieces(key))return;cutter?cutter(key):brokenParts(key)}
 kinds.frag=arg=>{const i=arg.lastIndexOf('~'),key=arg.slice(0,i),q=specOf(key),p=brokenParts(key)[+arg.slice(i+1)]||brokenParts(key)[0];return {...q,name:'frag',title:'Broken '+q.title.toLowerCase(),scrap:1,tough:99,size:p.size,mass:max(.06,q.mass*p.share),hp:99,mid:p.mid,wall:0,food:0,ready:p.mesh,boxes:whole(p.size,.9),points:corners(p.size,min(.014,min(...p.size)*.4))}}
-Object.assign(kinds,banquet,joinery,laneKinds,wardKinds,furnitureKinds,stoneKinds)
+Object.assign(kinds,banquet,joinery,laneKinds,wardKinds,academyKinds,furnitureKinds,stoneKinds)
 const specs=new Map()
 export function specOf(key,s=1){
  const id=key+'|'+s;let q=specs.get(id);if(q)return q

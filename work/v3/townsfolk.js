@@ -23,12 +23,22 @@ export const newcomers=[
  ['osgood','Osgood','grocer',-79.2,17,-half,0,'lane'],
  ['aldous','Aldous','priest',-83.2,41.4,PI,0,'lane'],
  ['jonas','Jonas','pauper',-79.6,26.6,-half,0,'lane'],
- ['hilde','Hilde','physician',-38,46.4,PI,0,'hollow'],
- ['ambrose','Ambrose','surgeon',-36.6,49.4,0,0,'hollow'],
- ['beda','Beda','nurse',-39.4,40,0,0,'hollow'],
- ['rosalind','Rosalind','nurse',-36.8,42,0,0,'hollow']
+ ['hilde','Hilde','physician',-58,52.4,PI,0,'hollow'],
+ ['ambrose','Ambrose','surgeon',-56.6,55.4,0,0,'hollow'],
+ ['beda','Beda','nurse',-59.4,46,0,0,'hollow'],
+ ['rosalind','Rosalind','nurse',-56.8,48,0,0,'hollow'],
+ ['alcuin','Alcuin','headmaster',-60.5,89,-half,0,'school'],
+ ['oda','Oda','armsmaster',-62,77,0,0,'school'],
+ ['wystan','Wystan','bowmaster',-87,77,0,0,'school'],
+ ['selene','Selene','spellmistress',-95,88,half,0,'school'],
+ ['bryn','Bryn','kid1',-79,84,0,0,'school'],
+ ['mabli','Mabli','kid2',-77,82,0,0,'school'],
+ ['otto','Otto','kid5',-80,86,0,0,'school'],
+ ['sable','Sable','kid0',-76,86,0,0,'school'],
+ ['corin','Corin','kid3',-79,80,0,0,'school'],
+ ['wenna','Wenna','kid4',-75,83,0,0,'school']
 ]
-export const newBeds={merlec:'royal',quillon:'royal',fennel:'royal',garth:'royal',ilse:'royal',dob:'royal',mira:'royal',ingram:'royal',rurik:'royal',alden:'royal',brandt:'royal',cedric:'royal',brannoc:'smithy',colm:'gold4',hollis:'gold1',berta:'gold1',lisbet:'gold2',osgood:'gold3',aldous:'chapel',jonas:'gold5',hilde:'hospital',ambrose:'hospital',beda:'hospital',rosalind:'hospital'}
+export const newBeds={merlec:'royal',quillon:'royal',fennel:'royal',garth:'royal',ilse:'royal',dob:'royal',mira:'royal',ingram:'royal',rurik:'royal',alden:'royal',brandt:'royal',cedric:'royal',brannoc:'smithy',colm:'gold4',hollis:'gold1',berta:'gold1',lisbet:'gold2',osgood:'gold3',aldous:'chapel',jonas:'gold5',hilde:'hospital',ambrose:'hospital',beda:'hospital',rosalind:'hospital',alcuin:'letters',oda:'ahall',wystan:'ahall',selene:'arcane',bryn:'ahall',mabli:'ahall',otto:'ahall',sable:'ahall',corin:'ahall',wenna:'ahall'}
 export const newLooks={
  mage:{skin:0xd9a684,hair:0xe4e0e6,eyes:0x7fb8ff,tunic:0x24346e,vest:0x1a2450,trouser:0x1f2c60,beard:'long',build:.96,seed:703,style:'long',age:1,hood:0x2c4088,nose:1.14,fine:1},
  conjurer:{skin:0xc98a64,hair:0x2a1a20,eyes:0x5fae7a,tunic:0xd8a02c,vest:0x7a2468,trouser:0x2f6a6a,beard:'short',build:.94,seed:709,style:'swept',locks:'parted',fine:1},
@@ -47,9 +57,13 @@ export const newLooks={
  pauper:{skin:0xb98a68,hair:0x6a5a48,eyes:0x5a6a70,tunic:0x7a6e58,vest:0x5a4e3e,trouser:0x4e463a,beard:'short',build:.9,seed:809,style:'long',stubble:1},
  physician:{skin:0xd8a07c,hair:0x8a8078,eyes:0x4a7a6a,tunic:0x2f5c50,vest:0x24463e,trouser:0x2a4a42,female:1,build:.86,seed:811,style:'bun',age:1,fine:1,apron:0xf2ecdc},
  surgeon:{skin:0x8a5c40,hair:0x241a18,eyes:0x4a3424,tunic:0x5a3434,vest:0x3c2626,trouser:0x3a3440,beard:'short',build:1.02,seed:821,style:'short',rolled:1,apron:0xe4d8c4},
+ headmaster:{skin:0xe0b494,hair:0xe8e4dc,eyes:0x5a7a9a,tunic:0x5a2030,vest:0x3c1420,trouser:0x46202a,beard:'long',build:.96,seed:827,style:'long',age:1,fine:1,nose:1.12},
+ armsmaster:{skin:0x9a6444,hair:0x2c1a16,eyes:0x4a3a28,tunic:0x7a3a2c,vest:0x3a2c28,trouser:0x3a3438,female:1,build:.98,seed:829,style:'braid',rolled:1},
+ bowmaster:{skin:0xd8a27c,hair:0x8a5a30,eyes:0x5a7a4a,tunic:0x4a6a3a,vest:0x5a4630,trouser:0x4a4234,beard:'short',build:.98,seed:839,style:'tied',hood:0x3f5a34},
+ spellmistress:{skin:0xc08a6a,hair:0x1c1826,eyes:0x8a7ae0,tunic:0x4a3a8a,vest:0x2f2460,trouser:0x3a2c70,female:1,build:.85,seed:853,style:'loose',fine:1},
  nurse:{skin:0xefba98,hair:0x7a4a2c,eyes:0x5f86a0,tunic:0x6a8a9a,vest:0x4c6878,trouser:0x547080,female:1,build:.84,seed:823,style:'bun',rolled:1,apron:0xf6f0e4}
 }
-export const newTitles={mage:'Court mage',conjurer:'The king’s conjurer',messenger:'Royal messenger',worker:'Castle worker',maid:'Maid of the castle',bondsman:'Bound to the crown for debt',bondswoman:'Bound to the crown for debt',blacksmith:'Smith of Goldleaf Lane',apprentice:'Smith’s apprentice',butcher:'Butcher',butcherwife:'Keeps the butcher’s table',tailor:'Tailor',grocer:'Grocer',priest:'Keeper of the chapel',pauper:'Day labourer',physician:'Head of the hospital',surgeon:'Surgeon',nurse:'Nurse at the hospital'}
+export const newTitles={mage:'Court mage',conjurer:'The king’s conjurer',messenger:'Royal messenger',worker:'Castle worker',maid:'Maid of the castle',bondsman:'Bound to the crown for debt',bondswoman:'Bound to the crown for debt',blacksmith:'Smith of Goldleaf Lane',apprentice:'Smith’s apprentice',butcher:'Butcher',butcherwife:'Keeps the butcher’s table',tailor:'Tailor',grocer:'Grocer',priest:'Keeper of the chapel',pauper:'Day labourer',physician:'Head of the hospital',surgeon:'Surgeon',nurse:'Nurse at the hospital',headmaster:'Headmaster of Alderwick',armsmaster:'Teaches the sword at Alderwick',bowmaster:'Teaches the bow at Alderwick',spellmistress:'Teaches magic at Alderwick'}
 // Rounds: x, z, facing, what the body does, what it is called, seconds, name of the place.
 export const newPosts={
  merlec:[[9.4,-90,PI,'scry','Looking into the glass sphere',34,'the library'],[9.4,-88.9,0,'read','Searching for a spell',18,'the shelves'],[-5.6,-74.4,half,'practise','Practising in the yard',20,'the yard'],[-1.6,-99.4,PI,'idle','Advising the king',14,'the throne']],
@@ -71,10 +85,14 @@ export const newPosts={
  lisbet:[[-84.8,36,half,'sew','Sewing a coat',40,'her door'],[-84.6,31.2,half,'read','Counting yards of cloth',12,'her door']],
  osgood:[[-79.2,17,-half,'idle','Selling fruit and flour',30,'his stall'],[-78.8,14.4,-half,'write','Adding up the day',18,'his desk'],[-80.2,9.4,PI,'shoulder','Bringing in flour',3]],
  aldous:[[-83.2,41.4,PI,'idle','Greeting whoever comes by',16,'the chapel'],[-84.8,39.6,0,'read','Reading the old prayers',18,'the chapel'],[-81.4,40.6,.4,'sweep','Sweeping leaves from the steps',18,'the chapel']],
- hilde:[[-38.0,46.2,0,'read','Reading the patients’ book',18,'the ward'],[-36.3,48.9,0,'mend','Mixing a remedy',20,'the apothecary'],[-38.1,38.6,PI,'idle','Looking in on the ward',12,'the ward']],
- ambrose:[[-38.9,48.4,half,'scrub','Cleaning his instruments',24,'the surgery'],[-35.3,49,0,'read','Studying the bones',20,'the surgery'],[-38,32.6,PI,'idle','Taking the air',10,'the door']],
- beda:[[-39,40.4,PI,'sweep','Sweeping the ward',18,'the ward'],[-34.2,47.2,half,'scrub','Washing linen',20,'the washstand'],[-41,34.4,0,'weed','Tending the herb beds',20,'the herb garden']],
- rosalind:[[-37,44,0,'wipe','Wiping down the table',14,'the ward'],[-37.4,37.6,0,'sew','Rolling bandages',22,'the ward'],[-34.6,34.4,0,'scatter','Sowing camomile',14,'the herb garden']],
+ hilde:[[-58,52.2,0,'read','Reading the patients’ book',18,'the ward'],[-56.3,54.9,0,'mend','Mixing a remedy',20,'the apothecary'],[-58.1,44.6,PI,'idle','Looking in on the ward',12,'the ward']],
+ ambrose:[[-58.9,54.4,half,'scrub','Cleaning his instruments',24,'the surgery'],[-55.3,55,0,'read','Studying the bones',20,'the surgery'],[-58,38.6,PI,'idle','Taking the air',10,'the door']],
+ beda:[[-59,46.4,PI,'sweep','Sweeping the ward',18,'the ward'],[-54.2,53.2,half,'scrub','Washing linen',20,'the washstand'],[-61,40.4,0,'weed','Tending the herb beds',20,'the herb garden']],
+ rosalind:[[-57,50,0,'wipe','Wiping down the table',14,'the ward'],[-57.4,43.6,0,'sew','Rolling bandages',22,'the ward'],[-54.6,40.4,0,'scatter','Sowing camomile',14,'the herb garden']],
+ alcuin:[[-60.9,92.4,half,'read','Reading what the pupils wrote',26,'the Hall of Letters'],[-78,82.6,0,'idle','Walking in the court',14,'the court']],
+ oda:[[-62,76.6,0,'drill','Practising alone',24,'the yard'],[-64,72.6,PI,'idle','Counting the wooden swords',12,'the rack']],
+ wystan:[[-87.8,73,-half,'idle','Looking down the range',16,'the range'],[-100,77,-half,'mend','Pulling arrows out of the straw',14,'the butts']],
+ selene:[[-99.4,88,-half,'scry','Looking into the great orb',26,'the Hall of Magic'],[-95,84.6,PI,'read','Choosing tomorrow’s spell',18,'the shelves']],
  jonas:[[-79.6,26.6,-half,'split','Splitting wood for others',26,'the lane'],[-80.2,36.6,0,'shoulder','Carrying sacks for a copper',3],[-78.8,29.4,-half,'whittle','Carving toys to sell',22,'his step'],[-79.8,24.2,half,'idle','Looking for work',10,'the lane']]
 }
 // How fast somebody goes about it, and what they carry on the way.
@@ -84,6 +102,10 @@ export const voices={
  ambrose:['“Hold this. No, tighter. Do not look down.”','“I knew him, you know. The bones. He asked to stay and be useful.”'],
  beda:['“Ten beds, forty feet, and every one of them cold.”'],
  rosalind:['“If you bring me one more man who ‘only fell’, I shall scream.”'],
+ alcuin:['“There are four towers the pupils may climb. There are fourteen towers.”','“Every child may choose. That is the whole secret of this school.”'],
+ oda:['“I have been beaten by an eight-year-old. I have never been prouder.”'],
+ wystan:['“An arrow is a question. Most of theirs are about the hedge.”'],
+ selene:['“Magic is listening. The sparks are only manners.”'],
  merlec:['“The sphere shows what was, what is, and very often my own nose.”','“Fire, frost, light. All of it is only asking politely, and meaning it.”'],
  quillon:['“Five balls is art. Six is pride. Seven is how I lost my last position.”','“The king laughs with one side of his mouth. I live for the other side.”'],
  fennel:['“Bellwick by noon, the lane by dusk, and nobody ever writes good news.”','“Out of my way, friend. This one has the red seal.”'],

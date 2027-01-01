@@ -46,7 +46,8 @@ export function wardMind(w,a,dt,walk){
 function borne(w,a,q,p,dt){
  const t=w.s.time,l=q.by.map(id=>w.folk.find(c=>c.id===id&&c.hp>0&&c.bier===a.id)),since=t-q.t
  // The bearers are gone: he is set down and has to go on by himself.
- if(l.some(c=>!c)||t-(q.since??=t)>420){letGo(w,q);a.abed=null;a.lie=null;a.y=w.land.floor(a.x,a.z);q.by=null;q.phase='go';q.t=t;return true}
+ if(q.phase==='wait'&&a.hp>=89){leave(w,a);a.abed=null;a.lie=null;return true}
+ if(l.some(c=>!c)||t-(q.since??=t)>(q.phase==='wait'?150:420)){letGo(w,q);a.abed=null;a.lie=null;a.y=w.land.floor(a.x,a.z);q.by=null;q.phase='go';q.t=t;return true}
  const ground=w.land.floor(q.x,q.z);a.speed=0;a.walked=false;a.action='slumber';a.abed='sky';a.inCare=true;a.hp=max(a.hp,min(20,a.hp+dt))
  if(q.phase==='wait'){a.task='Too badly hurt to walk';q.y=ground+.02;if(l.every(c=>c.beside)){q.phase='lift';q.t=t}}
  else if(q.phase==='lift'){a.task='Being laid on a stretcher';q.y=ground+.02+.66*smooth(1.6,2.9,since);if(since>3){q.phase='borne';q.t=t}}

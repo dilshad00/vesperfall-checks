@@ -8,7 +8,7 @@ import {sendPlan,plan,planned,gather} from './shards'
 // its support hangs for a moment, then comes down in slabs, and breaks again
 // where it lands. s.ruins remembers which cells are gone; everything drawn or
 // walked into follows from that.
-export const stuff={tavern:'timber',quay:'timber',cottage:'timber',farm:'timber',barn:'wood',hut:'wood',mere:'wood',sea0:'wood',sea1:'wood',sea2:'wood',lodge:'wood',alp0:'wood',alp1:'wood',alp2:'wood',alp3:'stone',wood0:'wood',wood1:'timber',wood2:'wood',wood3:'wood',wood0b:'wood',wood1b:'timber',wood2b:'wood',wood2c:'wood',hall:'stone',mill:'stone',keep:'stone',castle:'stone',tower:'stone',lamp:'stone',school:'stone',hospital:'stone'}
+export const stuff={tavern:'timber',quay:'timber',cottage:'timber',farm:'timber',barn:'wood',hut:'wood',mere:'wood',sea0:'wood',sea1:'wood',sea2:'wood',lodge:'wood',alp0:'wood',alp1:'wood',alp2:'wood',alp3:'stone',wood0:'wood',wood1:'timber',wood2:'wood',wood3:'wood',wood0b:'wood',wood1b:'timber',wood2b:'wood',wood2c:'wood',hall:'stone',mill:'stone',keep:'stone',castle:'stone',tower:'stone',lamp:'stone',school:'stone',hospital:'stone',ahall:'stone',arcane:'stone',letters:'stone'}
 const firm={wood:1,timber:1.25,stone:2.6},dense={wood:210,timber:330,stone:760}
 // How far a floor or wall may reach out over nothing before it gives way.
 const reach={wood:3.3,timber:3.1,stone:2.5}

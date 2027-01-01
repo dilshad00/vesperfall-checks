@@ -36,6 +36,7 @@ import {stepWorthy} from './worthy'
 import {stepOffices} from './offices'
 import {stepWard} from './ward'
 import {stepRite} from './rite'
+import {stepClasses} from './classes'
 import {thunderHit} from './brand'
 import {lop,work,limbPlace} from './woodcraft'
 import {stepCheats} from './cheats'
@@ -794,7 +795,7 @@ export class World{
   if(this.s.zone===2)stepSky(this,dt)
   if(!watching){this.move(dt,input);if(!this.p.away){stepBow(this,dt,input||{});stepLasso(this,dt,input||{});stepWorks(this,dt,input||{});stepLoft(this,dt,input||{});stepSledge(this,dt);stepRegrow(this);stepCast(this,dt,input||{});stepHurl(this,dt,input||{});stepWisp(this,dt,input||{});stepAscend(this,dt,input||{})}}
   stepArrows(this,dt);if(!watching){stepStoop(this);stepMoney(this);stepFrail(this);stepAltars(this);stepBags(this);stepEstates(this,dt)}
-  if(!watching){stepWorthy(this);stepOffices(this);stepWard(this);stepRite(this,dt)}
+  if(!watching){stepWorthy(this);stepOffices(this);stepWard(this);stepRite(this,dt);stepClasses(this)}
   if(this.number%2===0)stepCitizens(this,dt*2)
   if(this.p.broom?.carry)carryHigh(this)
   if(!watching){stepAtlas(this);stepFlood(this,dt);stepPonds(this,dt);stepAquatic(this,dt);stepSunken(this);stepWaves(this);stepMatter(this,dt)}if(this.straws)stepStraws(this,dt);if(this.blasts)stepBlasts(this);if(this.erupts)stepErupt(this);if(this.shocks)stepShocks(this);if(this.suns)stepSuns(this);if(!watching&&!this.silent)stepRaise(this);if(this.jolt)this.jolt=this.jolt<.02?0:this.jolt*.88;advanceGale(this);this.timber.step(dt);this.projectiles(dt);stepThings(this,dt);stepFlames(this,dt);if(!this.silent)stepDirt(this,dt);stepDoors(this,dt);if(!this.p.away){stepBlazes(this,dt)}if(this.number%12===0)stepCountry(this);if(this.number%30===0&&!watching){stepHollow(this);stepMortal(this);stepMend(this)}if(!watching&&!this.silent)stepUpkeep(this);if(!this.p.away&&!watching)stepSchool(this,dt);if(this.number%60===30&&!watching&&!this.s.zone){stepKin(this);stepLives(this);stepGrowth(this);this.growUp()}if(!watching){stepWater(this,dt);stepFauna(this,dt)}
