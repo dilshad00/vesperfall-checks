@@ -99,7 +99,7 @@ import {acts} from './fight'
 import {stepAct,stepBlade} from './blade'
 import {stepPoise,throwOff} from './poise'
 import {releaseWisp,startPalm,stepWisp,WISP} from './wisp'
-import {ASCEND,takeOff,blink,skyHit,stepSky as stepAscend,release as releaseSky,setDown,liftUp} from './ascend'
+import {ASCEND,takeOff,blink,skyHit,stepSky as stepAscend,release as releaseSky,setDown,carry as carryHigh} from './ascend'
 import {callBack,stepHurl,takeUp,withinHand,keepThrown} from './hurl'
 import {feel,bladeWay,facing} from './steer'
 import {embers} from './strikefx'
@@ -793,6 +793,7 @@ export class World{
   stepArrows(this,dt);if(!watching){stepStoop(this);stepMoney(this);stepFrail(this);stepAltars(this);stepBags(this);stepEstates(this,dt)}
   if(!watching)stepWorthy(this)
   if(this.number%2===0)stepCitizens(this,dt*2)
+  if(this.p.broom?.carry)carryHigh(this)
   if(!watching){stepAtlas(this);stepFlood(this,dt);stepPonds(this,dt);stepAquatic(this,dt);stepSunken(this);stepWaves(this);stepMatter(this,dt)}if(this.straws)stepStraws(this,dt);if(this.blasts)stepBlasts(this);if(this.erupts)stepErupt(this);if(this.shocks)stepShocks(this);if(this.suns)stepSuns(this);if(!watching&&!this.silent)stepRaise(this);if(this.jolt)this.jolt=this.jolt<.02?0:this.jolt*.88;advanceGale(this);this.timber.step(dt);this.projectiles(dt);stepThings(this,dt);stepFlames(this,dt);if(!this.silent)stepDirt(this,dt);stepDoors(this,dt);if(!this.p.away){stepBlazes(this,dt)}if(this.number%12===0)stepCountry(this);if(this.number%30===0&&!watching){stepHollow(this);stepMortal(this);stepMend(this)}if(!watching&&!this.silent)stepUpkeep(this);if(!this.p.away&&!watching)stepSchool(this,dt);if(this.number%60===30&&!watching&&!this.s.zone){stepKin(this);stepLives(this);stepGrowth(this);this.growUp()}if(!watching){stepWater(this,dt);stepFauna(this,dt)}
   if(this.number%40===0)for(const a of this.folk)if(a.fall?.under&&!a.fall.points.every(q=>this.land.floor(q[0],q[2])>q[1]))a.fall.under=false
   if(!watching){stepLaw(this);stepScenes(this);stepFaith(this);stepWedding(this);stepRope(this)}
