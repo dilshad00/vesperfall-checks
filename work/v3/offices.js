@@ -2,7 +2,8 @@ import {v,at,min,max,abs,sin,cos,hypot,dist,planar,turn,floor,clamp,smooth,hash,
 import {hasTrade,interrupt,remember,tradeName} from './citizens'
 import {isChild,person,childrenOf,yearsOf} from './kin'
 import {looks,faceKey} from './body'
-import {roomy,natureOf} from './law'
+import {roomy,natureOf,pillar} from './law'
+import {KEEPERS} from './shops'
 import {woman} from './lives'
 import {flash,embers} from './strikefx'
 import {Mesh,MAT as M,ring} from './mesh'
@@ -14,7 +15,7 @@ import {Mesh,MAT as M,ring} from './mesh'
 //   healer    somebody reads the notes that were left, rolls bandages, and begins
 //   all else  somebody stands a moment at the empty place, kneels, and takes up the tools
 //   s.vacant[dead id]={id,kind,at,phase,t,who,name}     a.office={v,as,i}     a.was: what one did before
-const HALLWAY={x:.05,z:-101},BEFORE=v(.05,0,-98.9),GUARDROOM=[-9.4,-103.2,-2],LIBRARY=[[49.6,68.4,PI/2],[43.8,59.4,-PI/2],[31.8,60.6,-PI/2]]
+const HALLWAY={x:.05,z:-101},BEFORE=v(.05,0,-98.9),GUARDROOM=[-9.4,-103.2,-2],LIBRARY=[[47.4,63.9,PI/2],[47.5,59.6,PI/2],[31.8,60.6,-PI/2]],CLIMB=[[.8,44],[7.6,47.6],[11.5,49.6],[16.5,52.5],[24,53.6],[31,55.2],[36,59],[41,62]]
 const magic=new Set(['sage','magistra','pyrist','warder','mage']),arms=new Set(['guard','soldier']),never=new Set(['captive','lad','bandit','wolf','wraith','una','woodman'])
 const kindOf=a=>a.role==='king'?'king':['healer','physician','surgeon','nurse'].includes(a.role)?'healer':magic.has(a.role)?'mage':arms.has(a.role)?'soldier':'craft'
 const WAIT={king:45,soldier:28,healer:9,mage:40,craft:50}
@@ -29,7 +30,7 @@ const placed=new Set(['king','lady','priest','healer','physician','surgeon','nur
 export function chooseFor(w,V,besides=[]){
  const s=w.s,a=get(s,V.id),kids=V.kind==='king'?childrenOf(s,a).map(b=>b.id):[];let best=null,most=-99
  for(const b of w.folk){if(!roomy(w,b)||b.office||besides.includes(b)||placed.has(b.role)||b.was||woman(b)!==woman(a)||b.hp<60||b.marvel&&b.marvel.as!=='look')continue
-  const y=yearsOf(s,b)||30;let k=natureOf(b)*(V.kind==='king'?2:1)+.25*(b.trust||0)/5-dist(b,V.kind==='king'||V.kind==='soldier'?HALLWAY:a.home)/260+.3*hash((b.seed||0)*2.1,V.id.length);if(hasTrade(b))k-=.7;if(kids.includes(b.id))k+=5;if(a&&b.skills?.[post(a)])k+=min(1.2,b.skills[post(a)]*.1);if(y>56)k-=V.kind==='soldier'?3:.5;if(k>most){most=k;best=b}}
+  const y=yearsOf(s,b)||30;let k=natureOf(b)*(V.kind==='king'?2:1)+.25*(b.trust||0)/5-dist(b,V.kind==='king'||V.kind==='soldier'?HALLWAY:a.home)/260+.3*hash((b.seed||0)*2.1,V.id.length);if(hasTrade(b))k-=.7;if(pillar(b))k-=2;if(KEEPERS[b.id])k-=1.5;if(kids.includes(b.id))k+=5;if(a&&b.skills?.[post(a)])k+=min(1.2,b.skills[post(a)]*.1);if(y>56)k-=V.kind==='soldier'?3:.5;if(k>most){most=k;best=b}}
  return best
 }
 const take=(w,b,V,as,i=0)=>{if(b.actionLocked||b.seat>=0||b.carry||b.dish)interrupt(w,b);b.indoors=null;b.chore=null;b.office={v:V.id,as,i}}
@@ -53,7 +54,7 @@ export function stepOffices(w){
  let busy=Object.values(all).filter(V=>V.phase!=='empty').length
  for(const V of Object.values(all).sort((x,y)=>'king healer mage soldier craft'.indexOf(x.kind)-'king healer mage soldier craft'.indexOf(y.kind))){
   const a=get(s,V.id);if(!a||a.hp>0){delete all[V.id];dismiss(w,V);continue}
-  const b=V.who&&get(s,V.who),lost=V.who&&(!b||b.hp<=0||b.office?.v!==V.id||b.tied||b.undead);if(lost||V.phase!=='empty'&&t-V.t>260){dismiss(w,V);V.who=null;V.phase='empty';V.at=t-WAIT[V.kind]+14;continue}
+  const b=V.who&&get(s,V.who),lost=V.who&&(!b||b.hp<=0||b.office?.v!==V.id||b.tied||b.undead);if(lost||V.phase!=='empty'&&t-V.t>(V.kind==='mage'?420:260)){dismiss(w,V);V.who=null;V.phase='empty';V.at=t-WAIT[V.kind]+14;continue}
   if(V.phase!=='empty'){lead(w,V,a,b);continue}
   // Nobody is called while the mages still try to bring the dead one back (rite.js).
   if(t-V.at<WAIT[V.kind]*(s.cheats?.haste?.3:1)||busy>=4||s.rite?.who===V.id)continue
@@ -97,7 +98,10 @@ export function officeMind(w,a,dt,walk){
   a.yaw=turn(a.yaw,GUARDROOM[2],dt*4);stay('drill','Learning to fight');if(t-q.t2>14)q.done=true;return true
  }
  if(V.kind==='mage'){
-  const n=q.n||0;if(n<3){const r=LIBRARY[n];if(!q.at){if(go(r[0],r[1],n<2?'Going to read about the magic arts':'Going to try it',.35,1.6)){q.at=t;q.there=true}return true}a.yaw=turn(a.yaw,r[2],dt*4);const u=t-q.at
+  const n=q.n||0;if(n<3){const r=LIBRARY[n];if(!q.at){
+   // The way up the crag is the only one there is, and too winding to be found from the valley.
+   if(!q.up){q.step??=a.y>15?CLIMB.length:a.x>9&&a.x<40&&a.z>46&&a.z<60?CLIMB.findIndex(c=>c[0]>a.x):0;const c=CLIMB[q.step];if(!c)q.up=true;else{if(go(c[0],c[1],'Going up to the Glass School',.8,1.9))q.step++;return true}}
+   if(go(r[0],r[1],n<2?'Going to read about the magic arts':'Going to try it',.35,1.6)){q.at=t;q.there=true}return true}a.yaw=turn(a.yaw,r[2],dt*4);const u=t-q.at
    if(n<2){stay('read',n?'Reading the last chapter again':'Reading everything about magic');if(u>(n?10:14)){q.n=n+1;q.at=null}return true}
    stay('practise','Trying the first spell');if(floor(u/2.4)!==q.k){q.k=floor(u/2.4);const h=v(a.x+sin(a.yaw)*.55,a.y+1.35,a.z+cos(a.yaw)*.55);if(dist(a,w.p)<50){if(u>6)flash(w,h,v(sin(a.yaw),.3,cos(a.yaw)),.3+.1*q.k,1);else embers(w,h,4);w.fx(u>6?'spell':'tap',h,u>6?6:2)}if(u>12)says(w,a,'It answered. It answered me!')}if(u>14.5){q.n=3;q.done=true}}return true
  }

@@ -81,6 +81,7 @@ import {drawHurled} from './hurl'
 import {drawSky} from './ascend'
 import {drawOffices} from './offices'
 import {drawRite} from './rite'
+import {drawWard} from './ward'
 import {drawWisps} from './wisp'
 
 function caves(){
@@ -169,7 +170,7 @@ export function drawWorld(w,r,view=null,night=w.s.night?1:0){
  }
  if(r.gust)drawWind(w,r)
  if(w.trail||w.straws)drawTraces(w,r)
- drawHurled(w,r);drawWisps(w,r);drawSky(w,r);drawOffices(w,r);drawRite(w,r)
+ drawHurled(w,r);drawWisps(w,r);drawSky(w,r);drawOffices(w,r);drawRite(w,r);drawWard(w,r)
  if(w.flashes?.length||w.edgeTrail?.length)drawStrikes(w,r)
  if(w.blasts||w.clouds)drawBlasts(w,r)
  if(w.suns||w.cast?.tool===18)drawSuns(w,r);drawDeepWater(w,r);r.nuke=w.suns?.length||w.surges?.length?()=>sunView(w,r):null

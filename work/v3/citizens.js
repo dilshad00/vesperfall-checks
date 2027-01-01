@@ -14,7 +14,7 @@ import {lawMind} from './law'
 import {faithMind} from './faith'
 import {marvelMind} from './worthy'
 import {officeMind} from './offices'
-import {wardMind,staffMind} from './ward'
+import {wardMind,staffMind,bearerMind} from './ward'
 import {riteMind} from './rite'
 import {weddingMind} from './lives'
 import {pioneerMind} from './growth'
@@ -570,7 +570,7 @@ function defend(w,a,dt,other){
  }
 }
 function think(w,a,dt){
- if(a.lifted){if(w.s.time-a.lifted<1)return;a.lifted=0;a.abed=null;a.lie=null}
+ if(a.lifted&&!a.ward?.by){if(w.s.time-a.lifted<1)return;a.lifted=0;a.abed=null;a.lie=null}
  if(a.tumble)return stepTumble(w,a,dt)
  let t=w.s.time,job=a.role,p=w.p,d=dist(a,p)
  a.speed=0;a.walked=false;a.look=null
@@ -581,7 +581,7 @@ function think(w,a,dt){
  if(a.reel>t&&!a.tumble){a.action='clip:stagger';a.task='Reeling';a.gait=0;return}
  if(a.risen>t){a.action='idle';a.task='Rising';return}
  if(a.ward&&wardMind(w,a,dt,motion))return
- if(!a.riter&&!a.visit&&resting(w,a,dt))return
+ if(!a.riter&&!a.visit&&!a.bier&&resting(w,a,dt))return
  const wind=a.gust
  if(wind){
    const f=clamp((t-wind.born)/.533)
@@ -646,7 +646,7 @@ function think(w,a,dt){
    }
  }
  if(a.riter&&riteMind(w,a,dt,motion))return
- if(!w.s.deluge&&staffMind(w,a,dt,motion))return
+ if(!w.s.deluge&&(bearerMind(w,a,dt,motion)||staffMind(w,a,dt,motion)))return
  if((a.office||a.cheer>t)&&!w.s.zone&&officeMind(w,a,dt,motion))return
  if(a.marvel&&!w.s.deluge&&marvelMind(w,a,dt,motion))return
  if(a.wedding&&!a.law&&weddingMind(w,a,dt,motion))return
@@ -736,7 +736,8 @@ function think(w,a,dt){
    if(motion(w,a,dt,to,'Carrying water for Rin',.3,1.5)){a.task='Helping at the infirmary';a.action=t%47<24?'read':'idle'}
    return
  }
- if(job=='king'){a.task='Holding court';a.look=v(p.x,p.y+1.42,p.z);return}
+ if(job=='king'&&!w.s.zone&&dist(a,a.home)>.5&&!motion(w,a,dt,a.home,'Returning to the throne',.35,1.5))return
+ if(job=='king'){a.yaw=turn(a.yaw,0,dt*3);a.task='Holding court';a.look=v(p.x,p.y+1.42,p.z);return}
  if(job==='sage'&&a.id==='bell'&&w.dragon&&w.s.chimed){
    const state=w.s.roost?.state,afraid=state==='hostile'
    const farewell=state==='slain'||state==='falling',good=state==='befriended'

@@ -68,7 +68,7 @@ export const KEEPERS={
  joan:{title:'The castle kitchen',at:'the kitchen',food:1,sells:['bread','pie','roast'],buys:['meat']}
 }
 const rare={sword1:2,sword2:1,axe1:1,bow1:2,bow2:1,plate:1,helm:2,robe:2,jerkin:3,fur:2,draught:3,focus:4,cape:3}
-export const keeperOf=o=>KEEPERS[o.id]?o.id:o.was&&KEEPERS[o.trade]?o.trade:null
+export const keeperOf=o=>o.was?KEEPERS[o.trade]?o.trade:null:KEEPERS[o.id]?o.id:null
 export const stockOf=(s,id)=>{const q=(s.shops??={})[id]??={};for(const g of KEEPERS[id].sells)q[g]??=rare[g]||(g.startsWith('dye')?1:8);return q}
 export function restock(s,day){for(const id in KEEPERS){const q=stockOf(s,id);for(const g of KEEPERS[id].sells){const full=rare[g]||(g.startsWith('dye')?1:8);if(q[g]<full)q[g]=full>3?full:q[g]+(day%2)}}}
 export const openNow=(w,k)=>{const h=hour(w.s);return k.hp>0&&!k.undead&&!k.abed&&!k.asleep&&!(k.scared>w.s.time)&&h>=7&&h<20.5&&!w.s.zone}

@@ -65,8 +65,8 @@ export function stepRite(w,dt){
   if(since>15.4)next(w,q,'down');return
  }
  // Upright in the air he comes down on his own feet.
- const y=w.land.floor(RING.x,RING.z);q.tilt=smooth(0,2.6,since);q.y=lerp(y+2.65,y,smooth(1.2,4.6,since))
- if(since>4.8){const k=q.yaw;raisePerson(w,{type:'corpse',a,pos:v(RING.x,y,RING.z),hours:0},{id:'life'});if(w.risings)delete w.risings[a.id];Object.assign(a,{x:RING.x,z:RING.z,y,yaw:k,risen:t+1.6,rite:false,fallenAt:null,hp:90,riteOver:null});embers(w,v(a.x,y+1.2,a.z),16);for(const b of l){remember(b,'We called '+a.name+' back at the Hollow Stones.');b.riter=null}remember(a,'I was dead. The mages called me back at the Hollow Stones.');says(w,a,'I heard my name. So many voices.',4.4);s.rite=null;w.folkChanged=true;tell(w,'The mages have called '+a.name+' back from the dead.');w.event('rite','done')}
+ const y=w.land.floor(RING.x,RING.z);q.tilt=smooth(0,2.6,since);q.y=lerp(y+2.65,y,smooth(1.2,4.6,since));q.z=RING.z+1.6*smooth(0,3.4,since)
+ if(since>4.8){const k=q.yaw;raisePerson(w,{type:'corpse',a,pos:v(RING.x,y,RING.z),hours:0},{id:'life'});if(w.risings)delete w.risings[a.id];Object.assign(a,{x:RING.x,z:RING.z+1.6,y,yaw:k,risen:t+1.6,rite:false,fallenAt:null,hp:90,riteOver:null});embers(w,v(a.x,y+1.2,a.z),16);for(const b of l){remember(b,'We called '+a.name+' back at the Hollow Stones.');b.riter=null}remember(a,'I was dead. The mages called me back at the Hollow Stones.');says(w,a,'I heard my name. So many voices.',4.4);s.rite=null;w.folkChanged=true;tell(w,'The mages have called '+a.name+' back from the dead.');w.event('rite','done')}
 }
 export function riteMind(w,a,dt,walk){
  const q=w.s.rite,m=a.riter;if(!m)return false;if(!q){a.riter=null;return false}const t=w.s.time,n=q.mages.length,B=v(q.x,q.y+.2,q.z)
@@ -96,7 +96,7 @@ export function drawRite(w,r){
  if(q.phase==='lift'||q.phase==='walk')return
  // Circles of light on the grass between the stones, turning against each other.
  const y=w.land.floor(RING.x,RING.z)+.07,g=q.phase==='circle'?smooth(0,5,since):q.phase==='rise'?1:1-smooth(2,4.8,since),p=v(RING.x,y,RING.z)
- wheel(r,p,R+.35,.05,.9*g,12);wheel(r,p,R-.5,.03,.8*g,14);wheel(r,p,1.1,.035,.8*g,12)
+ wheel(r,p,R+.35,.05,.9*g,12);wheel(r,p,R-.5,.03,.8*g,14);wheel(r,v(p.x,y+.25,p.z),1.02,.035,.8*g,12)
  for(let i=0;i<6;i++){const A=i*TAU/6+t*.22,B=A+TAU/3;r.ribbon([0,.25,.5,.75,1].map(f=>({x:p.x+lerp(cos(A),cos(B),f)*(R-.5),y,z:p.z+lerp(sin(A),sin(B),f)*(R-.5),w:.022,a:.6*g})),14)}
  for(let i=0;i<12;i++){const A=i*TAU/12-t*.3,rad=R-.08;r.ribbon([0,.5,1].map(f=>({x:p.x+cos(A+.06*sin(f*6))*(rad+.28*f),y,z:p.z+sin(A+.06*sin(f*6))*(rad+.28*f),w:.03*(1-f*.5),a:.8*g})),12)}
  if(q.phase!=='rise'&&q.phase!=='down')return

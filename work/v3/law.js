@@ -21,7 +21,7 @@ export const BOUNTY={robbery:40,theft:25,assault:45,murder:120}
 // The tale needs these. They have their faults, but never of this kind.
 const isChild=(s,a)=>small(s,a)||/^kid/.test(a.role)
 const PILLARS=new Set(['una','orr','vale','iva','rin','ansel','edric','mael','bell','shade','emmet','sera','bram','corvin','isolde','wren','hask','dunstan','linnet','maren','aldous','hugh','pale','magistra','ysolde','osgood','brannoc','hollis','berta','lisbet','grete','odessa','joan','corbin','thane','marrow','tamsin','garrick','merlec'])
-const pillar=a=>PILLARS.has(a.id)||['king','lady','priest','healer','sage','magistra','mage','guard','soldier','wolf','wraith','bandit','captive'].includes(a.role)
+export const pillar=a=>PILLARS.has(a.id)||['king','lady','priest','healer','sage','magistra','mage','guard','soldier','wolf','wraith','bandit','captive'].includes(a.role)
 // One in ten is wicked, one in six weak. The others are as good as they can manage.
 const born=h=>h<.1?-1+5*h:-.3+1.25*(h-.1)/.9
 export const natureOf=a=>a.nature??=pillar(a)?.7:born(hash((a.seed||0)*3.17+a.id.length*7,a.id.charCodeAt(0)+a.id.charCodeAt(a.id.length-1)*3))

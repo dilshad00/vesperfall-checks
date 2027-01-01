@@ -25,6 +25,8 @@ export const HOLLOW={x:-52,z:24,y:1.25}
 // The hospital stands on level ground cut into the hill between Newhollow and Bellwick (hospital.js).
 export const HOSPITAL={x:-38,z:44,y:1.25}
 const inWard=(x,z)=>x>-62&&x<-14&&z>20&&z<76?hypot(max(0,abs(x-HOSPITAL.x)-7.6),max(0,abs(z-HOSPITAL.z)-10.4)):99
+// Nothing may grow here: the hospital with its herb beds, the way to its door, and the middle of the Hollow Stones.
+export const cleared=(x,z)=>x>-46&&x<-30&&z>30&&z<54&&(abs(x-HOSPITAL.x)<6.6&&z>HOSPITAL.z-10.4||abs(x-HOSPITAL.x)<2&&z<HOSPITAL.z)||hypot(x-RING.x,z-RING.z)<4.2
 export const plots=[
  {id:'new0',x:-62.5,z:24,angle:PI/2,type:'wood0',title:'Hask’s house'},
  {id:'new1',x:-52,z:35,angle:PI,type:'wood1',title:'Dunstan and Maren’s house'},
