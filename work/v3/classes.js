@@ -50,7 +50,7 @@ export function classMind(w,a,dt,walk){
   const far=hypot(a.x-C.x,a.z-C.z)>34;if(far&&!q.gate){if(walk(w,a,dt,v(C.x+((a.seed||0)%3-1)*.7,0,C.z-26.4),'Going to school',1.1,1.95)||a.z>C.z-26)q.gate=true;return true}
   // Through the gate, over the court and in by the right door.
   const door={assembly:[0,-1.2],lunch:[0,-1.2],letters:[9,-6],magic:[-9,-6]}[q.what];if(door&&!q.door&&dist(a,q.p)>6){if(walk(w,a,dt,v(C.x+door[0],0,C.z+door[1]),'Going to '+({assembly:'the Great Hall',lunch:'the Great Hall',letters:'the Hall of Letters',magic:'the Hall of Magic'}[q.what]),.8,1.9))q.door=true;return true}
-  if(!walk(w,a,dt,q.p,'Going to '+(q.what==='sword'?'the yard of the sword':q.what==='bow'?'the range':'a place'),q.sit?.75:.25,1.7)&&!(dist(a,q.p)<1.7&&t-(q.close??=t)>1.6)){if(t-q.t>230){a.x=q.p.x;a.z=q.p.z;q.there=true}return true}
+  if(!walk(w,a,dt,q.p,'Going to '+(q.what==='sword'?'the yard of the sword':q.what==='bow'?'the range':'a place'),q.sit?.75:.25,1.7)&&!(dist(a,q.p)<(q.sit?2.7:1.7)&&t-(q.close??=t)>1.6)){if(t-q.t>230){a.x=q.p.x;a.z=q.p.z;q.there=true}return true}
   q.there=true;q.at=t
  }
  a.speed=0;a.walked=false;a.yaw=turn(a.yaw,q.yaw,dt*6)

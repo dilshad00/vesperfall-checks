@@ -154,9 +154,8 @@ function ram(w,b,race,dt){
   for(const o of w.loose?.near(c.x,c.z,1)||[])if(o!==w.hold?.b&&!o.gone&&!o.spec.scrap&&o.c.distanceTo(c)<1.1+o.rad*.5){const m=min(12,o.spec.mass);w.loose.kick(o,c,d.x*9*m,(d.y*9+3)*m,d.z*9*m);hurt(w,o,120,d);hit=max(hit,1);at0??=c}}
  if(hit===3&&t-(b.broken||-9)>.05){b.broken=t;const c=at0.clone().addScaledVector(d,.4);blowWalls(w,c,.62,'player',d);blowWorks(w,c,.6);blowStones(w,c,.6)}
  for(const o of [...w.folk]){if(o.hp<=0&&!o.fall||o===b.strike?.foe)continue;const c=heart(o);if(c.distanceTo(from)>1.5)continue;const e=v(d.x,0,d.z);if(e.lengthSq()<.01)e.set(1,0,0);e.normalize();if(hostile(w,o)&&!isChild(w.s,o)){if(t-(o.rammed||-9)>.6){Object.defineProperty(o,'rammed',{value:t,writable:true,configurable:true,enumerable:false});harm(w,o,70*strength(w.s,'storm'),e,c,60);send(o,e,9,6,w);hit=max(hit,1);at0??=c}}else if(o.hp>0&&!o.gust)o.gust={born:t,x:e.z,z:-e.x,strength:1}}
- if(!hit||t-(b.crash||-9)<.09)return;b.crash=t;const big=hit>1;b.boost=max(.35,b.boost-(big?.05:.02));dust(w,at0,d.clone().multiplyScalar(-1),big?2.2:1.1);if(big)ringOfAir(w,at0,d);shake(w,big?.22:.1);w.kick=max(w.kick||0,big?.35:.2);w.fx(big?'crack':'split',at0,big?10:5);if(hit===3)w.fx('rumble',at0,0);w.hook.vibrate?.(big?45:22);w.event('rammed',hit)
+ if(!hit||t-(b.crash||-9)<.09)return;b.crash=t;const big=hit>1;b.boost=max(.35,b.boost-(big?.05:.02));dust(w,at0,d.clone().multiplyScalar(-1),big?2.2:1.1);shake(w,big?.22:.1);w.kick=max(w.kick||0,big?.35:.2);w.fx(big?'crack':'split',at0,big?10:5);if(hit===3)w.fx('rumble',at0,0);w.hook.vibrate?.(big?45:22);w.event('rammed',hit)
 }
-const ringOfAir=(w,p,d)=>{const [X,Y]=across(d);see(w,{kind:'halo',p:p.clone(),X,Y,S:3.4,life:.35,band:1,w:.03,soft:.7})}
 // ------------------------------------------------------------- blink
 // He burns up in white and violet shreds, a soft ring runs out from it, violet smoke stays where he was; and
 // where the stick points, nine metres on, the pieces close up again to a man of light, who cools.
@@ -272,7 +271,7 @@ function beam(w,dt){
  const along=c=>{const u=clamp(sub(c,a).dot(ab)/max(.01,L*L));return a.clone().addScaledVector(ab,u).distanceTo(c)}
  for(const o of [...w.folk]){if(o.hp<=0||o===p.broom?.carry)continue;const c=heart(o);if(along(c)>WIDE)continue;if(isChild(w.s,o)){o.scared=t+9;o.gust={born:t,x:e.x,z:e.z,strength:1};continue}if(o.hp<=70*pow&&(o.maxHP||100)<=260&&hostile(w,o))calmly(w,()=>shatter(w,o,c,e,true));else{harm(w,o,70*pow,e,c,60);send(o,e,9,4,w)}}
  for(const o of [...w.beasts||[]]){if(o.hp<=0)continue;const c=heart(o);if(along(c)>WIDE+.2)continue;if(o.hp<=70*pow)calmly(w,()=>shatter(w,o,c,e,true));else harm(w,o,70*pow,e,c)}
- if(!q.end)return;const c=q.b;flash(w,c,q.dir.clone().multiplyScalar(-1),1.9,1);dust(w,c,q.dir.clone().multiplyScalar(-1),1.6);see(w,{kind:'splash',p:c.clone(),n:q.dir.clone(),S:2.9,life:.36,seed:w.number})
+ if(!q.end)return;const c=q.b;flash(w,c,q.dir.clone().multiplyScalar(-1),1.9,1);if(!((q.n||0)%4)&&!q.dusty)dust(w,c,q.dir.clone().multiplyScalar(-1),.55);q.dusty=!((q.n||0)%4);see(w,{kind:'splash',p:c.clone(),n:q.dir.clone(),S:2.9,life:.36,seed:w.number})
  if(hitO){if(hitO.rad&&isRock(hitO)&&!quarried(w.s,hitO.id))breakRock(w,hitO,true);else if(hitO.rad&&!hitO.stone&&!hitO.felled)for(let i=0;i<4&&!hitO.felled;i++)w.timber.chop(hitO,w.p,1)}
  for(const o of [...w.loose?.near(c.x,c.z,2.4)||[]])if(o!==w.hold?.b&&!o.gone&&o.c.distanceTo(c)<2.8)hurt(w,o,160*pow,q.dir)
  // Every quarter of a second it bursts where it ends, and eats its way into whatever is there.

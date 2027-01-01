@@ -6,7 +6,7 @@ import {hearth,ringLight} from './banquet'
 import {skin,rug,lancet,rose} from './throne'
 import {drop,fixed} from './sink'
 import * as J from './joinery'
-import {sides,pane,roof,stack,steps,wallLamp,ivy,lightUp,shellOf,back,light,onSides,range,room,entry,framing,post} from './lane'
+import {sides,pane,roof,stack,steps,wallLamp,lightUp,shellOf,back,light,onSides,range,room,entry,framing,post} from './lane'
 // The Hospital of Saint Alder, at the edge of Newhollow: a long ward under an open roof, beds down both
 // sides with screens between them, and at the far end the surgery and the apothecary's wall.
 // +z is the door. The sick lie with their heads to the wall, as they did in the old hospitals.
@@ -33,7 +33,7 @@ export function hospitalShell(m,detail){
  stack(m,0,H+R-1.6,H+R+1.5,-D+.55,1,.8,far)
  // Porch on posts, where the stretchers are set down out of the rain.
  m.local(at(v(0,0,d)),()=>{const w1=1.7,L=2;for(const s of [-1,1]){block(m,v(s*w1,1.25,L),.2,2.7,.2,oak,S.beam,{grain:'y'});beam(m,v(s*w1,2.5,0),v(s*w1,2.5,L+.2),.18,.18,oak);beam(m,v(s*w1,1.9,L),v(s*w1*.6,2.5,L),.12,.12,oak);face(m,s>0?[v(w1+.4,2.45,L+.4),v(w1+.4,2.45,0),v(0,3.7,0),v(0,3.7,L+.4)]:[v(-w1-.4,2.45,0),v(-w1-.4,2.45,L+.4),v(0,3.7,L+.4),v(0,3.7,0)],slate,S.slate,v(s*1.3,2,0).normalize());beam(m,v(s*(w1+.4),2.45,L+.36),v(0,3.72,L+.36),.2,.12,oak,S.beam,Z)}face(m,[v(-w1,2.5,L+.3),v(w1,2.5,L+.3),v(0,3.62,L+.3)],cream,S.plaster,Z);face(m,[v(w1,2.5,L+.28),v(-w1,2.5,L+.28),v(0,3.62,L+.28)],cream,S.plaster,v(0,0,-1));cross(m,0,2.95,L+.32,.55);steps(m,2.6,.2,2)})
- if(!far){for(const s of [-1,1])wallLamp(m,s*1.25,2.1,d+.04,1.1);m.local(at(v(),-half),()=>ivy(m,3,.1,3.4,w+.06,1.5,91,.2));m.local(at(v(),half),()=>ivy(m,-5.2,.1,3,w+.06,1.3,93,.3))
+ if(!far){for(const s of [-1,1])wallLamp(m,s*1.25,2.1,d+.04,1.1)
   // Herb beds along the front, each with its slate label.
   const r=rng(911);for(const s of [-1,1])for(const x of [2.7,4.5]){block(m,v(s*x,.12,d+1.1),1.5,.3,1,board,S.beam,{grain:'x'});for(let i=0;i<46;i++){const p=v(s*x+(r()-.5)*1.3,.26,d+1.1+(r()-.5)*.8),a=r()*TAU,h=.1+.2*r();m.tri(v(p.x-cos(a)*.03,p.y,p.z-sin(a)*.03),v(p.x+cos(a)*.03,p.y,p.z+sin(a)*.03),v(p.x+.05*cos(a*3),p.y+h,p.z+.05*sin(a*2)),[0x587a35,0x7a9a5a,0x8a6ab0,0xd8c04a][i%9===0?2+(i%2):i%2],M.cloth,UP)}}}
 }
