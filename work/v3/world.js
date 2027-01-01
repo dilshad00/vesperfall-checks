@@ -27,7 +27,7 @@ import {stepLaw,stepScenes,stepRope} from './law'
 import {stepMend} from './mending'
 import {stepUpkeep} from './upkeep'
 import {stepFrail} from './frail'
-import {stepLoft,loftPress,loftOf,setDown} from './loft'
+import {stepLoft,loftPress,loftOf,setDown as setDownLog} from './loft'
 import {stepAltars,altarSpots,offer,altarOf,sacrifice,beaconFlow} from './altar'
 import {stepMoney,stepBags,dropCoins} from './money'
 import {stepEstates} from './estates'
@@ -99,6 +99,7 @@ import {acts} from './fight'
 import {stepAct,stepBlade} from './blade'
 import {stepPoise,throwOff} from './poise'
 import {releaseWisp,startPalm,stepWisp,WISP} from './wisp'
+import {ASCEND,takeOff,blink,skyHit,stepSky as stepAscend,release as releaseSky,setDown,liftUp} from './ascend'
 import {callBack,stepHurl,takeUp,withinHand,keepThrown} from './hurl'
 import {feel,bladeWay,facing} from './steer'
 import {embers} from './strikefx'
@@ -233,7 +234,7 @@ export class World{
    const p=this.p
    if(this.s.safe||this.s.cheats?.safe||!from?.bolt&&aloft(this))return
    power=defend(this,power,from);if(power>0)power=Math.max(1,Math.round(power*armour(this.s)))
-   if(power<=0)return
+   if(power<=0||p.untouched>this.s.time)return
    shake(this,clamp(power/26,.12,.8))
    p.hp-=power;p.flash=this.s.time+.475;this.fx('ouch',p.eye);this.hook.vibrate?.(45)
    if(p.hp<=0){
@@ -413,6 +414,7 @@ export class World{
    if(tool===BOW||tool===LASSO){this.pressed=true;return}
    if(tool===PICK||tool===HOE)return this.toil(tool)
    if(tool>1||bladeWay(this)==null)aimFor(this)
+   if(tool===ASCEND)return skyHit(this)
    if(tool===WISP){if(!startPalm(this)&&(p.mount||p.broom))this.say('It needs both feet on the ground.',1.3);return}
    // Without a button to hold, Blast is the quick throw.
    if(tool===BLAST&&heldSpell(this)&&!this.cast){this.pressed=true;return}
@@ -496,7 +498,7 @@ export class World{
  }
  sheathe(){if(this.p.broom)return;if(!sheathe(this)&&this.p.tool>1)this.say('Your hands are already free.',1)}
  broom(){callBroom(this)}
- dodge(input){if(this.timber.held||loftOf(this)){if(this.s.time-(this.turnedAt??-9)>.4)turnPiece(this);return}return this.p.broom?rollBroom(this,input||{}):startDodge(this,isAbove(this)?ownWay(this.p,input||{}):input)}
+ dodge(input){if(this.p.tool===ASCEND&&!this.timber.held&&!this.p.seated)return blink(this,input||{});if(this.timber.held||loftOf(this)){if(this.s.time-(this.turnedAt??-9)>.4)turnPiece(this);return}return this.p.broom?rollBroom(this,input||{}):startDodge(this,isAbove(this)?ownWay(this.p,input||{}):input)}
  startDig(){
    const p=this.p
    if(p.swing||p.air||p.broom)return
@@ -542,7 +544,8 @@ export class World{
  use(){
   if(this.layout)return commit(this)
   if(this.p.seated)return standUp(this)
-  if(loftOf(this))return setDown(this)
+  if(loftOf(this))return setDownLog(this)
+  if(this.p.broom?.carry)return setDown(this)
   if(this.p.broom)return
   let t=this.focus=this.target(),o=t?.obj
   if(this.setting)return
@@ -594,6 +597,7 @@ export class World{
  jump(){
   if(this.p.broom)return
   if(this.p.seated)return standUp(this)
+  if(this.p.tool===ASCEND&&takeOff(this))return
   if(this.p.swim){this.p.rise=this.s.time+.9;return}
   if(this.timber.held||this.p.swing?.tool===SPADE||this.p.climb)return
   if(this.hold?.heavy&&this.hold.mode==='hand')return
@@ -767,7 +771,7 @@ export class World{
       if(p.swing.act==='finish'&&f>=.64&&p.swing.victim)throwOff(this,p.swing)
       // Doors, trees, walls and all that is no living foe is felt as before, if the steel met nobody.
       if(f>=(A.hit[0]+A.hit[1])/2&&!p.swing.hit){p.swing.hit=true;if(!p.swing.struck.size){this.byBlade=true;const s=p.swing;facing(this,s.aimed?s.face:null,()=>this.impact(s.tool));this.byBlade=false}}
-    }else if(A){if(f>=A.let&&!p.swing.hit){p.swing.hit=true;releaseWisp(this,p.swing)}}
+    }else if(A){if(f>=A.let&&!p.swing.hit){p.swing.hit=true;p.swing.tool===ASCEND?releaseSky(this,p.swing):releaseWisp(this,p.swing)}}
     else if(f>=.5&&!p.swing.hit){const s=p.swing;s.hit=true;facing(this,s.aimed?s.face:null,()=>this.impact(s.tool))}
     // The next blow of a chain begins as soon as this one has gone through.
     const over=A?.hit?A.hit[1]+.12:A?A.let+.2:1
@@ -785,7 +789,7 @@ export class World{
   if(this.vale)this.vale.step(dt,null,true)
   this.wilds.grow(this.p.x,this.p.z);this.space.rebuild()
   if(this.s.zone===2)stepSky(this,dt)
-  if(!watching){this.move(dt,input);if(!this.p.away){stepBow(this,dt,input||{});stepLasso(this,dt,input||{});stepWorks(this,dt,input||{});stepLoft(this,dt,input||{});stepSledge(this,dt);stepRegrow(this);stepCast(this,dt,input||{});stepHurl(this,dt,input||{});stepWisp(this,dt,input||{})}}
+  if(!watching){this.move(dt,input);if(!this.p.away){stepBow(this,dt,input||{});stepLasso(this,dt,input||{});stepWorks(this,dt,input||{});stepLoft(this,dt,input||{});stepSledge(this,dt);stepRegrow(this);stepCast(this,dt,input||{});stepHurl(this,dt,input||{});stepWisp(this,dt,input||{});stepAscend(this,dt,input||{})}}
   stepArrows(this,dt);if(!watching){stepStoop(this);stepMoney(this);stepFrail(this);stepAltars(this);stepBags(this);stepEstates(this,dt)}
   if(!watching)stepWorthy(this)
   if(this.number%2===0)stepCitizens(this,dt*2)

@@ -6,6 +6,7 @@ import {shake} from './combat'
 import {splash} from './water'
 import {pose} from './motion'
 import {waterNow} from './flood'
+import {skyFly,endFlight,blink,skyBody,glideOf} from './ascend'
 // The flying broom. Look where you want to go and push forward: the broom comes
 // round after the view, banks into the turn and gathers speed in a dive. The
 // flight is a handful of damped springs, so nothing ever starts or stops dead.
@@ -35,6 +36,7 @@ export function callBroom(w){
 }
 export function leaveBroom(w){
  const p=w.p,b=p.broom;if(!b)return
+ if(b.sky)return endFlight(w)
  p.broom=null;p.view=b.view||1;w.viewBack=b.view===0?{at:w.s.time+.9}:null;p.air=true;p.vy=max(1.6,min(3,b.rise));p.vx*=.55;p.vz*=.55;p.walkYaw=b.yaw
  scatter(w,b);w.fx('unbroom',p.eye,0);w.fx('heal',v(p.x,p.y+.15,p.z),12);w.event('broom','down');w.hook.changed?.()
 }
@@ -75,7 +77,7 @@ function roofAt(w,x,z,y){
  return null
 }
 // What lies under the broom, and what hangs over it.
-function bounds(w,x,z,y){
+export function bounds(w,x,z,y){
  let low=w.space.support({x,y:y+.3,z},.3),high=1e9
  const q=waterNow(x,z);if(q&&q.y>low)low=q.y
  const r=roofAt(w,x,z,y);if(r)if(y>r.eave)low=max(low,r.top);else high=r.eave-2.1
@@ -84,6 +86,7 @@ function bounds(w,x,z,y){
 // ------------------------------------------------------------- flight
 const spring=(rate,gap,k,dt,limit=9)=>{const want=clamp(gap*k,-limit,limit);return approach(rate,want,k*3.4,dt)}
 export function fly(w,dt,input){
+ if(w.p.broom.sky)return skyFly(w,dt,input)
  const p=w.p,b=p.broom,t=w.s.time,age=t-b.born,on=smooth(.3,MOUNT,age);still(b)
  // ---- hands: the look sets the course, the stick sets the pace
  const x=input.x||0,z=input.z||0
@@ -160,6 +163,7 @@ export function fly(w,dt,input){
  w.focus=null;w.glow=null
 }
 export function rollBroom(w,input){
+ if(w.p.broom.sky)return blink(w,input)
  const b=w.p.broom;if(b.spinAt!=null||w.s.time-b.born<MOUNT)return false
  b.spinAt=w.s.time;b.spinWay=(input.x||0)<0||!input.x&&b.roll<0?-1:1
  // The roll carries the rider aside, which is the point of it.
@@ -263,5 +267,6 @@ export function broomCamera(w,aspect){
   subject.broom.hide=k>.86
   return {eye,target,fov:min(tall?104:96,lerp(q.fov+(tall?11:0),q.fov+9+(tall?9:0),k)),roll:lerp(q.tilt,-(q.roll*.62+q.spin),k),rush:q.rush*lerp(1,.75,k),subject,follow:true}
  }
+ if(b.sky){const g=glideOf(w);if(g){eye.add(g);target.add(g)}return {eye,target,fov:min(tall?104:94,q.fov+(tall?11:0)),roll:q.tilt,rush:q.rush,subject:skyBody(w,q),follow:true}}
  return {eye,target,fov:min(tall?100:92,q.fov+(tall?11:0)),roll:q.tilt,rush:q.rush,subject,follow:true}
 }

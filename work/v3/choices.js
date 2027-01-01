@@ -1,5 +1,6 @@
 import {fallen,setUpright} from './shoving'
 import {seatIn,sitOn} from './sitting'
+import {canLift,liftUp} from './ascend'
 import {v,hypot,sin,cos} from './core'
 import {grab,release,putDown} from './grasp'
 import {useful,isBed,sleepIn,unsafe,doze,storeOf} from './household'
@@ -26,6 +27,7 @@ export function choicesFor(w,t,all=false){
   else if(h.shoulder&&all){add('Put down gently','use',()=>putDown(w));add('Throw off','arrow',()=>release(w,true));if(h.a)add('Drag instead','use',()=>{const a=h.a;release(w);drag(w,{type:'corpse',obj:a,part:5,len:1})})}
   else if(all){add('Put down','use',()=>putDown(w));add('Throw','arrow',()=>release(w,true))}void name;return l}
  if(!t||p.pull||w.setting||w.layout)return l;const o=t.obj
+ if(t.type==='npc'&&all&&t.len<=2.75&&canLift(w,o)){add('Talk','journal',()=>w.hook.interact?.(t));add('Carry through the air','up',()=>liftUp(w,o));return l}
  if(t.type==='corpse'&&o.altar==null&&t.len<=2.75){
   const tied=o.hp>0;if(tied&&!o.tied){add('Tie up','use',()=>tie(w,o));if(!all)return l}
   if(!tied||o.tied){add(tied?'Carry on the shoulder':'Carry','use',()=>grab(w,t,false));add('Drag along the ground','use',()=>drag(w,t))}

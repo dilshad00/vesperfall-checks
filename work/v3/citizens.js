@@ -567,6 +567,7 @@ function defend(w,a,dt,other){
  }
 }
 function think(w,a,dt){
+ if(a.lifted){if(w.s.time-a.lifted<1)return;a.lifted=0;a.abed=null;a.lie=null}
  if(a.tumble)return stepTumble(w,a,dt)
  let t=w.s.time,job=a.role,p=w.p,d=dist(a,p)
  a.speed=0;a.walked=false;a.look=null

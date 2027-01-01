@@ -3,7 +3,7 @@ import {TAP} from './combat'
 import {hostile} from './citizens'
 import {learned,armory} from './equipment'
 import {isAbove,turnView,zoomView,rayAt,aimFor} from './above'
-const keymap={KeyP:'style',KeyC:'camera',KeyQ:'gear',KeyE:'use',KeyO:'choices',KeyK:'tool16',KeyN:'tool17',KeyU:'tool18',KeyZ:'tool19',KeyR:'ride',KeyB:'broom',KeyJ:'journal',Space:'jump',KeyG:'pack',KeyF:'dig',KeyT:'tool13',KeyL:'tool15',KeyY:'tool14',Digit9:'tool8',Digit0:'tool9',Minus:'tool10',Equal:'tool11',Digit1:'tool0',Digit2:'tool1',Digit3:'tool2',Digit4:'tool3',Digit5:'tool4',Digit6:'tool14',Digit7:'tool6',Digit8:'tool7',Tab:'menu',KeyV:'watch'}
+const keymap={KeyP:'style',KeyC:'camera',KeyQ:'gear',KeyE:'use',KeyO:'choices',KeyK:'tool16',KeyN:'tool17',KeyU:'tool18',KeyZ:'tool19',KeyM:'tool20',KeyR:'ride',KeyB:'broom',KeyJ:'journal',Space:'jump',KeyG:'pack',KeyF:'dig',KeyT:'tool13',KeyL:'tool15',KeyY:'tool14',Digit9:'tool8',Digit0:'tool9',Minus:'tool10',Equal:'tool11',Digit1:'tool0',Digit2:'tool1',Digit3:'tool2',Digit4:'tool3',Digit5:'tool4',Digit6:'tool14',Digit7:'tool6',Digit8:'tool7',Tab:'menu',KeyV:'watch'}
 const typing=e=>e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement
 export class Controls{
  constructor(g){

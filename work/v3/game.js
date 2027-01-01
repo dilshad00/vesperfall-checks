@@ -218,6 +218,7 @@ class Game{
     const p=w.p
     if(w.s.zone)return w.say('Change views in the vale.')
     p.stroll=false;w.viewBack=null
+    if(p.broom?.sky)return
     if(p.broom){p.broomView=p.broom.mode=(p.broom.mode+1)%3;return w.say(['Close behind','Far behind','First person'][p.broom.mode],1)}
     p.view=p.view===2?1:p.view===1?ABOVE:p.view===ABOVE?0:1;w.cursor=null;w.aboveNow=null
     if(p.view===ABOVE){p.above=null;this.input.unlock()}else this.input.lock()
@@ -339,7 +340,7 @@ class Game{
      w.halt-=rate;return
    }
    if(this.mode==='play'){
-     if(this.input.attack!==null&&!heldSpell(w)&&!holdsOn(w)&&!w.p.deed&&!w.p.swing&&!(w.p.load>0)&&w.s.time>(this.autoAfter||0)){
+     if(this.input.attack!==null&&!heldSpell(w)&&w.p.tool!==20&&!holdsOn(w)&&!w.p.deed&&!w.p.swing&&!(w.p.load>0)&&w.s.time>(this.autoAfter||0)){
        w.hit();this.autoAfter=w.s.time+.258
      }
      keepLast(w,(w.number+1)%2===0);w.step(rate,input)

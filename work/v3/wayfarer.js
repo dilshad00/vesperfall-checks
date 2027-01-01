@@ -8,6 +8,7 @@ import {stooping} from './craft'
 import {swordMesh,armsTier,swordAway} from './shops'
 import {STORMBLADE} from './swords'
 import {drawBrand} from './brand'
+import {skyAct,drawAura,glideOf} from './ascend'
 import {cycle} from './moves'
 import {broomCamera,drawBroom} from './broom'
 import {landing,rolling,drawn,climbAt,SLIDE} from './combat'
@@ -39,6 +40,7 @@ export function saddleSurface(m,x,z,floor){
 
 export function drawTraveller(w,r,traveller){
  const {p,s}=w
+ if(p.unseen>s.time)return
  const ground=(x,z)=>{
    const floor=w.land.floor(x,z)
    if(traveller.mounted){
@@ -49,7 +51,7 @@ export function drawTraveller(w,r,traveller){
    return w.timber.support(foot,.119,w.space.support(foot,.119))
  }
  let a=w.walker??={seed:6,role:'wayfarer',duration:1,start:0,hp:100}
- Object.assign(a,{heldBody:null,mounted:null,broom:null,wield:null,draw:0,raised:0,reload:null,burden:null,stoop:0,load:0,scrape:0,aim:0,start:0,duration:1,fight:null,moment:0,started:0,unarmed:false,going:0,ready:0,heft:null,turning:0,surge:0,landed:0,guard:0,roll:0,slide:0,swim:false,stepLength:0,climb:null,plant:0,rush:0,vy:0,drawn:1,touch:null},traveller)
+ Object.assign(a,{heldBody:null,mounted:null,broom:null,wield:null,draw:0,raised:0,reload:null,burden:null,stoop:0,load:0,scrape:0,aim:0,start:0,duration:1,fight:null,moment:0,started:0,unarmed:false,going:0,ready:0,heft:null,turning:0,surge:0,landed:0,guard:0,roll:0,slide:0,swim:false,stepLength:0,climb:null,plant:0,rush:0,vy:0,drawn:1,touch:null,sky:null,fists:false},traveller)
  a.y=traveller.y??ground(a.x,a.z)
  a.stride=traveller.stride||0;a.gait=traveller.gait??1
  a.action=traveller.action||'walk'
@@ -70,6 +72,7 @@ export function drawTraveller(w,r,traveller){
  if(!worn.cape)forgetCape(a)
  if(worn.cape&&!inside&&!a.swim){const k=s.zone===1?0:.3+5*(w.air?.storm||0)+1.6*(w.air?.rain||0);r.draw(drapeCape(a,posed.bones,ground,s.time,v(k,.1*k,.45*k),capeCut(worn.dye.cape),r.p.detail>=.7,a.robe?4:a.plate?2:0,a.plate?.034:0,w.space,a.broom?posed.frame:null),undefined,v(a.x,a.y+1,a.z),2.2,.71,true,1.2)}
  for(let item of posed.items)r.draw(item.mesh,item.matrix,a,2.4)
+ if(p.tool===20)drawAura(w,r,posed.bones,posed.hands,posed.feet,a)
  if(armsTier(s,'sword')===STORMBLADE){const q=posed.items.find(i=>i.mesh===a.blade);if(q?.fist)drawBrand(w,r,q.matrix)}
 }
 export function lowCamera(w,x,z,aspect,offset=0,subject=null){
@@ -116,10 +119,12 @@ export function bodySubject(w){
  // Blows, stances, throws and the pale hand: see fight.js.
  if(act)Object.assign(subject,{fight:act.name,moment:act.moment,started:act.born})
  if(swordAway(w)&&(p.tool===0)&&!sw)subject.unarmed=true;if(swordAway(w)&&act)subject.unarmed=act.name!=='hurl'||act.moment>=.355
+ if(p.tool===20){subject.unarmed=true;subject.fists=!!act&&!acts[act.name]?.open}
+ if(p.broom?.sky)Object.assign(subject,{sky:{pitch:p.broom.pitch,roll:p.broom.roll},gait:0,air:false,ready:0,heft:null,speed:0,touch:null,guard:0})
  return subject
 }
-const fighting=w=>{const p=w.p;if(p.dodge?.act&&!p.mount)return {name:p.dodge.act,moment:rolling(p,w.s.time),born:p.dodge.born,yaw:p.walkYaw??p.yaw};const s=p.swing?.act?p.swing:p.deed;if(!s||p.mount||p.broom||p.swim||p.climb||p.slide)return null;const u=(w.s.time-s.born)/s.length,m=acts[s.act].hold?u%1:clamp(u);return {name:s.act,moment:m,born:s.born,yaw:(s.face??p.yaw)+spinning(s.act,m)}}
-const blank={seed:6,role:'wayfarer',duration:1,start:0,hp:100,heldBody:null,mounted:null,broom:null,wield:null,draw:0,raised:0,reload:null,burden:null,stoop:0,load:0,scrape:0,aim:0,turning:0,surge:0,landed:0,guard:0,roll:0,slide:0,swim:false,stepLength:0,climb:null,plant:0,rush:0,vy:0,drawn:1,touch:null,fight:null,moment:0,started:0,unarmed:false,going:0,ready:0,heft:null}
+const fighting=w=>{const p=w.p;if(p.broom?.sky){const s=p.swing?.act?p.swing:p.deed,b=p.broom,yaw=b.yaw;if(s?.act){const u=(w.s.time-s.born)/s.length;return {name:s.act,moment:acts[s.act].hold?u%1:clamp(u),born:s.born,yaw}}const [name,moment]=skyAct(w);return {name,moment,born:0,yaw}}if(p.dodge?.act&&!p.mount)return {name:p.dodge.act,moment:rolling(p,w.s.time),born:p.dodge.born,yaw:p.walkYaw??p.yaw};const s=p.swing?.act?p.swing:p.deed;if(!s||p.mount||p.broom||p.swim||p.climb||p.slide)return null;const u=(w.s.time-s.born)/s.length,m=acts[s.act].hold?u%1:clamp(u);return {name:s.act,moment:m,born:s.born,yaw:(s.face??p.yaw)+spinning(s.act,m)}}
+const blank={seed:6,role:'wayfarer',duration:1,start:0,hp:100,heldBody:null,mounted:null,broom:null,wield:null,draw:0,raised:0,reload:null,burden:null,stoop:0,load:0,scrape:0,aim:0,turning:0,surge:0,landed:0,guard:0,roll:0,slide:0,swim:false,stepLength:0,climb:null,plant:0,rush:0,vy:0,drawn:1,touch:null,sky:null,fists:false,fight:null,moment:0,started:0,unarmed:false,going:0,ready:0,heft:null}
 // Hands and blade as they are now, for everything that needs their true place.
 export function figureOf(w){if(w.figureAt===w.number&&w.figure)return w.figure;const ground=(x,z)=>w.land.floor(x,z),q=bodySubject(w),a=Object.assign(w.figureBody??={},blank,q);a.y=q.y??ground(a.x,a.z);a.run=clamp((q.speed-1.52)/3.11);a.air=!!q.air;w.figureAt=w.number;return w.figure=pose(a,w.s.time,ground)}
 export const steelOf=w=>figureOf(w).steel
@@ -153,5 +158,6 @@ export function travellerCamera(w,aspect){
  // A long throw is followed with the eye until it has struck.
  const h=w.hurled,far=h&&h.far>17&&h.phase!=='back'&&Math.hypot(p.vx,p.vz)<1.2&&!p.swing?.near?h.phase==='fly'?smooth(.22,.6,w.s.time-h.born):1-smooth(.35,.75,w.s.time-(h.rest??=w.s.time)):0
  if(far>.001){const d=h.p.distanceTo(eye);target=mix(target,add(eye,scale(sub(h.p,eye).normalize(),2.43)),far);fov=lerp(fov,clamp(1050/max(9,d),30,fov),far)}
+ const g=glideOf(w);if(g){eye=add(eye,g);target=add(target,g)}
  return {eye,target,fov,subject,follow:true}
 }

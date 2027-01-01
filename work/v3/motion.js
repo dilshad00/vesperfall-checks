@@ -75,6 +75,7 @@ export function pose(a,time,ground=()=>0){
  if(a.robe===undefined)a.robe=!!(looks[a.role]?.female||['king','sage','wraith','mage','priest'].includes(a.role))
  let action=a.action||'idle',f=actionPhase(a,time),breath=sin(time*2.67+(a.seed||0))
  let items=[],bones=[],root=a.prone>.02?mul(at(v(a.x,a.y+1.05,a.z),a.yaw,a.prone*(1.3+(a.nose||0)),a.prone*.12*Math.sin(time*1.7)),at(v(0,-1.05,0))):at(v(a.x,a.y,a.z),a.yaw,0,0,a.size||1)
+ if(a.sky)root=mul(at(v(a.x,a.y+.95,a.z),a.yaw,a.sky.pitch,a.sky.roll),at(v(0,-.95,0)))
  if(a.broom)root=mul(at(v(a.x,a.y+.9,a.z),a.yaw,a.broom.pitch,a.broom.roll),at(v(0,-.9,0)))
  if(a.roll>0){
    // The clip turns the body over. Only the way it goes has to be right.
@@ -861,7 +862,7 @@ export function pose(a,time,ground=()=>0){
    let ring=at(origin,hipYaw*.68-weight*.136*i*sway,-seat*[0,.215,.235,.28,.06][i],roll*.42,v(x,1,lerp(z,depth,seat)+weight*.025*i))
    bones[16+i]=world(ring)
  }
- return {root,frame:a.broom?world(at(v(0,.885+(a.broom.eyes||0)*lerp(.35,.11,clamp(a.broom.lean)),.12*(a.broom.eyes||0)),0,-.085-.05*(a.broom.eyes||0))):null,bones,items,log,hands,feet,head:xf(root,xf(head,v(0,.137,0))),tip:tip?xf(root,tip):null,steel:sword0?mul(root,sword0):null,mouth:xf(root,mouth),hold:action==='bear'?3:action==='practise'||action==='mourn'||action==='kneel'||a.infant&&action==='idle'?0:stow||bowed?shut:U?.grip?(U.k[0]>.5?1:0)+(U.k[1]>.5?2:0):items.length||log||a.mounted||a.broom||a.climb?(grip[0]?1:0)+(grip[1]?2:0):0,bowl:bowl?xf(root,bowl):null,errors}
+ return {root,frame:a.broom?world(at(v(0,.885+(a.broom.eyes||0)*lerp(.35,.11,clamp(a.broom.lean)),.12*(a.broom.eyes||0)),0,-.085-.05*(a.broom.eyes||0))):null,bones,items,log,hands,feet,head:xf(root,xf(head,v(0,.137,0))),tip:tip?xf(root,tip):null,steel:sword0?mul(root,sword0):null,mouth:xf(root,mouth),hold:action==='bear'?3:action==='practise'||action==='mourn'||action==='kneel'||a.infant&&action==='idle'?0:stow||bowed?shut:a.fists?3:U?.grip?(U.k[0]>.5?1:0)+(U.k[1]>.5?2:0):items.length||log||a.mounted||a.broom||a.climb?(grip[0]?1:0)+(grip[1]?2:0):0,bowl:bowl?xf(root,bowl):null,errors}
 }
 // The fist round a hilt: fingers across it, the palm behind it. The forearm says how the hand is turned.
 // The hilt lies aslant across the palm, as in a handshake, so the wrist has less to do (SLANT).
@@ -928,7 +929,7 @@ export function animatedPose(a,t,ground,given=null){
  const inv=cur.root.clone().invert(),B=cur.bones,own=[];for(const i of rooted)own[i]=mul(inv,B[i]);for(const [i,p] of joints)own[i]=mul(B[p].clone().invert(),B[i])
  if(s.key!==key){
   const old=s.last.root.clone().invert(),L=s.last.bones,gap=[];for(const i of rooted)gap[i]=gapOf(mul(old,L[i]),own[i]);for(const [i,p] of joints)gap[i]=gapOf(mul(L[p].clone().invert(),L[i]),own[i])
-  s.key=key;s.from={gap,items:cur.items.map(q=>{const o=s.last.items.find(o=>o.mesh===q.mesh);return {mesh:q.mesh,gap:o?gapOf(mul(old,o.matrix),mul(inv,q.matrix)):null}})};s.begin=s.t;s.dur=a.fight?.1:swift[a.action]||(a.air||a.roll>0?.13:tasks[a.action]?.42:.32)
+  s.key=key;s.from={gap,items:cur.items.map(q=>{const o=s.last.items.find(o=>o.mesh===q.mesh);return {mesh:q.mesh,gap:o?gapOf(mul(old,o.matrix),mul(inv,q.matrix)):null}})};s.begin=s.t;s.dur=a.sky?.17:a.fight?.1:swift[a.action]||(a.air||a.roll>0?.13:tasks[a.action]?.42:.32)
  }
  const k=1-smooth(0,s.dur,t-s.begin)
  if(k>0){

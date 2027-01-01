@@ -1090,7 +1090,7 @@ void main(){
  if(kind>8.5){
   // Light itself: nothing but a glow, added to what is there.
   float g=exp(-r*r*5.5)*(1.-smoothstep(.7,1.,r)),tone=vAt.z;
-  vec3 c=tone<.5?vec3(1.5,1.28,.95):tone<1.5?vec3(.45,.75,1.):tone<2.5?vec3(.75,.55,1.5):tone<3.5?vec3(1.25,.47,.12):vec3(.12,1.25,.3);
+  vec3 c=tone<.5?vec3(1.5,1.28,.95):tone<1.5?vec3(.45,.75,1.):tone<2.5?vec3(.75,.55,1.5):tone<3.5?vec3(1.25,.47,.12):tone<4.5?vec3(.12,1.25,.3):tone<5.5?vec3(.1,.85,1.2):tone<6.5?vec3(.55,.18,1.3):vec3(1.3,.72,.55);
   gl_FragColor=vec4(c*g*vFire.z,0.);return;
  }
  vec2 tile=vec2(mod(vAt.z,4.),floor(vAt.z*.25+.01));
@@ -1202,7 +1202,13 @@ void main(){
  else if(vKind.x>6.5){
   // Beams. Cores are solid light, halos only add to what is behind them.
   float k=vKind.x,soft=e*e*(3.-2.*e);
-  if(k<7.5){c=mix(vec3(.55,.72,1.5),vec3(1.5,1.55,1.7),soft);a*=smoothstep(0.,.35,e);solid=.8;}
+  // Ascendant: 13 the great beam, 14 violet, 15 the salmon threads of flight, 16 red strokes, 17 the coat of the beam.
+  if(k>16.5){c=vec3(.04,.62,1.05);a*=pow(e,2.);solid=0.;}
+  else if(k>15.5){c=mix(vec3(1.35,.1,.03),vec3(1.6,.8,.34),soft);a*=smoothstep(0.,.5,e);solid=.35;}
+  else if(k>14.5){float n=texture2D(uGrain,vec2(vBand.x*.4,vBand.y*.045-uTime*.5)).a;c=mix(vec3(1.05,.46,.3),vec3(1.5,1.18,1.02),soft);a*=pow(e,1.25)*(.62+.6*n);solid=.1;}
+  else if(k>13.5){c=mix(vec3(.5,.13,1.45),vec3(1.5,1.2,1.65),pow(e,1.6)*min(1.,a+.25));a*=smoothstep(0.,.55,e);solid=.25;}
+  else if(k>12.5){c=mix(vec3(.05,.8,1.2),vec3(1.5,1.65,1.7),smoothstep(.12,.6,e));a*=smoothstep(0.,.3,e);solid=.7;}
+  else if(k<7.5){c=mix(vec3(.55,.72,1.5),vec3(1.5,1.55,1.7),soft);a*=smoothstep(0.,.35,e);solid=.8;}
   else if(k<8.5){c=vec3(.3,.42,1.25);a*=pow(e,2.2);solid=0.;}
   else if(k<9.5){c=mix(vec3(.12,1.15,.25),vec3(1.25,1.7,1.2),soft);a*=smoothstep(0.,.35,e);solid=.8;}
   else if(k<10.5){c=vec3(.05,.95,.2);a*=pow(e,2.);solid=0.;}

@@ -10,11 +10,11 @@ import {ui,clamp,sin,cos,hypot,PI,TAU} from './core'
 // that belong together; a touch on one unfolds it, and there one chooses. On a phone the ring opens with a
 // tap, or with a press, a slide and a release in one movement. Weapons show the one in use: which sword,
 // axe or bow that is, is decided in the bag.
-const hues=['#b9c8d8','#c9925a','#ff8a3c','#9be08a','#a9e4dc','#63c558','#b98cff','#8f7bff','#7fdcff','#ffc94a','#4dff7a','#e9dcff','#c79a6a','#d8b070','#e6c79a','#d9b679','#b7bcc4','#9fc06a','#ffb321','#7ff0dc']
-const KEYS={10:'-',11:'=',12:'F',13:'T',15:'L',16:'K',17:'N',18:'U',19:'Z',14:'6'}
+const hues=['#b9c8d8','#c9925a','#ff8a3c','#9be08a','#a9e4dc','#63c558','#b98cff','#8f7bff','#7fdcff','#ffc94a','#4dff7a','#e9dcff','#c79a6a','#d8b070','#e6c79a','#d9b679','#b7bcc4','#9fc06a','#ffb321','#7ff0dc','#ffd9c4']
+const KEYS={10:'-',11:'=',12:'F',13:'T',15:'L',16:'K',17:'N',18:'U',19:'Z',14:'6',20:'M'}
 export const GROUPS=[
  {name:'Weapons',icon:'weapons',hue:'#b9c8d8',items:[[0],[1],[BOW]]},{name:'Fire',icon:'ember',hue:'#ff8a3c',items:[[2],[9],[18]]},
- {name:'Storm and frost',icon:'storm',hue:'#8fa8ff',items:[[7],[8]]},{name:'Force',icon:'grasp',hue:'#b98cff',items:[[6],[4],[19]]},
+ {name:'Storm and frost',icon:'storm',hue:'#8fa8ff',items:[[7],[8]]},{name:'Force',icon:'ascend',hue:'#b98cff',items:[[20],[19],[6],[4]]},
  {name:'Elements',icon:'matter',hue:'#7ed957',items:forms.map((_,i)=>[MATTER,i])},{name:'Life and death',icon:'curse',hue:'#9be08a',items:[[3],[10],...ways.map((_,i)=>[RAISE,i])]},
  {name:'Tools',icon:'tools',hue:'#c79a6a',items:[[SPADE],[PICK],[HOE],[LASSO]]}]
 // The picture of a tool as it is now: the sword in use, the side of Matter that was chosen last.

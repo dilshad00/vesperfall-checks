@@ -18,7 +18,7 @@ export const trips=[
  ['Harrow Farm',56,-1.5,.1,.05,false],['Mirrormere',82.6,-49.5,-2.9,.06,false],['Watch Hill',98,55.5,PI,-.02,false],['Hunter’s cabin',-50,1.5,PI,.02,false],['Iva’s house',16.6,-1.4,PI/2,.02,false],['Sera’s house',-18.4,12,-PI/2,-.02,false],['Bram’s cabin',-33.4,-7,-PI/2,.02,false],['Corvin’s house',5.6,32,PI/2,-.02,false],
  ['Observatory',3.59,-5.42,1.52,.053,false],['Crypt stairs',-3.71,-13.85,-1.56,.038,false],['Frosthold',-116.2,-119.6,-2.18,.0,false],['High Court',0,-65.44,PI,.062,false],['Saltmere',126.5,4.2,half,.05,false],['Gull Light',151,-41,-2.75+PI,-.06,false],['Newhollow',-52.3,6.5,.02,.03,false],['Glass School',21.5,53.4,1.24,.0,false],['Mothlight Wood',glade.x,glade.z,glade.yaw,glade.pitch,false]
 ]
-export const toolIcons=['sword','axe','ember','mend','gale','bloom','grasp','storm','frost','blast','curse','raise','dig','bow','matter','lasso','pickaxe','hoe','sunfall','palehand']
+export const toolIcons=['sword','axe','ember','mend','gale','bloom','grasp','storm','frost','blast','curse','raise','dig','bow','matter','lasso','pickaxe','hoe','sunfall','palehand','ascend']
 function tag(type,parent,c='',s=''){
  let el=document.createElement(type);if(c)el.className=c;el.textContent=s;parent.appendChild(el);return el
 }

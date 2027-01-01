@@ -59,6 +59,7 @@ import {Quaternion} from 'three'
 import {sever,partOfSite} from '../maim'
 import {gush} from '../gore'
 import {addArms,useArms} from '../shops'
+import {takeOff,blink,liftUp,mark} from '../ascend'
 // A close look at one hand (0 right, 1 left) and its arm, from ahead and outside: _near at the end of a strip_ or shove_.
 const nearHand=(w,j)=>{const b=bodySubject(w),f=figureOf(w),H=f.hands[j],E=f.bones[j?7:4].elements,s=j?1:-1,a=b.yaw,x=Math.cos(a)*s,z=-Math.sin(a)*s,m=v((H.x*2+E[12])/3,(H.y*2+E[13])/3,(H.z*2+E[14])/3);return {eye:v(m.x+x*.95+Math.sin(a)*.5,m.y+.16,m.z+z*.95+Math.cos(a)*.5),target:m,fov:44,subject:b}}
 import {drag} from '../choices'
@@ -231,6 +232,23 @@ r.ready.then(()=>{
      for(let k=0;k<8;k++){w.beasts=[];w.folk=man?[man]:[];w.step(1/60,{z:1,run:fast})}
      for(let k=0;k<12;k++){for(let j=0;j<per;j++){w.halt=0;w.beasts=[];w.folk=man?[man]:[];w.step(1/60,{z:1,run:fast})}const p=w.p,cam=view==='side'?{eye:v(p.x+l[0]*2.1*(where==='left'?-1:1)+f[0]*.9,p.y+1.45,p.z+l[1]*2.1*(where==='left'?-1:1)+f[1]*.9),target:v(p.x+f[0]*.35,p.y+.98,p.z+f[1]*.35),fov:54,subject:bodySubject(w)}:travellerCamera(w,S.width/S.height);drawWorld(w,r,name.includes('_near')?nearHand(w,where==='left'?1:0):cam);g.drawImage(S,(k%3)*cw,Math.floor(k/3)*ch,cw,ch)}
      return [what,where,JSON.stringify(w.p.touch?.hands.map(h=>+h.k.toFixed(2))),r.calls,r.gl.getError()]}
+    // Ascendant, twelve moments beside each other: sky_<leap|hover|race|blink|shots|fists|star|beam|shatter|skid|slam|carry>_<play|side>[_night]
+    if(n==='sky'){const [,what,view='play',dark]=name.split('_'),X=0,Z=what==='race'||what==='star'?80:44;w.p.mount=false;w.s.safe=true;w.s.magic=true;w.s.cheats={...w.s.cheats,focus:true};w.s.clock=dark?23:16.6;w.s.night=!!dark;w.s.weather={kind:'clear',until:1e9,count:0};w.air.rain=w.air.storm=0;w.s.wear={...w.s.wear,cape:0,scarf:0,gloves:1,shirt:1,fur:0,outer:'jerkin',dye:{cape:0,shirt:1,outer:1,legs:7}};w.warp(X,Z,Math.PI,0);w.equip(20);w.p.view=1;w.folk=[];w.beasts=[]
+     let folk=[];const foe=(d,x,hp)=>{const a=w.s.actors.filter(a=>a.role==='bandit'&&!folk.includes(a))[0];Object.assign(a,{x:X+x,z:w.p.z-d,y:w.land.floor(X+x,w.p.z-d),hp,maxHP:hp,zone:0,nextStrike:1e9,yaw:0});folk.push(a);return a},go=(k,i={})=>{for(let j=0;j<k;j++){if(w.halt>0){w.halt-=1/60;continue}w.beasts=[];w.folk=folk.filter(a=>!a.gone);w.p.hp=100;w.p.mana=100;for(const a of folk)a.nextStrike=1e9;w.step(1/60,i)}},aim=c=>{const e=w.p.eye;w.p.yaw=Math.atan2(c.x-e.x,c.z-e.z);w.p.pitch=-Math.atan2(c.y-e.y,Math.hypot(c.x-e.x,c.z-e.z))-(w.p.slope||0);w.updateLook()},body=a=>v(a.x,a.y+1.1,a.z)
+     let input=()=>({}),per=5,each=()=>{},a=null;go(20)
+     if(what==='leap'){per=4;w.jump();input=()=>({up:true})}else if(what==='hover'){takeOff(w);go(60,{up:true});per=14}else if(what==='race'){takeOff(w);go(70,{up:true});per=12;w.p.pitch=.02;input=()=>({z:1,run:true})}
+     else if(what==='blink'){takeOff(w);go(50,{up:true});per=4;each=k=>{if(k===1)blink(w,{x:.9,z:.5});if(k===7)blink(w,{})}}
+     else if(what==='shots'){a=foe(13,1,900);foe(16,-3,900);takeOff(w);go(36,{up:true});go(20);per=5;each=()=>{aim(body(a));w.hit()}}
+     else if(what==='fists'){a=foe(1.7,0,900);takeOff(w);go(12,{up:true});per=6;each=()=>{if(!w.p.swing){aim(body(a));w.hit()}else w.p.swing.next=true}}
+     else if(what==='star'){a=foe(44,0,400);foe(46,2.4,400);takeOff(w);go(110,{up:true});aim(body(a));go(70,{z:1,run:true});aim(body(a));per=5;each=k=>{if(k===1)w.hit()}}
+     else if(what==='beam'){a=foe(22,0,4000);foe(24,2.6,300);takeOff(w);go(40,{up:true});aim(body(a));per=8;input=()=>({cast:per2<9});each=k=>{aim(body(a));per2=k}}
+     else if(what==='shatter'){a=foe(1.7,0,50);takeOff(w);go(16,{up:true});per=4;each=k=>{if(k===0){aim(body(a));w.p.fists={n:2,until:w.s.time+9};w.hit()}if(k===5)per=9}}
+     else if(what==='skid'){takeOff(w);go(70,{up:true});w.p.pitch=.34;go(40,{z:1,run:true});per=5;input=()=>({z:w.p.broom?1:0,run:true,guard:!!w.p.broom})}
+     else if(what==='slam'){takeOff(w);go(150,{up:true});w.p.pitch=1.1;per=6;input=()=>({z:w.p.broom?1:0,run:true,guard:!!w.p.broom})}
+     else if(what==='carry'){a=w.s.actors.find(a=>a.id==='jonas');Object.assign(a,{x:X,z:Z-1.2,y:w.land.floor(X,Z-1.2),zone:0,hp:100,seat:-1,actionLocked:false});folk=[a];go(3);liftUp(w,a);per=14;input=()=>per2<4?{up:true}:{z:1,run:true};each=k=>{per2=k}}
+     var per2=0;const S=document.querySelector('canvas'),cw=640,ch=Math.round(640*S.height/S.width);let c=document.getElementById('chart');if(!c){c=document.createElement('canvas');c.id='chart';document.body.appendChild(c)}c.width=cw*3;c.height=ch*4;const g=c.getContext('2d');for(let i=0;i<3;i++)drawWorld(w,r,travellerCamera(w,S.width/S.height),dark?1:0)
+     for(let k=0;k<12;k++){each(k);go(per,input());const V=travellerCamera(w,S.width/S.height),p=w.p,m=a&&!a.gone?v((p.x+a.x)/2,p.y+.9,(p.z+a.z)/2):v(p.x,p.y+.9,p.z-1),far=view==='side'?Math.min(9,Math.max(3.6,a?Math.hypot(p.x-a.x,p.z-a.z)*.8+2.6:4)):0,q=view==='side'&&V?{...V,eye:v(m.x+far,Math.max(m.y+.9,w.land.floor(m.x+far,m.z+.6)+.6),m.z+.6),target:m,fov:54,roll:0}:V;drawWorld(w,r,q,dark?1:0);g.drawImage(S,(k%3)*cw,Math.floor(k/3)*ch,cw,ch)}
+     return [what,!!w.p.broom,(w.sky||[]).length,r.calls,r.tris,r.gl.getError()]}
     // The enchanted sword, twelve moments: brand_<stand|hand|swing|throw|crowd|lift>_<near|side|play|eye>[_night]
     if(n==='brand'){const [,what,view='side',dark]=name.split('_');w.p.mount=false;w.s.safe=true;w.s.clock=dark?23:11;w.s.night=!!dark;w.s.weather={kind:'clear',until:1e9,count:0};w.air.rain=w.air.storm=0;w.s.wear={...w.s.wear,cape:view==='play'?1:0,scarf:1,gloves:1,shirt:1,fur:0,outer:'jerkin',dye:{cape:0,shirt:0,outer:1,legs:7}};addArms(w.s,'sword',3);useArms(w,'sword',3);w.p.tool=0;w.p.armed=true;w.p.view=view==='eye'?0:1
      const town=what==='crowd'||what==='lift',X=town?3:0,Z=town?14:40;w.warp(town?X+6:X,town?Z+6:Z,town?-2.36:Math.PI,0);let foe=null,folk=null;const plantIt=()=>{w.hurled={p:v(X,w.land.floor(X,Z)+.47,Z),v:v(),f:v(1,0,0),th:-Math.PI/2,om:0,phase:'stuck',tier:3,born:w.s.time,zone:0,struck:new Set(),trail:[],far:9,struckEarth:true}}

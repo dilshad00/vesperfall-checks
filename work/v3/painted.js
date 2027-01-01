@@ -5,7 +5,7 @@ const NAMES=('ember mend gale grasp storm frost blast curse raise matter sunfall
  'sword sword1 sword2 sword3 axe axe1 bow0 bow1 bow2 spade pickaxe hoe lasso arrows thrall restless '+
  'apple bread cheese fish pie roast mead meat bandage draught focus whet log hide bell key '+
  'scale coins stone stick billet fibre rope feather fire plate helm gloves fur dye broom life '+
- 'robe jerkin shirt legs cape scarf book lantern chest weapons tools horse shield pack map crown').split(' ')
+ 'robe jerkin shirt legs cape scarf book lantern chest weapons tools horse shield pack map ascend').split(' ')
 const at=new Map(NAMES.map((n,i)=>[n,i]));at.set('dig',at.get('spade'));at.set('bow',at.get('bow0'));at.set('quiver',at.get('arrows'))
 const cloth=/^(robe|jerkin|shirt|legs|cape|scarf)(\d)?$/,usual={cape:0xd4201b,scarf:0xd4201b,jerkin:0x8c2c26,legs:0x34374c,shirt:0xb8352a,robe:0x5b3d86}
 // Which cell shows this thing, and in which colour it is dyed. null: nothing is painted for it.
