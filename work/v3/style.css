@@ -89,7 +89,7 @@ body.touch #pad{display:block}
 .spell.near{transform:translate(var(--x),var(--y)) scale(1.28);border-color:#fff}
 .spell.dry{filter:brightness(.62) saturate(.5)}
 .spell.locked{filter:grayscale(1) brightness(.48)}
-.way{position:absolute;left:-29px;top:-29px;width:58px;height:58px;padding:0;min-height:0;border-radius:50%;pointer-events:none;opacity:0;touch-action:none;flex-direction:column;gap:0;letter-spacing:0;border:2px solid #f0d79a;color:var(--hue);background:radial-gradient(circle at 40% 32%,color-mix(in srgb,var(--hue) 52%,#17131d),#0f0c13 78%);box-shadow:0 0 16px color-mix(in srgb,var(--hue) 60%,transparent),0 3px 10px #000b;transform:translate(0,0) scale(.3);transition:transform .19s cubic-bezier(.2,1.5,.45,1),opacity .13s}
+.way{position:absolute;left:calc(-29px + var(--shift,0px));top:-29px;width:58px;height:58px;padding:0;min-height:0;border-radius:50%;pointer-events:none;opacity:0;touch-action:none;flex-direction:column;gap:0;letter-spacing:0;border:2px solid #f0d79a;color:var(--hue);background:radial-gradient(circle at 40% 32%,color-mix(in srgb,var(--hue) 52%,#17131d),#0f0c13 78%);box-shadow:0 0 16px color-mix(in srgb,var(--hue) 60%,transparent),0 3px 10px #000b;transform:translate(0,0) scale(.3);transition:transform .19s cubic-bezier(.2,1.5,.45,1),opacity .13s}
 .way svg{width:28px;height:28px;filter:drop-shadow(0 0 4px var(--hue))}
 .way i{position:absolute;top:58px;white-space:nowrap;font:11px var(--text);font-style:normal;color:#ffeccb;text-shadow:0 1px 3px #000,0 0 6px #000}
 .way.chosen{border-color:#fff}
@@ -97,7 +97,7 @@ body.touch #pad{display:block}
 /* Painted icons: a piece of the sheet, round on buttons, square in the bag. */
 .art{display:block;background-size:1000% 800%;background-repeat:no-repeat;width:100%;height:100%}
 #spells .art,.spell .art,.way .art,.round .art{border-radius:50%}
-.way span{display:block;width:100%;height:100%}.way b{position:absolute;right:-3px;top:-3px;font:10px/15px Arial,sans-serif;width:15px;color:#ffeac0;background:#15111a;border-radius:50%;box-shadow:0 0 0 1px #dcb87399}
+.way span{display:block;width:100%;height:100%;flex:none}.way b{position:absolute;right:-3px;top:-3px;font:10px/15px Arial,sans-serif;width:15px;color:#ffeac0;background:#15111a;border-radius:50%;box-shadow:0 0 0 1px #dcb87399}
 body.touch .way b{display:none}.way.near{border-color:#fff;filter:brightness(1.3)}.way.locked{filter:grayscale(1) brightness(.48)}.way.dry{filter:brightness(.62) saturate(.5)}.way[hidden]{display:none}
 .spell{width:50px;height:50px;left:-25px;top:-25px}.round .art{width:84%;height:84%;margin:auto}
 #content .rune .art{border-radius:4px;box-shadow:0 0 8px #0008}.tile .rune{inset:0}
@@ -174,6 +174,7 @@ input[type=range]{cursor:pointer;accent-color:var(--gold);max-width:51%;height:3
  #tool{height:44px;width:44px}
 }
 @media(max-aspect-ratio:1/1){
+ body.touch .way{--shift:-44px}
  body.touch #wheel{right:calc(var(--right) + 113px);bottom:calc(var(--bottom) + 186px)}
  #home{background:linear-gradient(#081319dc 0%,#0b13198a 20%,transparent 45%,transparent 55%,#080e14df 96%)}
  .homecopy{inset:0;transform:none;width:auto;padding-top:max(75px,11vh)}

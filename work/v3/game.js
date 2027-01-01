@@ -34,7 +34,7 @@ const write=(key,str)=>{try{localStorage.setItem(key,str);return true}catch{retu
 const text=(key,value)=>{let e=ui(key);if(e.textContent!==value)e.textContent=value}
 const button=(id,icon)=>{
  let e=ui(id)
- if(e.dataset.icon!==icon){e.dataset.icon=icon;e.innerHTML=art(icon)||glyph(icon)}
+ if(e.shown!==icon){e.shown=e.dataset.icon=icon;e.innerHTML=art(icon)||glyph(icon)}
 }
 const rate=1/60
 // The text of this very script: the second thread starts from it.

@@ -43,12 +43,12 @@ vec3 enchanted(){
   float cell=floor(vY*58.),f=fract(vY*58.),sign=step(.32,speck(vec2(cell,3.)))*smoothstep(.08,.2,f)*smoothstep(.95,.8,f),run=.72+.28*sin(vY*23.-uTime*5.)+.25*speck(vec2(floor(uTime*9.),cell));
   float core=exp(-pow((x-.485)/.055,2.)),wide=exp(-pow((x-.47)/.2,2.)),white=smoothstep(.56,.68,x),scratch=step(.965,speck(vec2(floor(x*60.+vY*19.),floor(vY*90.))));
   float beat=fract(uTime*.31),surge=exp(-pow((vY-.1-beat*1.5)/.13,2.))*(1.-beat*.5);
-  vec3 teal=vec3(.05,.92,.78),c=seen*vec3(.2,.5,.47)*.8+vec3(.006,.05,.046)+sunny*vec3(.03,.08,.07);
+  vec3 teal=vec3(.012,.78,.6),c=seen*vec3(.2,.5,.47)*.8+vec3(.006,.05,.046)+sunny*vec3(.03,.08,.07);
   c+=teal*(core*(.55+1.5*sign)*run+wide*.34)+scratch*vec3(.16,.3,.28);
-  c=mix(c,vec3(1.05,1.16,1.04)+seen*.25,white*(.9+.1*run));c+=vec3(1.5,1.3,.85)*surge*(.35+.65*smoothstep(.1,.5,x));return c;}
+  c=mix(c,vec3(1.05,1.16,1.04)+seen*.25,white*(.9+.1*run));c+=vec3(1.1,.92,.52)*surge*(.25+.6*smoothstep(.1,.5,x));return c;}
  if(what<1.5)return seen*vec3(.06,.055,.05)*(1.+3.*pow(1.-nv,4.))+vec3(.006,.005,.005)+sunny*.025;
  if(what<2.5)return vec3(.85,.34,.05)*(.3+.5*nv)+seen*vec3(.3,.15,.04)+sunny*vec3(.3,.13,.03);
- if(what<3.5)return vec3(.06,1.1,.92)*(.75+.25*sin(uTime*3.1))*(.45+.75*pow(nv,2.))+vec3(.7,1.,.95)*pow(nv,14.);
+ if(what<3.5)return vec3(.012,.66,.5)*(.75+.25*sin(uTime*3.1))*(.45+.75*pow(nv,2.))+vec3(.2,.5,.42)*pow(nv,14.);
  return vec3(.022,.014,.011)+seen*.05+sunny*vec3(.05,.03,.02);
 }
 void main(){

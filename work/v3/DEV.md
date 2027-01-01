@@ -792,3 +792,13 @@ The project now lives in E:/MY GAME under git. The Codex folder is an untouched 
 - shoving.js: palms stay in front of their own shoulder and look ahead to within .55; they no longer follow a person round who slips past.
 - sitting.js: also carved chairs, box seats, pews and every bench (form, low tables, by their size). seatNear() offers a free seat right before him when nothing else is meant; wayOut() finds where to stand again; at a table one faces it. The button says "Sit": a tap sits, held down it shows the rest (Take, Push away).
 - Tests: wrists push|steel (limits for elbow, palm and wrist), everyseat <part>/<of>, sitting seats. testing/beside.sh runs several checks side by side. Pictures: _near at the end of a strip_ or shove_ looks at the hand from close by.
+
+## 12.5: Stormbrand, the worthy, painted icons, a wheel in groups
+
+- The enchanted sword is tier 3 (STORMBLADE in swords.js). stormSword(true) goes to the steel shader, where the colour means x across the blade, the stuff and 3: enchanted() in steelwork.js paints it. brand.js: arcsOf() is the golden lightning in the space of the sword, drawBrand() for the world, eyeBrand() for one's own eyes, thunderHit(), skyBolt(), drawSwing(). Look to copy: reference/enchanted-sword-2027-01-01.mp4.
+- hurl.js: a thrown sword stays where it is, whatever the distance or country, until callBack(); q.tier says which one it is, swordAway(w) whether the one in use is out. Saved as s.thrown (keepThrown). takeUp() by hand with Use. The enchanted one never lies: it plants itself.
+- worthy.js: stepWorthy() calls people to it, marvelMind() is what they do; worthy() decides (nature .77 and more, or priest or healer, no case ever, no guard, no king). a.marvel and a.touch are not enumerable, so they never get into a saved game. touch.grip lets both hands close round something (motion.js).
+- shops.js: armoury(s) is what one owns of each kind, s.arms what is in use, useArms() changes it. giveAll() is the cheat "All items". Nothing in the bag has a limit any more; shoulder and sledge still do.
+- painted.js: art/icons.webp, 10 x 8 cells, made with the owner's Codex (prompts and sheets in E:/ClaudeData/work/icons125). art(name) for buttons, paintInto() for canvases; cloth is dyed there. Things without a cell are still drawn from their models.
+- wheel.js: GROUPS. Buttons of a group have data-spell and data-sub.
+- Tests: brand stay|strike|crowd|bag|cost; wheel, bowtouch and bagpage now run with the phone pages. Pictures: brand_<stand|hand|swing|throw|crowd|lift>_<near|side|play|eye>[_night].

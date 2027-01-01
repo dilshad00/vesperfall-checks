@@ -25,14 +25,14 @@ export function arcsOf(t,many=4){
 export function drawBrand(w,r,m,k=1){
  const t=w.s.time,c=r.cam.position,o=xf(m,v(0,.4,0)),d=o.distanceTo(c);if(d>70||k<=0)return;const thick=max(1,d/2.4)
  for(const q of arcsOf(t,d>18?2:5)){const l=q.line.map(p=>xf(m,p));for(const [W,A] of [[.0042,1.5],[.017,.42]])r.ribbon(l.map((p,i)=>({x:p.x,y:p.y,z:p.z,w:W*thick*(1-.5*i/l.length),a:A*q.k*k})),12)}
- const y=[.22,.5,.78,1.06];for(const h of y){const p=xf(m,v(0,h,0));r.puff(p.x,p.y,p.z,.15,0,1,0,0,(.26+.05*sin(t*7+h*9))*k,9)}
+ const y=[.22,.5,.78,1.06];for(const h of y){const p=xf(m,v(0,h,0));r.puff(p.x,p.y,p.z,.13,0,1,0,0,(.17+.04*sin(t*7+h*9))*k,9)}
  // The surge that runs along it, as in the steel itself.
- const beat=(r.time%1000*.31)%1,h=.1+beat*1.5;if(h<1.25){const p=xf(m,v(.02,h,0));r.puff(p.x,p.y,p.z,.2,0,0,0,0,.75*k*(1-beat*.5),9)}
+ const beat=(r.time%1000*.31)%1,h=.1+beat*1.5;if(h<1.25){const p=xf(m,v(.02,h,0));for(const [o,R,a] of [[-.07,.07,.28],[0,.1,.42],[.07,.07,.28]]){const q=xf(m,v(.02,h+o,0));r.puff(q.x,q.y,q.z,R,0,0,0,0,a*k*(1-beat*.5),9)}void p}
 }
 // One straight piece of golden light, for the traveller's own eyes, where the sword is laid over the world.
 let piece
 export function goldBolt(){
- if(piece)return piece;const m=new Mesh();for(let c=0;c<3;c++){const t=c*PI/3,x=cos(t),z=sin(t);for(const [R,col,al] of [[1,[1.5,1,.42],.34],[.2,[1.5,1.42,1.15],1]])for(const s of [-1,1]){const j=m.count,q=(d,y,a)=>m.vertex(v(x*d*s*R,y,z*d*s*R),v(-z,0,x),col,MAT.breeze,a,0);q(0,0,al);q(0,1,al);q(1,1,0);q(1,0,0);m.i.push(j,j+1,j+2,j,j+2,j+3)}}
+ if(piece)return piece;const m=new Mesh();for(let c=0;c<3;c++){const t=c*PI/3,x=cos(t),z=sin(t);for(const [R,col,al] of [[1,[1.6,.86,.4],.32],[.2,[1.6,1.4,1.1],1]])for(const s of [-1,1]){const j=m.count,q=(d,y,a)=>m.vertex(v(x*d*s*R,y,z*d*s*R),v(-z,0,x),col,MAT.breeze,a,0);q(0,0,al);q(0,1,al);q(1,1,0);q(1,0,0);m.i.push(j,j+1,j+2,j,j+2,j+3)}}
  m.vapor=true;return piece=m.pack()
 }
 export function eyeBrand(w,draw,m){for(const q of arcsOf(w.s.time,3))for(let i=1;i<q.line.length;i++){const a=xf(m,q.line[i-1]),b=xf(m,q.line[i]);if(a.distanceTo(b)>1e-4)draw(goldBolt(),mul(align(a,b),at(v(),0,0,0,v(.011*q.k,1,.011*q.k))))}}

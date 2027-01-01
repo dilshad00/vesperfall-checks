@@ -15,7 +15,7 @@ export const hasArt=key=>!!cellOf(key)
 let styled=false
 export function art(key){
  const c=cellOf(key);if(!c)return '';if(!styled&&typeof document!=='undefined'){styled=true;const s=document.createElement('style');s.textContent='.art{background-image:url('+sheet+')}';document.head.appendChild(s)}
- return '<i class="art" style="background-position:'+(c.i%10/9*100).toFixed(3)+'% '+((c.i/10|0)/7*100).toFixed(3)+'%"></i>'
+ return '<span class="art" style="background-position:'+(c.i%10/9*100).toFixed(3)+'% '+((c.i/10|0)/7*100).toFixed(3)+'%"></span>'
 }
 let image=null,ready=false;const waiting=[]
 const load=()=>{if(image||typeof Image==='undefined')return;image=new Image();image.onload=()=>{ready=true;for(const f of waiting.splice(0))f()};image.src=sheet}

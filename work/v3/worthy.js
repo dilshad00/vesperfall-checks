@@ -12,7 +12,7 @@ import {flash,embers} from './strikefx'
 //   a.marvel={id,as:'look'|'try'|'lift',ang,r,till}      q.phase 'held' while one of them has it
 const FAR=36,MOST=9
 export const restingBrand=w=>{const q=w.hurled;return q&&q.tier===STORMBLADE&&q.zone===w.s.zone&&!q.in&&!q.thing&&['stuck','held'].includes(q.phase)?q:null}
-export const worthy=(s,a)=>natureOf(a)>=.64&&!(s.cases||[]).some(c=>c.by===a.id)&&!a.plot&&!['bandit','guard','soldier','king','mage','captive'].includes(a.role)&&!a.undead&&!((a.grudge||0)>0)
+export const worthy=(s,a)=>(natureOf(a)>=.77||['priest','healer'].includes(a.role)&&natureOf(a)>=.6)&&!(s.cases||[]).some(c=>c.by===a.id)&&!a.plot&&!['bandit','guard','soldier','king','mage','captive'].includes(a.role)&&!a.undead&&!((a.grudge||0)>0)
 // Kept out of the saved game: it holds places in the world.
 const secret=(a,k,x)=>{const d=Object.getOwnPropertyDescriptor(a,k);if(!d||d.enumerable)Object.defineProperty(a,k,{value:x,writable:true,configurable:true,enumerable:false});else a[k]=x}
 function leave(w,a){if(a.marvel)secret(a,'marvelled',w.s.time+150+90*Math.random());secret(a,'marvel',null);secret(a,'touch',null);a.look=null;a.talking=0}
