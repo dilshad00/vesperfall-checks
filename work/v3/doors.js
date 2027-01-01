@@ -20,7 +20,7 @@ export function stepDoors(w,dt){
  for(const d of w.doors){
   if(hypot(d.c.x-w.p.x,d.c.z-w.p.z)>46)continue
   let push=0,side=0
-  const big=R[d.room.type].gate,span=big?big/2:.72,depth=big?1.5:.62,mine=big?1.5:.74
+  const big=R[d.room.type].gate,span=big?big/2:.72,depth=big?1.5:.62,mine=big?1.02:.74
   const lean=(a,r,y,depth0=depth)=>{const depth=depth0;p.set(a.x,a.y,a.z).applyMatrix4(d.inv);const z=p.z-d.z;if(abs(p.x)>span+r||abs(z)>depth+r||y>2.4)return;const k=smooth(depth+r,.12,abs(z));if(k>push){push=k;side=d.open*-Math.sign(z||1)<-.25&&abs(z)<.4?Math.sign(d.open):-Math.sign(z||1)}}
   if(!w.p.mount)lean(w.p,.24,0,mine)
   for(const a of w.folk)if(a.hp>0&&abs(a.x-d.c.x)<3.4&&abs(a.z-d.c.z)<3.4)lean(a,.22,0)
@@ -62,12 +62,14 @@ function leaf(type){
  for(const y of [.38,1.9])m.rod(v(0,y-.07,0),v(0,y+.07,0),.03,.03,iron,7,M.metal)
  leaves.set(type,m.pack());return m
 }
+// The two leaves of a great gate: s is -1 or 1.
+export const gateMatrix=(d,s)=>{const big=R[d.room.type].gate,tall=(R[d.room.type].tallDoor||4)/2.3;return mul(d.room.mat,at(v(s*big/2,.03,d.z),s>0?PI+d.open:-d.open,0,0,v(big/2/WIDE,tall,1.7)))}
 export const doorMatrix=d=>mul(d.room.mat,at(v(-WIDE/2,.03,d.z),-d.open))
 export function drawDoors(w,r){
  const eye=r.cam.position
  for(const d of w.doors||[]){
   if(d.room.fallen||d.gone||r.enclosed&&r.enclosed!==d.room||hypot(d.c.x-eye.x,d.c.z-eye.z)>75||!r.visible(d.c,1.6))continue
-  const big=R[d.room.type].gate;if(big){const tall=(R[d.room.type].tallDoor||4)/2.3,m=leaf(d.room.type);for(const s of [-1,1])r.draw(m,mul(d.room.mat,at(v(s*big/2,.03,d.z),s>0?PI+d.open:-d.open,0,0,v(big/2/WIDE,tall,1.7))),d.c,3.4,.73,true,w.focus?.obj===d?1.16:1);continue}
+  const big=R[d.room.type].gate;if(big){const m=leaf(d.room.type);for(const s of [-1,1])r.draw(m,gateMatrix(d,s),d.c,3.4,.73,true,w.focus?.obj===d?1.16:1);continue}
   r.draw(leaf(d.room.type),doorMatrix(d),d.c,1.6,.73,true,w.focus?.obj===d?1.16:1)
  }
 }

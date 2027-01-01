@@ -80,7 +80,7 @@ export function eyeHands(w,r,limb,draw,F,narrow){
   const k=P.k[j],side=j?-1:1;if(k<.01||!j&&out.tool)continue
   const n=P.to[j].clone().transformDirection(eye),pos=xf(eye,P.at[j].clone().addScaledVector(P.to[j],-.085).add(v(0,-.06,0))),far=pos.length();if(far>.76)pos.multiplyScalar(.76/far)
   // Low things are pushed below the picture's edge; the hand stays where one can just see it.
-  pos.set(clamp(pos.x,side>0?-.12:-.46,side>0?.46:.12),clamp(pos.y,-.36+.02*sin((p.stride||0)*TAU*2),.16),Math.min(pos.z,-.34))
+  pos.set(clamp(pos.x,side>0?-.02:-.34,side>0?.34:.02),clamp(pos.y,-.255+.012*sin((p.stride||0)*TAU*2),.14),Math.min(pos.z,-.47))
   const up=v(-side*.12,1,-.1);up.addScaledVector(n,-up.dot(n)).normalize();const frame=palm(pos,up,n),rest=palm(v(side*.33,-.56,-.3),v(-side*.2,.5,-.84),v(-side*.5,.2,-.84))
   if(j){out.L=mixFrame(out.L||rest,frame,k);out.pl=mixPose(out.pl||free,POSE.open,k);pressed=k}else{out.R=mixFrame(out.R||rest,frame,k);out.pr=mixPose(out.pr||free,POSE.open,k)}
  }}

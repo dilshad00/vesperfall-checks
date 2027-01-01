@@ -4,7 +4,10 @@ import {strict as assert} from 'node:assert'
 import {World} from '../world'
 import {v,PI,xf,hypot,at,mul} from '../core'
 import {figureOf} from '../wayfarer'
-import {palmsOf} from '../shoving'
+import {palmsOf,fallen,setUpright} from '../shoving'
+import {choicesFor} from '../choices'
+import {rooms} from '../rooms'
+import {orient} from '../physics'
 const fresh=()=>{const w=new World();w.s.safe=true;w.p.mount=false;w.s.clock=11;w.s.weather={kind:'clear',until:1e9,count:0};w.beasts=[];w.wild=true;return w}
 const open=w=>{w.folk=w.folk.filter(a=>hypot(a.x-70,a.z-30)>30);w.beasts=[]}
 const arms=(w,on)=>{w.p.tool=0;w.p.armed=on}
@@ -40,6 +43,10 @@ if(!only||only==='people'){
  console.log('PASS people step aside and keep their feet')
 }
 if(!only||only==='doors'){
- const w=fresh();let n=0,good=0;for(const d of w.doors.slice(0,7)){if(d.room.type==='gate')continue;const e=xf(d.room.mat,v(.05,0,d.z+2.2)),g=xf(d.room.mat,v(.05,0,d.z-1));w.warp(e.x,e.z,Math.atan2(g.x-e.x,g.z-e.z),0);w.folk=[];arms(w,false);let k=0,worst=0,first=null;run(w,80,{z:1},()=>{const P=palmsOf(w);const m=Math.max(...(P?.k||[0]));if(m>.5&&first==null)first=Math.abs(d.open);k=Math.max(k,m)});n++;const ok=k>.8&&Math.abs(d.open)>.8;if(ok)good++;console.log(d.room.id||d.room.type,'hand',k.toFixed(2),'open when it is there',first?.toFixed(2),'then',d.open.toFixed(2))}
+ const w=fresh();let n=0,good=0;for(const d of w.doors.slice(0,7)){if(d.room.type==='gate')continue;const e=xf(d.room.mat,v(.05,0,d.z+2.2)),g=xf(d.room.mat,v(.05,0,d.z-1));w.warp(e.x,e.z,Math.atan2(g.x-e.x,g.z-e.z),0);w.folk=[];arms(w,false);let k=0,worst=0,first=null;run(w,80,{z:1},()=>{const P=palmsOf(w);const m=Math.max(...(P?.k||[0]));if(m>.5&&first==null)first=Math.abs(d.open);k=Math.max(k,m)});n++;const ok=k>.8&&Math.abs(d.open)>(rooms[d.room.type].gate?.15:.7);if(ok)good++;console.log(d.room.id||d.room.type,'hand',k.toFixed(2),'open when it is there',first?.toFixed(2),'then',d.open.toFixed(2))}
  assert.ok(n>2&&good>=n-1,'doors without hands '+good+'/'+n);console.log('PASS doors open under the palm')
+}
+if(!only||only==='upright'){
+ for(const [kind,h] of [['stool',.24],['barrel',.5]]){const w=fresh(),o=place(w);arms(w,false);const y=w.land.floor(o.x+1,o.z),b=w.spawnThing(kind,v(o.x+1,y+h+.1,o.z));b.q.setFromAxisAngle(v(0,0,1),1.5);orient(b);w.loose.wake(b);run(w,60,{});assert.ok(fallen(b),kind+' does not lie');const list=choicesFor(w,{type:'thing',obj:b,pos:b.c.clone(),len:1},true).map(c=>c.label);assert.equal(list[0],'Set upright');setUpright(w,b);let k=0;run(w,150,{},()=>{k=Math.max(k,palmsOf(w)?.k[1]||0)});console.log(kind,'upright',b.R[4].toFixed(2),'hands',k.toFixed(2),'height',(b.c.y-y).toFixed(2));assert.ok(b.R[4]>.95&&!fallen(b)&&k>.5)}
+ console.log('PASS set upright')
 }

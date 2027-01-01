@@ -1,6 +1,6 @@
-import {v,at,mul,xf,clamp,lerp,smooth,approach,min,max,abs,sin,cos,hypot,atan2,Matrix4} from './core'
-import {push} from './physics'
-import {doorMatrix} from './doors'
+import {v,UP,PI,xf,clamp,lerp,smooth,approach,min,max,abs,sin,cos,hypot,atan2,Matrix4,Quaternion} from './core'
+import {push,orient} from './physics'
+import {doorMatrix,gateMatrix} from './doors'
 import {rooms} from './rooms'
 import {hostile} from './citizens'
 import {isBed} from './household'
@@ -32,9 +32,9 @@ export function stepShoving(w,dt){
    for(const j of use){
     const c=q.spots.length>1?q.spots[j]:q.spots[0],h=T.hands[j],X=c.x-p.x,Z=c.z-p.z
     // Kept in the walker's own frame, so that the palm travels with him and never swims.
-    const yaw=atan2(dx,dz),s=sin(yaw),k=cos(yaw),x=X*k-Z*s,z=X*s+Z*k,far=hypot(X,Z),fit=1-smooth(see.reach-.12,see.reach+.06,far)
+    const yaw=atan2(dx,dz),s=sin(yaw),k=cos(yaw),x=X*k-Z*s,z=X*s+Z*k,far=hypot(X,Z),arm=q.reach||see.reach,fit=1-smooth(arm-.12,arm+.06,far)
     const nx=c.nx*k-c.nz*s,nz=c.nx*s+c.nz*k,quick=h.k<.04?1:1-Math.exp(-17*dt)
-    h.x+=(x-h.x)*quick;h.y+=(c.y-p.y-h.y)*quick;h.z+=(z-h.z)*quick;h.nx+=(nx-h.nx)*quick;h.nz+=(nz-h.nz)*quick;h.want=fit;h.until=t+.16;h.yaw=yaw
+    h.x+=(x-h.x)*quick;h.y+=(c.y-p.y-h.y)*quick;h.z+=(z-h.z)*quick;h.nx+=(nx-h.nx)*quick;h.nz+=(nz-h.nz)*quick;h.want=fit;h.until=t+(q.last||.16);h.yaw=yaw
    }
   }
  }
@@ -42,16 +42,16 @@ export function stepShoving(w,dt){
  if(what!==T.what){T.what=what;T.since=t}
  T.load=approach(T.load,load,8,dt);const [r,l]=T.hands.map(h=>h.k),press=max(r,l)
  T.lean=approach(T.lean,press*(.05+.17*T.load),9,dt);T.twist=approach(T.twist,(r-l)*(.16+.12*T.load),9,dt)
- return T
+ stepRighting(w);return T
 }
 // Heavy things are walked against, not through.
 export const shoveDrag=w=>{const T=w.p.touch;return T?lerp(1,.52,T.load*max(T.hands[0].k,T.hands[1].k)):1}
 // ---- people: a hand on the upper arm, and they step aside to the side they stand on.
 function person(w,q){
- const {p,t,speed,dx,dz,lx,lz}=q;let best=null,d0=.98
+ const {p,t,speed,dx,dz,lx,lz}=q;let best=null,d0=1.16
  for(const a of w.folk){
   if(a.hp<=0||a.fall||a.tumble||a.away||abs(a.y-p.y)>.8||hostile(w,a)||a.bound||a.tied||a.seat>=0||a.action==='sleep'||a.altar!=null||a.wrapped)continue
-  const X=a.x-p.x,Z=a.z-p.z,d=hypot(X,Z),on=X*dx+Z*dz,off=X*lx+Z*lz;if(d>=d0||on<.12||abs(off)>.5)continue;d0=d;best={a,X,Z,d,on,off}
+  const X=a.x-p.x,Z=a.z-p.z,d=hypot(X,Z),on=X*dx+Z*dz,off=X*lx+Z*lz;if(d>=d0||on<-.06||abs(off)>.56)continue;d0=d;best={a,X,Z,d,on,off}
  }
  if(!best)return null
  const {a,X,Z,d,off}=best,tall=(a.size||1),side=abs(off)>.05?Math.sign(off):a.aside||=((a.seed||0)%2>1?1:-1),nx=-X/d,nz=-Z/d,y=p.y+clamp((a.y-p.y)+1.27*tall,.72,1.34)
@@ -67,14 +67,26 @@ function person(w,q){
  }
  // The palm lies on the shoulder that is nearer, a little round the arm.
  const c=a.x+nx*.19*tall-lx*side*.05,e=a.z+nz*.19*tall-lz*side*.05
- return {what:a,load:.16,spots:[{x:c,y,z:e,nx,nz}]}
+ return {what:a,load:.16,reach:.98,last:.3,spots:[{x:c,y,z:e,nx,nz}]}
 }
 // ---- doors: the palm stays on the planks while the leaf swings (doors.js moves it).
-const inner=v()
+const inner=v(),see=(lx,lz,dx,dz)=>({lx,lz,dx,dz})
+// A great gate: one hand on each leaf, or both on the one he walks against.
+function gate(d,p,{lx,lz,dx,dz},reach){
+ const spots=[]
+ for(const j of [0,1]){
+  const px=p.x+lx*(j?.24:-.24),pz=p.z+lz*(j?.24:-.24);let best=null,d0=reach+.1
+  for(const s of [-1,1]){const m=gateMatrix(d,s),back=new Matrix4().copy(m).invert(),q=v(px,p.y,pz).applyMatrix4(back);if(q.x<0||q.x>WIDE+.12)continue;const side=Math.sign(q.z)||1,c=xf(m,v(clamp(q.x,.1,WIDE-.06),0,side*.045));c.y=p.y+1.24;const far=hypot(c.x-px,c.z-pz),n=v(0,0,side).transformDirection(m),on=(c.x-px)*dx+(c.z-pz)*dz;if(far<d0&&on>.05&&-(n.x*dx+n.z*dz)>.12){d0=far;best={x:c.x,y:c.y,z:c.z,nx:n.x,nz:n.z}}}
+  if(best)spots[j]=best
+ }
+ if(!spots[0]&&!spots[1])return null
+ return {what:d,load:.9,spots:spots[0]&&spots[1]?spots:[spots[0]||spots[1]]}
+}
 function door(w,q){
  const {p,dx,dz,lx,lz,reach}=q
  for(const d of w.doors||[]){
-  if(d.room.fallen||d.gone||hypot(d.c.x-p.x,d.c.z-p.z)>2.4||abs(d.c.y-1.15-p.y)>1.2||rooms[d.room.type].gate)continue
+  if(d.room.fallen||d.gone||hypot(d.c.x-p.x,d.c.z-p.z)>2.4||abs(d.c.y-1.15-p.y)>1.2)continue
+  if(rooms[d.room.type].gate){const q=gate(d,p,see(lx,lz,dx,dz),reach);if(q)return q;continue}
   const m=doorMatrix(d),back=(d.inverse=new Matrix4().copy(m).invert());inner.set(p.x,p.y,p.z).applyMatrix4(back)
   // In the frame of the leaf: x runs from the hinge to the handle, z is the side the walker is on.
   const side=Math.sign(inner.z)||1;if(inner.x<-.2||inner.x>WIDE+.35||abs(inner.z)>1.15)continue
@@ -119,4 +131,21 @@ function thing(w,q){
 export function palmsOf(w){
  const T=w.p.touch;if(!T||!(T.hands[0].k||T.hands[1].k))return null
  const p=w.p;return {lean:T.lean,twist:T.twist,load:T.load,k:T.hands.map(h=>smooth(0,1,h.k)),at:T.hands.map(h=>{const s=sin(h.yaw||0),c=cos(h.yaw||0);return v(p.x+h.x*c+h.z*s,p.y+h.y,p.z-h.x*s+h.z*c)}),to:T.hands.map(h=>{const s=sin(h.yaw||0),c=cos(h.yaw||0),l=hypot(h.nx,h.nz)||1;return v(-(h.nx*c+h.nz*s)/l,0,-(-h.nx*s+h.nz*c)/l)})}
+}
+
+// ------------------------------------------------------------- set upright
+// What has fallen over is taken with both hands and stood on its feet again.
+const standing=new Set(['stool','chair','bench','table','barrel','shelf','bed','chest','orrery','oakbed','oakbench','candelabra','bigpot','oakchair','oakchest','nightstand','archshelf','oakstool','oaktable','vase','urn','weaponrack','workbench','kegstand','marketstall'])
+export const fallen=b=>standing.has(b.spec.name)&&b.R[4]<.72&&b.spec.mass<=70&&!b.fire
+const turned=new Quaternion()
+export function setUpright(w,b){
+ // It keeps the way it was facing, as far as that can be told from how it lies.
+ const R=b.R,x=hypot(R[0],R[6])>hypot(R[2],R[8]),yaw=x?atan2(-R[6],R[0]):atan2(R[2],R[8]),lift=b.spec.size[1]/2
+ w.loose.wake(b);w.righting={b,from:b.q.clone(),to:new Quaternion().setFromAxisAngle(UP,yaw),y0:b.c.y,lift,at:w.s.time,T:.55+.012*b.spec.mass};b.moved=true;b.owner='player';w.fx('thump',b.c,0)
+}
+export function stepRighting(w){
+ const q=w.righting;if(!q)return;const b=q.b,u=(w.s.time-q.at)/q.T;if(b.gone||hypot(b.c.x-w.p.x,b.c.z-w.p.z)>2.9){w.righting=null;return}
+ const k=smooth(0,1,min(1,u)),y=w.space.support({x:b.c.x,y:w.p.y+.2,z:b.c.z},.1)+q.lift+.012;b.q.copy(q.from).slerp(q.to,k);b.c.y=lerp(q.y0,y,k)+.1*sin(PI*min(1,u));b.vx=b.vy=b.vz=b.wx=b.wy=b.wz=0;b.still=0;orient(b);w.loose.place(b)
+ const T=touching(w),p=w.p,X=b.c.x-p.x,Z=b.c.z-p.z,l=hypot(X,Z)||1,yaw=atan2(X,Z);for(const [j,h] of T.hands.entries()){if(j===0&&!rightFree(p))continue;h.yaw=yaw;h.x=(j?1:-1)*.19;h.y=clamp(b.c.y-p.y+.3*q.lift,.35,1.2);h.z=clamp(l-.22,.3,.66);h.nx=0;h.nz=-1;h.want=1;h.k=approach(h.k,1-smooth(.85,1,u),12,1/60);h.until=w.s.time}
+ T.lean=max(T.lean,.3*(1-k));if(u>=1){w.righting=null;w.fx('thump',b.c,2)}
 }

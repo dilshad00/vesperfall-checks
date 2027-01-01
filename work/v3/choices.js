@@ -1,3 +1,4 @@
+import {fallen,setUpright} from './shoving'
 import {v,hypot,sin,cos} from './core'
 import {grab,release,putDown} from './grasp'
 import {useful,isBed,sleepIn,unsafe,doze,storeOf} from './household'
@@ -31,7 +32,8 @@ export function choicesFor(w,t,all=false){
  }
  if(t.type==='corpse'&&o.altar!=null&&o.hp<=0||t.type==='altar'&&o.who){const A=t.type==='altar'?o:altarOf(w.s,o),a=w.s.actors.find(a=>a.id===A?.who);if(a&&a.hp<=0){add('Lift off the stone','use',()=>takeOff(w,A));add('Look at the altar','journal',()=>w.hook.interact?.({type:'altar',obj:A,pos:t.pos,len:t.len}))}return l}
  if(t.type==='thing'&&t.len<=2.75){
-  const b=o,q=b.spec;if(!p.mount&&['stick','bough'].includes(q.name)){add(q.name==='stick'?'Pick up':'Strip','use',()=>gather(w,b));if(all)add('Take in hand','use',()=>grab(w,t,false));return l}
+  const b=o,q=b.spec;if(!p.mount&&fallen(b))add('Set upright','use',()=>setUpright(w,b))
+  if(!p.mount&&['stick','bough'].includes(q.name)){add(q.name==='stick'?'Pick up':'Strip','use',()=>gather(w,b));if(all)add('Take in hand','use',()=>grab(w,t,false));return l}
   if(!p.mount&&useful(w,b)){const no=isBed(b)&&unsafe(w);if(isBed(b))add(w.s.night||w.s.clock<6.4?'Sleep until morning':'Rest until dusk','time',()=>{if(no)return w.say(no,1.8);doze(w,()=>sleepIn(w,b)&&w.hook.saved?.())},no);else add('Open','pack',()=>w.hook.interact?.({type:'home',obj:b}),Object.keys(storeOf(w,b)).length?null:'empty');add('Move it','use',()=>grab(w,t,false));if(heavy(b))add('Push it','arrow',()=>shove(w,b));return l}
   if(stonesIn(b)){const S=w.s.sledge,room=S&&!w.s.zone&&near(w,S,7)?roomOn(S):0;if(q.name==='fieldstone'){add('Put in the pack','pack',()=>gatherStones(w,b),'all that lie here');if(room>PER_STONE)add('Load on the sledge','use',()=>loadStone(w,S,b,room));add('Take in hand','use',()=>grab(w,t,false))}else{if(room>PER_STONE*4)add('Load on the sledge','use',()=>loadStone(w,S,b,room),'worth four stones');add('Drag','use',()=>grab(w,t,false));add('Break it','axe',()=>w.toil(PICK));add('Push it','arrow',()=>shove(w,b))}return l}
   if(q.carcass&&q.mass>9&&q.mass<150){add('Carry on the shoulder','use',()=>grab(w,t,false));add('Drag along the ground','use',()=>drag(w,t))}
