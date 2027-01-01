@@ -1,3 +1,4 @@
+import {orb} from './ascend'
 import {v,at,mul,align,xf,add,mix,sub,Matrix4,Quaternion,clamp,lerp,smooth,sin,cos,abs,max,PI,TAU} from './core'
 import {drawn,rolling} from './combat'
 import {eyeDraw} from './sheath'
@@ -20,7 +21,18 @@ export function eyeHands(w,r,limb,draw,F,narrow){
  const put=(a)=>v(wide(a.x),a.y*F,a.z),axe=(spell?p.blade:tool)===1,away=swordAway(w)&&(p.tool===0||p.tool>1),bare=tool===19
  let show={kind:'none',key:'none',tool:null,R:null,L:null,pr:POSE.grip,pl:free},glow=null
  // ------------------------------------------------------------- what the hands do
- if(bare){
+ if(tool===20){
+  // Ascendant: what each hand shows follows what the body outside does (fight.js, skyAct).
+  const b=p.broom?.sky?p.broom:null,act=s?.act?.startsWith('sky')?s.act:deed?.act?.startsWith('sky')?deed.act:null,race=b&&b.boost>.45&&!act,fly=b&&b.lean>.45&&!act,name=side=>{
+   if(act==='skyR'||act==='skyL')return act===(side>0?'skyR':'skyL')?'strike':'drawn';if(act==='skyp1'||act==='skyp2'||act==='skyburst')return (act!=='skyp2')===(side>0)?'skyfist':'skyback';if(act==='skykick')return 'skyup';if(act==='skycharge')return 'skycup';if(act==='skybeam')return 'skybeam';if(act==='skyease')return 'strike'
+   return b?.carry?'skycarry':b?.strike||race?'skyrace':fly?'skyfly':'strike'}
+  const live=s?.act?f:act==='skyease'?.6+.4*clamp((t-deed.born)/deed.length):0,X=b?.flex||{side:0,arch:0},u0=act==='skyR'||act==='skyL'?.2+.8*live:live
+  show={...show,kind:'bare',key:(act||'')+(s?s.born:'')+name(1)+name(-1),quick:act?.08:.2};const w0=w.p.ghost&&t-w.p.ghost<.3?1-(t-w.p.ghost)/.3:0
+  for(const side of [1,-1]){const g=gestureAt(palmKeys(name(side),side),u0),pos=put(g.pos),hum=act==='skybeam'?.006:act==='skycharge'?.003+.004*clamp((t-deed.born)/.5):b?.0025*clamp(b.speed/30):0
+   pos.x+=-.05*X.side+hum*sin(t*57+side);pos.y+=.028*X.side*side-.035*X.arch+hum*sin(t*71+side*2)+(b&&!act?.008*sin(t*1.9+side):0)-.2*w0;pos.z+=.03*X.arch+.12*w0
+   const m=mul(at(v(),0,0,-.16*X.side),new Matrix4().makeRotationFromQuaternion(g.turn).setPosition(pos));if(side>0){show.R=m;show.pr=g.pose}else{show.L=m;show.pl=g.pose}}
+  w.heroHands={at:t,act,u:act==='skycharge'?clamp((t-deed.born)/.5):0}
+ }else if(bare){
   const act=s?.act==='grab'?null:s?.act,u=act?f:0,keys=side=>act==='palms'?palmKeys('both',side):act==='loose'?palmKeys('loose',side):act===(side>0?'palmR':'palmL')?palmKeys('strike',side):act?palmKeys('drawn',side):deed?.act==='gather'?palmKeys('gather',side):palmKeys('strike',side)
   show={...show,kind:'bare',key:act?act+s.born:deed?.act==='gather'?'gather':'wait',quick:.12};for(const side of [1,-1]){const g=gestureAt(keys(side),u),pos=put(g.pos);if(deed?.act==='gather'){const c=deed.charge||0;pos.x+=side*.05*c*F;pos.y+=.0025*sin(t*47+side)*c}const m=new Matrix4().makeRotationFromQuaternion(g.turn).setPosition(pos);if(side>0){show.R=m;show.pr=g.pose}else{show.L=m;show.pl=g.pose}}
  }else{
@@ -88,6 +100,7 @@ export function eyeHands(w,r,limb,draw,F,narrow){
  if(out.tool){limb(1,fistOf(out.tool),POSE.grip);draw(out.kind==='axe'?steel('axe'):swordMesh(armsTier(w.s,'sword')),mul(out.tool,at(v(0,axe?-.187:0,0))));if(out.kind!=='axe'&&enchanted(w))eyeBrand(w,draw,out.tool);if(out.two>.02&&out.L)out.L=mixFrame(out.L,leftFist(mul(out.tool,at(v(0,-.115,0)))),smooth(0,1,out.two))}
  else if(out.R)limb(1,out.R,out.pr)
  if(out.L)limb(-1,out.L,out.two>.5?POSE.grip:out.pl)
+ if(tool===20&&out.L&&out.R)heroLight(w,r,out)
  w.eyePalm=out.L&&spell?{at:t,p:xf(mul(r.cam.matrixWorld,out.L),v(.1,-.05,0))}:null
  if(glow&&out.L&&pressed<.4)light(w,draw,out.L,glow,t)
 }
@@ -116,4 +129,10 @@ function light(w,draw,frame,g,t){
  }else if(tool<12){
   const s=.05*size;if(s>.004){draw(prop(spellModel[tool]),at(add(centre,v(0,.03,0)),t*(2.16+5*gather),0,0,s));for(let i=0;i<7;i++){const a=t*3+i*.91;draw(prop(sparkModel[tool]),at(add(centre,v(.06*sin(a)*size,.03+.06*cos(a)*size,.035*sin(a*3))),0,0,0,.005*size))}}
  }
+}
+// Light in his own hands, seen from within: small flames round both, the ball between them, the mouth of the beam.
+function heroLight(w,r,out){
+ const t=w.s.time,q=w.heroHands||{},M=r.cam.matrixWorld,P=[out.R,out.L].map(m=>xf(mul(M,m),v(0,.07,0))),hot=q.act?1.3:.7,n=r.cam.matrixWorld.elements,U=v(n[4],n[5],n[6])
+ P.forEach((h,i)=>{r.puff(h.x,h.y,h.z,.16,0,7,0,0,.55*hot,9);for(let j=0;j<4;j++){const c=Math.floor(t*15)*7+j*13+i*31,x=((c*37%100)/100-.5)*.07,l=.04+.06*((c*53%100)/100);r.ribbon([0,.5,1].map((s,m)=>({x:h.x+n[0]*x+U.x*l*s,y:h.y+n[1]*x+U.y*l*s,z:h.z+n[2]*x+U.z*l*s,w:.007*[.4,1,.05][m],a:.6*hot*(1-.5*s)})),15)}})
+ if(q.act==='skycharge')orb(r,P[0].clone().lerp(P[1],.5),.03+.1*q.u,q.u,t)
 }

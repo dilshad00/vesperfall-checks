@@ -18,7 +18,7 @@ import {sheathing,hanging,phases} from './sheath'
 import {archer,bowMesh} from './bow'
 import {gear} from './gear'
 import {lame,gone,useless,crutch,drawMaim,withoutFingers} from './maim'
-import {stage,acts} from './fight'
+import {flexed,stage,acts} from './fight'
 import {hold,tucked} from './gait'
 import {FIST} from './swords'
 const stagePad={},rivals=['slash','back','over']
@@ -619,6 +619,7 @@ export function pose(a,time,ground=()=>0){
  const legs=lame(a);if(legs&&!a.mounted){const s=useless(a,'RL')||gone(a,'RL')&&!useless(a,'LL')?-1:1,q=(.5+.5*sin(step*TAU)*s)*weight,k=legs===2?1:.42;roll+=s*.12*k*q;crouch+=.05*k*q+(legs===2?.03:0);lean+=(legs===2?.09:.03);if(legs===2&&!(seat>.02)){const j=useless(a,'RA')?1:0,c=j?1:-1,sw=.16*weight*sin(step*TAU);grip[j]=v(c*.3,.83,.12+sw);item(crutch(),at(v(c*.31,0,.12+sw),0,-sw*.4,c*.05))}}
  // A blow of the traveller: hips, back, feet and hands all come from fight.js.
  const F=a.fight&&!a.mounted&&!a.broom&&!a.swim&&!a.climb&&!(a.roll>0)?stage(a.fight,a.moment??0,stagePad):rival(a,time,contact.strike)
+ if(F&&a.sky?.flex&&a.fight)flexed(F,a.sky.flex)
  const B=F?{m:F.m,low:1,up:1,fight:1}:legs===2||legs&&weight>.3||seat>.02||hurt&&part.endsWith('leg')&&weight>.3||a.burden&&a.burden.u<.92||a.stoop>.04||a.tying||a.role==='wayfarer'&&groundWork.has(action)?null:bodyFor(a,time,a.speed??(run*2.9+1.4)*weight,contact.strike,flinch,part==='head'),M=B?.m,sunk=a.role==='wayfarer'&&!(a.guard>.01)||action==='kneel'||action==='pray'||action==='practise'?0:crouch,low=B?B.low:0,upper=B?B.up*(1-(B.cut?.3:.25)*clamp(abs(flinch))):0
  if(a.maim){if(useless(a,'RA'))grip[0]=null;if(useless(a,'LA'))grip[1]=null}
  if(B?.cast)grip[0]=grip[1]=null
@@ -844,7 +845,10 @@ export function pose(a,time,ground=()=>0){
   }
   if(F&&(F.open||F.reach&&!j)){
    // Open palms push: fingers up, or the hand lies back like a bowl.
-   const fore=sub(hand,elbow).normalize(),up=v(0,1,.12).addScaledVector(fore,-v(0,1,.12).dot(fore)).normalize();bones[A+2]=world(align(hand,add(hand,up.lerp(fore,.35)),fore,0))
+   const fore=sub(hand,elbow).normalize(),up=v(0,1,.12).addScaledVector(fore,-v(0,1,.12).dot(fore)).normalize()
+   // Both hands make one cup at the hip, and then one mouth: heel to heel, fingers up and fingers down.
+   if(F.cup){const [to,palm]=F.cup==='push'?[v(j?-.16:.16,j?-.93:.95,.3),v(j?.05:-.05,j?-.1:.05,1)]:j?[v(-.5,.25,-.55),v(-.25,-.9,-.3)]:[v(.25,-.12,.9),v(.3,.92,.1)];bones[A+2]=world(align(hand,add(hand,to.normalize()),palm.normalize(),0))}
+   else bones[A+2]=world(align(hand,add(hand,up.lerp(fore,.35)),fore,0))
   }
   if((B?.cut||B?.armed&&loose)&&!j){
    // The fist's own axis, found from its two stored directions.

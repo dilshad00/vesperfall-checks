@@ -76,6 +76,12 @@ body.touch #pad{display:block}
 #guard{right:calc(var(--right) + 166px);bottom:calc(var(--bottom) + 12px)}
 #ride{right:calc(var(--right) + 89px);bottom:calc(var(--bottom) + 86px)}
 #broom{right:calc(var(--right) + 158px);bottom:calc(var(--bottom) + 77px)}
+#pad .power{display:none;width:60px;height:60px;flex-direction:column;gap:0;border-color:#b79bff;background:#1a1233c2;color:#efe6ff}#pad .power svg{width:25px;height:25px}#pad .power span{font-size:9.5px;letter-spacing:.04em;line-height:1;text-shadow:0 1px 3px #000}
+body.ascendant #pad .power:not([hidden]){display:flex;align-items:center;justify-content:center}body.ascendant #pad #ride,body.ascendant #pad #broom{display:none}
+#pad #beam{width:68px;height:68px;right:calc(var(--right) + 84px);bottom:calc(var(--bottom) + 84px);border-color:#7fe6ff;background:#0c2a3ac9;color:#d8f8ff}
+#pad #blink{right:calc(var(--right) + 160px);bottom:calc(var(--bottom) + 80px)}
+#pad #grab{right:calc(var(--right) + 16px);bottom:calc(var(--bottom) + 172px);border-color:#ffd9a0;background:#33210fc9;color:#ffeccb}
+#pad .power.ready,#pad .power:active{box-shadow:0 0 20px currentColor}#pad .power:disabled{opacity:.35}
 #broom.ready{box-shadow:0 0 16px #b183ffb0;border-color:#d9bcff}
 /* The spell wheel: a big gold ring, and a ring of small ones round it. */
 #wheel{position:absolute;right:calc(var(--right) + 122px);bottom:calc(var(--bottom) + 118px);width:0;height:0;z-index:2}

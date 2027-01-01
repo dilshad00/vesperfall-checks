@@ -811,3 +811,13 @@ The project now lives in E:/MY GAME under git. The Codex folder is an untouched 
 - worthy.js: theWorthy(s) is one single person (s.worthy), the best heart without any case; another one when that one dies or does wrong. People hear the sword from 70 m and leave their work.
 - A new game has no bow (s.bowless): page checks that want one have to buy it first.
 - Tests: ascend <part>, brand notice. Pictures: hero_<leap|hover|race|blink|shots|fists|star|beam|shatter|skid|slam|carry>_<play|side>.
+
+## 12.7: a society that looks after itself
+
+- offices.js: nobody's place stays empty. s.vacant[id] goes empty, go, learn (the king: council, speak, crown). appoint() gives role, trade, home; b.was keeps what he was and b.self the face (faceKey in body.js). Who comes back from the dead gets the place again (giveBack). Shops ask keeperOf(o), never o.id.
+- homeward.js: toHall() is the only way to send somebody to the throne; the path finder looks at 960 cells and gives up at castle walls, crags and long detours. Long ways need way points (offices CLIMB for the Glass School, classes gate and doors).
+- hospital.js (house, things), ward.js (a.patient, a.visit, a.bier): severe wounds under 62, the stretcher under 36. a.ward belongs to the Pale Magister's shield: never use that name.
+- rite.js: s.rite, a.rite (body belongs to the rite: no funeral, drawn there), a.riter. Two to four mages; then offices.js waits.
+- academy.js (buildings, in hall measures), classes.js (timetable lessonOf, a.class, a.gift, a.schooling, callingOf for kin.comeOfAge). Boarders have town 'school'.
+- places.js: inSchool and inWard level the ground; schoolPaved and cleared keep grass, bushes and boulders off.
+- Tests: offices, ward, classes <part>. Pictures: office_, ward_, bier_side, rite_side, alder_<out|gate|back|court|hall|magic|letters|sword|bow>. Hold s.clock in tests; setHour backwards is a whole day later, and children grow up.

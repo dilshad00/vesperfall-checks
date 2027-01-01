@@ -116,13 +116,28 @@ export const acts={
 ,
  // ---- Ascendant (ascend.js). In the air the feet hang: one leg long, the other knee drawn up.
  skyhover:{len:3.4,hold:1,keys:fill([
-  K(0,{hip:[0,.9,0],pel:[-.16,0,0],chest:[-.26,.02,.02],head:[.1,.06],R:[-.11,.05,-.14,-.2,.65],L:[.13,.42,.14,.12,.4],hand:[-.4,1.0,.16],off:[.42,1.02,.1],blade:[0,.2,1]}),
-  K(.5,{hip:[0,.9,.01],chest:[-.22,.05,-.02],L:[.13,.46,.17,.12,.35],hand:[-.42,1.03,.13],off:[.4,1.0,.15]}),
-  K(1,{hip:[0,.9,0],chest:[-.26,.02,.02],L:[.13,.42,.14,.12,.4],hand:[-.4,1.0,.16],off:[.42,1.02,.1]})])},
- skyfly:{len:1.6,hold:1,keys:fill([
-  K(0,{hip:[0,.94,0],pel:[0,-.06,0],chest:[.03,-.2,0],head:[0,-.62],R:[-.08,.04,-.1,-.08,1.15],L:[.09,.0,-.16,.1,1.25],hand:[-.4,.88,-.2],off:[.4,.88,-.2],blade:[0,-1,0]}),
-  K(.5,{chest:[-.03,-.18,0],R:[-.08,.01,-.15,-.08,1.2],L:[.09,.04,-.1,.1,1.15],hand:[-.41,.9,-.18],off:[.39,.87,-.21]}),
-  K(1,{chest:[.03,-.2,0],R:[-.08,.04,-.1,-.08,1.15],L:[.09,.0,-.16,.1,1.25],hand:[-.4,.88,-.2],off:[.4,.88,-.2]})])},
+  K(0,{hip:[0,.9,0],pel:[-.16,0,0],chest:[-.24,.0,.02],head:[.1,.06],R:[-.11,.03,-.17,-.2,.7],L:[.13,.4,.13,.12,.42],hand:[-.46,.98,.1],off:[.47,1.0,.08],blade:[0,.2,1]}),
+  K(.25,{hip:[.01,.905,.01],chest:[-.2,-.03,0],R:[-.11,.01,-.2,-.2,.75],hand:[-.49,1.02,.06],off:[.49,1.03,.05]}),
+  K(.5,{hip:[0,.9,.01],chest:[-.19,.05,-.02],L:[.13,.45,.17,.12,.35],hand:[-.47,1.03,.12],off:[.46,1.0,.13]}),
+  K(.75,{hip:[-.01,.895,0],chest:[-.23,.03,.0],R:[-.11,.05,-.14,-.2,.65],hand:[-.45,.97,.14],off:[.47,.98,.1]}),
+  K(1,{hip:[0,.9,0],chest:[-.24,.0,.02],R:[-.11,.03,-.17,-.2,.7],L:[.13,.4,.13,.12,.42],hand:[-.46,.98,.1],off:[.47,1.0,.08]})])},
+ skyfly:{len:2.2,hold:1,keys:fill([
+  K(0,{hip:[0,.94,0],pel:[0,-.04,0],chest:[.05,-.24,0],head:[0,-.66],R:[-.09,.06,-.12,-.1,1.2],L:[.1,.2,-.2,.12,1.35],hand:[-.62,1.06,-.16],off:[.62,1.06,-.16],blade:[0,-1,0]}),
+  K(.3,{chest:[0,-.2,.03],R:[-.09,.0,-.16,-.1,1.25],L:[.1,.16,-.24,.12,1.4],hand:[-.65,1.1,-.12],off:[.61,1.03,-.19]}),
+  K(.65,{chest:[-.05,-.23,-.03],R:[-.09,.05,-.1,-.1,1.15],L:[.1,.24,-.17,.12,1.3],hand:[-.6,1.03,-.2],off:[.65,1.1,-.13]}),
+  K(1,{chest:[.05,-.24,0],R:[-.09,.06,-.12,-.1,1.2],L:[.1,.2,-.2,.12,1.35],hand:[-.62,1.06,-.16],off:[.62,1.06,-.16]})])},
+ // Full speed: one fist ahead, the other at the hip, the body one long bow.
+ skyrace:{len:1.4,hold:1,keys:fill([
+  K(0,{hip:[0,.95,0],pel:[.12,-.04,0],chest:[.3,-.2,-.06],head:[-.16,-.68],R:[-.07,.0,-.1,-.06,1.3],L:[.09,.17,-.12,.1,1.3],hand:[-.15,1.98,.06],off:[.3,.94,-.02],blade:[0,1,0]}),
+  K(.5,{chest:[.25,-.16,-.03],R:[-.07,-.02,-.14,-.06,1.35],L:[.09,.2,-.16,.1,1.35],hand:[-.14,1.99,.03],off:[.31,.96,-.04]}),K(1,{chest:[.3,-.2,-.06],R:[-.07,.0,-.1,-.06,1.3],L:[.09,.17,-.12,.1,1.3],hand:[-.15,1.98,.06],off:[.3,.94,-.02]})])},
+ // Straight up, both arms long at the sides. Headlong down, arms swept back.
+ skyrise:{len:1.8,hold:1,keys:fill([
+  K(0,{hip:[0,.95,0],pel:[0,-.05,0],chest:[0,-.16,0],head:[0,-.34],R:[-.07,.0,-.06,-.1,1.2],L:[.09,.12,-.02,.1,1.1],hand:[-.33,.84,-.1],off:[.33,.84,-.1]}),K(.5,{chest:[.04,-.13,.02],L:[.09,.16,.0,.1,1.05],hand:[-.35,.87,-.08],off:[.34,.85,-.12]}),K(1,{chest:[0,-.16,0],L:[.09,.12,-.02,.1,1.1],hand:[-.33,.84,-.1],off:[.33,.84,-.1]})])},
+ skydive:{len:1.2,hold:1,keys:fill([
+  K(0,{hip:[0,.94,0],pel:[0,-.02,0],chest:[0,-.1,0],head:[0,-.5],R:[-.08,.08,-.1,-.08,1.25],L:[.09,.02,-.16,.1,1.3],hand:[-.42,.92,-.42],off:[.42,.92,-.42]}),K(.5,{hand:[-.44,.96,-.45],off:[.43,.94,-.4],R:[-.08,.05,-.14,-.08,1.3]}),K(1,{hand:[-.42,.92,-.42],off:[.42,.92,-.42],R:[-.08,.08,-.1,-.08,1.25]})])},
+ // Out of full speed he throws himself upright against the air.
+ skybrake:{len:.6,hold:1,open:1,keys:fill([
+  K(0,{hip:[0,.84,-.1],pel:[.1,-.16,0],chest:[.16,-.3,.03],head:[0,.14],R:[-.16,.2,.26,-.2,-.2],L:[.15,.42,.36,.14,-.1],hand:[-.5,1.34,.34],off:[.52,1.3,.34]}),K(.5,{hand:[-.52,1.38,.3],off:[.54,1.33,.31]}),K(1,{hand:[-.5,1.34,.34],off:[.52,1.3,.34]})])},
  skyleap:{len:.4,keys:fill([
   K(0,{hip:[0,.56,-.1],pel:[0,.3,0],chest:[0,.62,0],head:[0,-.4],R:[-.2,.11,-.1,-.3,.1],L:[.2,.11,.1,.3,0],hand:[-.46,.66,-.32],off:[.46,.66,-.32]}),
   K(.25,{hip:[0,.5,-.1],chest:[0,.72,0],hand:[-.48,.62,-.4],off:[.48,.62,-.4]}),
@@ -143,10 +158,13 @@ export const acts={
   K(.3,{hip:[0,.9,.05],pel:[-.1,.04,0],chest:[-.5,.1,.05],head:[0,.06],off:[.1,1.4,.76],hand:[-.34,1.18,.02]}),
   K(.5,{off:[.13,1.44,.62],chest:[-.42,.06,.04]}),K(1,{chest:[-.3,.06,0],off:[.14,1.38,.6],hand:[-.34,1.2,.04]})])},
  // The light is gathered at the hip between both hands, then the arms go out and hold against it.
- skycharge:{len:1,hold:1,open:1,keys:fill([
-  K(0,{hip:[-.02,.84,-.06],pel:[-.8,.08,0],chest:[-1.1,.2,0],head:[-.1,.12],R:[-.2,.1,-.3,-.9,.1],L:[.16,.13,.28,.1,0],hand:[-.48,.96,-.08],off:[-.2,1.08,.2]}),K(.5,{hip:[-.02,.82,-.06],hand:[-.49,.95,-.09]}),K(1,{hip:[-.02,.84,-.06],hand:[-.48,.96,-.08]})])},
- skybeam:{len:.5,hold:1,open:1,keys:fill([
-  K(0,{hip:[0,.8,-.02],pel:[0,.06,0],chest:[0,.16,0],head:[0,.04],R:[-.22,.13,-.42,-.5,.4],L:[.18,.11,.46,.1,0],hand:[-.1,1.35,.72],off:[.1,1.33,.72]}),K(.5,{hip:[.008,.795,-.03],chest:[.015,.17,.01],hand:[-.105,1.36,.71]}),K(1,{hip:[0,.8,-.02],chest:[0,.16,0],hand:[-.1,1.35,.72]})])},
+ skycharge:{len:.5,hold:1,open:1,cup:'hold',keys:fill([
+  K(0,{hip:[-.06,.7,-.08],pel:[-.55,.12,0],chest:[-.98,.26,.05],head:[.06,.06],R:[-.3,.11,-.28,-.9,.1],L:[.27,.11,.36,.15,0],hand:[-.42,.98,-.06],off:[-.34,1.1,.06]}),K(.5,{hip:[-.062,.695,-.082],hand:[-.424,.976,-.064],off:[-.345,1.095,.055]}),K(1,{hip:[-.06,.7,-.08],hand:[-.42,.98,-.06],off:[-.34,1.1,.06]})])},
+ skybeam:{len:.34,hold:1,open:1,cup:'push',keys:fill([
+  K(0,{hip:[0,.68,.08],pel:[.02,.1,0],chest:[.05,.24,0],head:[0,.0],R:[-.27,.13,-.5,-.5,.45],L:[.22,.11,.5,.12,0],hand:[-.05,1.37,.74],off:[.05,1.25,.73]}),K(.5,{hip:[.006,.674,.07],chest:[.06,.25,.008],hand:[-.053,1.375,.73],off:[.047,1.255,.72]}),K(1,{hip:[0,.68,.08],chest:[.05,.24,0],hand:[-.05,1.37,.74],off:[.05,1.25,.73]})])},
+ // Spent: the arms sink, he breathes out.
+ skyease:{len:.7,open:1,keys:fill([
+  K(0,{hip:[0,.7,.04],chest:[.05,.24,0],R:[-.24,.12,-.42,-.5,.35],L:[.2,.11,.42,.12,0],hand:[-.09,1.34,.66],off:[.09,1.28,.66]}),K(.3,{hip:[0,.78,-.02],chest:[0,.06,0],hand:[-.26,1.2,.52],off:[.26,1.18,.52]}),K(1,{hip:[0,.88,0],chest:[-.2,.03,0],R:[-.13,.06,-.14,-.2,.5],L:[.14,.3,.12,.12,.4],hand:[-.44,1.0,.14],off:[.45,1.0,.12]})])},
  // Fists: right, left, and one from below that lifts the other off the ground.
  skyp1:{len:.36,let:.36,keys:fill([
   K(0,{hip:[-.03,.86,-.05],pel:[-.6,.04,0],chest:[-1,.08,.04],head:[.1,.06],R:[-.11,.06,-.12,-.2,.6],L:[.13,.44,.16,.12,.4],hand:[-.42,1.28,-.16],off:[.16,1.36,.44]}),
@@ -197,5 +215,17 @@ export function stage(name,u,out={}){
  out.hand=three('hand');out.off=three('off');out.blade=three('blade').normalize();out.spin=g('spin');out.go=g('go')
  const A=acts[name],two=A?.two?smooth(A.two[0],A.two[0]+.14,u)*(1-smooth(A.two[1]-.12,A.two[1],u)):0
  if(two>0)out.off.lerp(out.hand.clone().addScaledVector(out.blade,-.13),two)
- out.open=!!A?.open;out.reach=!!A?.reach;out.two=two;return out
+ out.open=!!A?.open;out.cup=A?.cup||null;out.reach=!!A?.reach;out.two=two;return out
+}
+// ------------------------------------------------------------- a body that gives
+// In flight nobody is a board. In a turn the whole of him follows the bow he flies: head and feet to the inner
+// side, hips out, and it swings on a little when the turn is over. Climbing bends him back, diving folds him.
+//   s={side,arch,sway,t}: side + to his left, arch + backwards, both about -1 to 1
+const B0=new Quaternion(),B1=new Quaternion()
+export function flexed(F,s){
+ const m=F.m,{side:S,arch:A,sway:W=1,t}=s,add=(k,y,p,r)=>{B0.set(m[k],m[k+1],m[k+2],m[k+3]);B1.copy(euler(y,p,r));B0.multiply(B1);m[k]=B0.x;m[k+1]=B0.y;m[k+2]=B0.z;m[k+3]=B0.w},w=W*.05
+ add(3,.22*S,.16*A,.2*S);add(7,.3*S+w*sin(t*2.3),-.34*A+w*.6*sin(t*1.7+1),-.42*S);add(11,.34*S,-.16*A,-.2*S);m[0]-=.07*S;m[2]+=.05*A
+ for(const [k,e] of [[39,-1],[49,1]]){const lag=.03*W*sin(t*3.1+e*1.4);m[k]+=.34*S+lag*.5;m[k+1]+=.1*Math.abs(S)+.05*Math.max(0,A);m[k+2]-=.34*A-lag}
+ for(const [h,e] of [[F.hand,-1],[F.off,1]]){h.x+=.1*S+.02*W*sin(t*2.7+e);h.y+=-.16*S*e;h.z-=.16*A+.02*W*sin(t*2.1+e*2)}
+ return F
 }

@@ -119,6 +119,8 @@ export class Controls{
   const shield=ui('guard')
   shield.addEventListener('pointerdown',e=>{e.preventDefault();shield.setPointerCapture(e.pointerId);this.raise('touch')})
   for(const type of ['pointerup','pointercancel','lostpointercapture'])shield.addEventListener(type,()=>this.lower('touch'))
+  // The buttons of Ascendant: the beam lasts as long as the finger stays on it.
+  {const el=ui('beam');el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);this.ray=e.pointerId;g.action('beam')});for(const id of ['blink','grab'])ui(id).addEventListener('pointerdown',e=>{e.preventDefault();g.action(id)})}
   for(let id of ['hit','ride','jump','broom']){
    let el=ui(id)
    el.addEventListener('pointerdown',e=>{
@@ -143,6 +145,7 @@ export class Controls{
     if(e.pointerId===this.stick)this.rest()
     if(e.pointerId===this.attack)this.attack=null
     if(e.pointerId===this.up)this.up=null
+    if(e.pointerId===this.ray)this.ray=null
     if(e.pointerId===this.drag){
       this.drag=null
       if(!this.wakingDrag&&this.moved<5&&e.type==='pointerup'&&g.mode==='play'&&!g.panel){
@@ -215,6 +218,6 @@ export class Controls{
  state(){
   let k=this.keys,dir=(a,b)=>(k[a]?1:0)-(k[b]?1:0)
   let f=this.analog
-  return {cast:this.attack!==null,up:!!k.Space||this.up!=null,guard:!!this.guard,x:f.x+dir('KeyD','KeyA'),z:f.z+dir('KeyW','KeyS'),lookX:dir('ArrowRight','ArrowLeft'),lookY:dir('ArrowDown','ArrowUp'),run:k.ShiftLeft||k.ShiftRight||hypot(f.x,f.z)>.935}
+  return {cast:this.attack!==null,beam:this.ray!=null||!!k.KeyH,up:!!k.Space||this.up!=null,guard:!!this.guard,x:f.x+dir('KeyD','KeyA'),z:f.z+dir('KeyW','KeyS'),lookX:dir('ArrowRight','ArrowLeft'),lookY:dir('ArrowDown','ArrowUp'),run:k.ShiftLeft||k.ShiftRight||hypot(f.x,f.z)>.935}
  }
 }

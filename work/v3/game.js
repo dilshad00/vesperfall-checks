@@ -1,3 +1,4 @@
+import {nearest,grabOrSet} from './ascend'
 import {wearRole} from './wardrobe'
 import {remember as keepLast,between} from './tween'
 import {titleCamera} from './wayfarer'
@@ -218,7 +219,7 @@ class Game{
     const p=w.p
     if(w.s.zone)return w.say('Change views in the vale.')
     p.stroll=false;w.viewBack=null
-    if(p.broom?.sky)return
+    if(p.broom?.sky){p.broom.mode=p.broom.mode===2?0:2;return w.say(p.broom.mode?'First person':'Behind the hero',1)}
     if(p.broom){p.broomView=p.broom.mode=(p.broom.mode+1)%3;return w.say(['Close behind','Far behind','First person'][p.broom.mode],1)}
     p.view=p.view===2?1:p.view===1?ABOVE:p.view===ABOVE?0:1;w.cursor=null;w.aboveNow=null
     if(p.view===ABOVE){p.above=null;this.input.unlock()}else this.input.lock()
@@ -227,6 +228,9 @@ class Game{
    else if(id==='gear'||id==='tool')this.open('gear')
    else if(/^tool\d+$/.test(id))id==='tool11'?this.wheel.pick(11):w.equip(Number(id.slice(4)))
    else if(id==='dig')w.startDig()
+   else if(id==='blink')w.dodge(this.input.state())
+   else if(id==='grab')grabOrSet(w)
+   else if(id==='beam'){}
    else if(id==='choices'){if(!w.choices())w.use()}
    else if(id==='hit'&&heldSpell(w)&&(!w.p.mount||w.p.tool===15))w.pressed=true
    else if(['hit','use','jump','ride','pack','broom'].includes(id))w[id]()
@@ -366,6 +370,8 @@ class Game{
     const scenic=p.stroll&&p.view===2&&!this.panel&&(w.until||0)<=s.time&&performance.now()-this.lastGesture>5150&&this.input.stick===null&&this.input.drag===null
     ui('hud').classList.toggle('scenic',!!scenic)
     ui('aim').hidden=p.view===2||isAbove(w)||!!p.broom&&(p.tool<2||p.tool===12)
+    // The power in hand brings its own buttons.
+    {const on=p.tool===20&&!p.mount&&!p.seated,near=on?nearest(w):null,arms=!!p.broom?.carry;document.body.classList.toggle('ascendant',on);if(on){ui('grab').hidden=!near;text('grabLabel',arms?'Set down':'Carry');ui('grab').classList.toggle('ready',arms);ui('beam').classList.toggle('ready',!!w.beam||p.deed?.act==='skycharge');ui('beam').disabled=arms;text('beamLabel',p.mana<8?'No focus':'Beam')}}
     ui('broom').classList.toggle('ready',!!p.broom);button('jump',p.broom?'up':'jump');button('guard',p.broom?'down':w.timber.held||w.layout?'turn':'guard')
     ui('camera').hidden=!!s.zone
     ui('aim').classList.toggle('ready',!!label);ui('aim').classList.toggle('roping',!!w.ropeMark);ui('use').classList.toggle('ready',!!label)

@@ -12,7 +12,8 @@ import {fowl} from './birds'
 import {tumble,heartOf} from './impact'
 import {wear,reeling} from './poise'
 import {shock} from './shock'
-import {cloud} from './blast'
+import {cloud,explode} from './blast'
+import {breakRock,isRock,quarried} from './quarry'
 import {flash,embers,dust} from './strikefx'
 import {crater} from './dirt'
 import {hurt} from './things'
@@ -51,12 +52,12 @@ export function takeOff(w){
  if(w.s.zone===1){w.say('There is no sky in here.',1.4);return true}
  const o=w.town.rooms.find(o=>!o.fallen&&abs(p.x-o.mid.x)<o.hx&&abs(p.z-o.mid.z)<o.hz&&p.y<o.floor+3);if(o){w.say('There is no room to fly in here.',1.4);return true}
  const ground=!p.air,y=p.y;p.stroll=false;p.dodge=p.slide=p.swing=p.deed=null;p.guard=false;p.guardWeight=0;p.seated=null;p.swim=false
- const b=p.broom={sky:true,born:w.s.time,view:p.view,leap:ground?w.s.time:null,speed:hypot(p.vx,p.vz),x:p.x,y,z:p.z,yaw:p.walkYaw??p.yaw,pitch:0,roll:0,lean:0,spin:0,yawRate:0,camY:y,boost:0,kick:0,camYaw:p.yaw,camPitch:w.pitch,camYawRate:0,camPitchRate:0,tilt:0,dist:3.6,side:.5,lift:0,fov:58,rush:0,mode:0,eyes:0,trails:[[],[],[],[]],strafe:0};still(b)
+ const b=p.broom={sky:true,born:w.s.time,view:p.view,leap:ground?w.s.time:null,speed:hypot(p.vx,p.vz),x:p.x,y,z:p.z,yaw:p.walkYaw??p.yaw,pitch:0,roll:0,lean:0,spin:0,yawRate:0,camY:y,boost:0,kick:0,camYaw:p.yaw,camPitch:w.pitch,camYawRate:0,camPitchRate:0,tilt:0,dist:3.6,side:.5,lift:0,fov:58,rush:0,mode:p.view===0?2:0,eyes:p.view===0?1:0,path:[],flex:{side:0,vs:0,arch:0,va:0},strafe:0};still(b)
  p.view=1;p.air=false;p.vy=ground?0:max(p.vy,2);w.trail=[];w.foam=[[],[]];w.lines=[]
  if(ground){ringOfDust(w,p.x,y,p.z,.9,16);w.fx('land',p.eye,0)}w.fx('gale',p.eye,0);w.hook.vibrate?.(24);w.event('ascend','up');w.hook.changed?.();return true
 }
 export function endFlight(w){
- const p=w.p,b=p.broom;if(!b?.sky)return;if(b.carry)setDown(w);p.broom=null;p.view=b.view||1;p.walkYaw=b.yaw;p.swing=p.deed=null;p.unseen=0;const y=w.land.floor(p.x,p.z);p.air=p.y>y+.1;p.vy=min(0,p.vy);p.vx*=.5;p.vz*=.5;w.event('ascend','down');w.hook.changed?.()
+ const p=w.p,b=p.broom;if(!b?.sky)return;if(b.carry)setDown(w);p.broom=null;p.view=b.mode===2?0:b.view||1;p.walkYaw=b.yaw;p.swing=p.deed=null;p.unseen=0;const y=w.land.floor(p.x,p.z);p.air=p.y>y+.1;p.vy=min(0,p.vy);p.vx*=.5;p.vz*=.5;w.event('ascend','down');w.hook.changed?.()
 }
 // Down on the ground: softly on both feet, or skidding in a crouch with the earth flying, or like a hammer.
 function touchDown(w,fall,speed){
@@ -80,7 +81,7 @@ export function skyFly(w,dt,input){
  const s=p.swing,busy=!!(s||p.deed),push=hypot(x,z),race=push>.5&&!!input.run&&!busy&&!b.strike&&age>.3,look=v(sin(p.yaw)*cos(p.pitch),-sin(p.pitch),cos(p.yaw)*cos(p.pitch)),side=v(-cos(p.yaw),0,sin(p.yaw))
  // Speed is built up in the air: the longer he races the faster he goes, and a dive adds to it.
  b.boost=approach(b.boost,race?1:0,race?.62:1.5,dt);if(race&&!b.racing){b.kick=1;b.boost=max(b.boost,.22);burstOfAir(w,v(p.x,p.y+.9,p.z),look,1);w.fx('surge',p.eye,0);w.hook.vibrate?.(24);shake(w,.22)}
- if(race&&b.boost>.8&&!b.broke){b.broke=true;b.kick=1;burstOfAir(w,v(p.x,p.y+.9,p.z),look,1.7);w.fx('boom',p.eye,0);shake(w,.35);w.kick=max(w.kick||0,.5)}if(!race)b.broke=false
+ if(race&&b.boost>.8&&!b.broke){b.broke=true;b.whirl=t;b.kick=1;burstOfAir(w,v(p.x,p.y+.9,p.z),look,1.7);w.fx('boom',p.eye,0);shake(w,.35);w.kick=max(w.kick||0,.5)}if(!race)b.broke=false
  b.racing=race;b.kick=approach(b.kick,0,2.2,dt)
  let want=v();const pace=lerp(CRUISE,FAST,b.boost)*(busy?.45:1)
  if(push>.05){want.addScaledVector(look,z*pace).addScaledVector(side,-x*min(pace,17));if(z>.3&&want.y<0)want.multiplyScalar(1+.35*clamp(p.pitch))}
@@ -110,12 +111,16 @@ export function skyFly(w,dt,input){
  b.yawRate=spring(b.yawRate,angleDiff(b.yaw,face),b.strike?16:7.5,dt,b.strike?30:8);b.yaw+=b.yawRate*dt
  b.lean=approach(b.lean,flat,b.strike?16:5.5,dt);const climb=atan2(-p.vy,max(.01,H));b.pitch=approach(b.pitch,b.lean*(1.38+clamp(climb,-1.35,1.4)*.94)+(1-b.lean)*clamp((z>0?.16:-.1)*min(1,V/8)*(push>.05?1:0),-.2,.2),b.strike?18:7,dt)
  b.roll=approach(b.roll,clamp(-b.yawRate*.3*b.lean-x*.2*(1-b.lean),-1,1),6,dt)
+ {const f=b.flex,bow=clamp((b.pitch-(b.was.pitch??b.pitch))/dt,-6,6),want=[clamp(b.yawRate*.36*b.lean+x*.55*(1-.75*b.lean)*-1,-1.1,1.1),clamp(-bow*.24*b.lean+b.kick*.75+(1-b.lean)*(z*-.25+clamp(p.vy*.05,-.4,.4)),-1,1)];for(let i=0;i<2;i++){const h=dt/2;f.vs+=((want[0]-f.side)*58-f.vs*8.2)*h;f.side+=f.vs*h;f.va+=((want[1]-f.arch)*58-f.va*8.2)*h;f.arch+=f.va*h}f.side=clamp(f.side,-1.3,1.3);f.arch=clamp(f.arch,-1.2,1.2)}
+ // Breaking through the air he turns once about himself.
+ if(b.whirl!=null){const u=(t-b.whirl)/.62;if(u>=1){b.whirl=null;b.spin=0;b.was.spin=0}else b.spin=TAU*smooth(0,1,u)*(b.flex.side<0?1:-1)}
+ if(b.top>26&&V<b.top*.72&&push<.2)b.brake=t;b.top=max(V,(b.top||0)-34*dt)
+ b.eyes=approach(b.eyes,b.mode===2?1:0,6.5,dt)
  b.x=p.x;b.y=p.y;b.z=p.z;b.speed=V;b.camY=approach(b.camY,p.y+p.vy*.03,13,dt)
  b.camYawRate=spring(b.camYawRate,angleDiff(b.camYaw,p.yaw),10,dt,8);b.camYaw+=b.camYawRate*dt;b.camPitchRate=spring(b.camPitchRate,p.pitch-b.camPitch,9,dt,6);b.camPitch+=b.camPitchRate*dt
  const f=smooth(8,FAST,V);b.tilt=approach(b.tilt,-b.roll*.16,4,dt);b.dist=approach(b.dist,4+3.9*f+1.1*b.kick+(b.strike?1.5:0),2.8,dt);b.side=approach(b.side,(busy?.95:.55)*(1-.7*f),3,dt);b.lift=approach(b.lift,clamp(-p.vy*.012,-.35,.35),3,dt);b.fov=approach(b.fov,58+19*f+7*b.kick,3.2,dt);b.rush=approach(b.rush,smooth(12,FAST,V)*.95+.35*b.kick,4,dt)
- // ---- four threads of light, from both hands and both feet
- if(!w.silent&&w.number%2===0){const on=smooth(11,20,V)*(t<(p.unseen||0)?0:1),body=w.figure&&w.number-w.figureAt<2?w.figure:null,F=body||null,d=v(p.vx,p.vy,p.vz).multiplyScalar(1/max(.1,V)),S=v(d.z,0,-d.x);if(S.lengthSq()<.01)S.set(1,0,0);S.normalize()
-  const spot=i=>{const e=i%2?1:-1;return F?(i<2?F.hands[i]:F.feet[i-2]).clone():v(p.x,p.y+.95,p.z).addScaledVector(S,e*(i<2?.38:.13)).addScaledVector(d,i<2?-.1:-.9)};b.trails.forEach((l,i)=>{if(on>.02||l.length&&l.at(-1).k>.02){const q=spot(i);l.push({x:q.x,y:q.y,z:q.z,k:on,t})}while(l.length&&t-l[0].t>1.5)l.shift()})}
+ // ---- the way he came. The four threads of light are laid along it (drawTrails).
+ if(!w.silent){const d=v(p.vx,p.vy,p.vz).multiplyScalar(1/max(.1,V)),S=v(-d.z,0,d.x),l=b.path,o=l.at(-1);if(S.lengthSq()<.02)S.set(o?.sx??1,0,o?.sz??0);S.normalize();if(o){S.lerp(v(o.sx,0,o.sz),.72).normalize()}l.push({x:p.x,y:p.y+.95,z:p.z,sx:S.x,sz:S.z,k:smooth(10,19,V)*(t<(p.unseen||0)?0:1),t});while(l.length>2&&t-l[0].t>1.7)l.shift()}
  if(w.number%3===0&&V>24&&!w.silent){const d=v(p.vx,p.vy,p.vz).normalize(),a=R()*TAU,X=v(d.z,0,-d.x).normalize(),Y=v().crossVectors(d,X),o=X.multiplyScalar(cos(a)).addScaledVector(Y,sin(a));cloud(w,{p:v(p.x,p.y+.95,p.z).addScaledVector(d,.6).addScaledVector(o,.45),v:o.multiplyScalar(4).addScaledVector(d,V*.55),born:t,life:span(.2,.36),r0:.14,r1:span(.4,.7),heat:0,cool:1,kind:10,alpha:.75,drag:2.2,hold:.1})}
  // ---- blows
  if(s)stepBlow(w,s)
@@ -124,25 +129,29 @@ export function skyFly(w,dt,input){
 }
 function stepBlow(w,s){const p=w.p,A=acts[s.act],u=share(w,s);if(!A){p.swing=null;return}if(A.let!=null&&u>=A.let&&!s.hit){s.hit=true;release(w,s)}if(u>=1||s.next&&u>=(A.let??.4)+.22){const more=s.next;p.swing=null;if(more)skyHit(w)}}
 // ------------------------------------------------------------- blink
-// The body breaks up into streaks, and comes together again where the stick points: seven metres on.
+// He burns up in white and violet shreds, a soft ring runs out from it, violet smoke stays where he was; and
+// where the stick points, nine metres on, the pieces close up again to a man of light, who cools.
 export function blink(w,input={}){
  const p=w.p,b=p.broom,t=w.s.time;if(t<(p.nextBlink||0)||p.mount||p.climb||w.timber.held)return false;if(!pay(w,5))return false
  const x=input.x||0,z=input.z||0,foe=hypot(x,z)<.2?mark(w,16):null,look=v(sin(p.yaw)*cos(p.pitch),b?-sin(p.pitch):0,cos(p.yaw)*cos(p.pitch)),from=v(p.x,p.y,p.z);let d
  // With the stick at rest: behind the one he looks at, or straight up.
  if(foe){const c=foe.c,o=v(c.x-p.x,0,c.z-p.z).normalize();d=v(c.x+o.x*1.7-p.x,b?c.y-1.1-p.y:0,c.z+o.z*1.7-p.z)}
  else if(hypot(x,z)<.2)d=b?v(0,5,0):v(-sin(p.walkYaw??p.yaw),0,-cos(p.walkYaw??p.yaw)).multiplyScalar(5)
- else d=look.multiplyScalar(z).add(v(-cos(p.yaw),0,sin(p.yaw)).multiplyScalar(-x)).normalize().multiplyScalar(7)
+ else d=look.multiplyScalar(z).add(v(-cos(p.yaw),0,sin(p.yaw)).multiplyScalar(-x)).normalize().multiplyScalar(9)
  const n=Math.ceil(d.length()/.28);for(let i=0;i<n;i++){w.space.move(p,d.x/n,d.z/n,.3);if(b){const q=bounds(w,p.x,p.z,p.y);p.y=clamp(p.y+d.y/n,q.low+.05,max(q.low+.05,min(q.high,q.low+95)))}else p.y=max(p.y-.3,w.land.floor(p.x,p.z))}
  const to=v(p.x,p.y,p.z),way=sub(to,from);if(foe){p.yaw=planar(p,foe.o);if(b)b.yaw=p.yaw;p.walkYaw=p.yaw}
- for(const [c,k] of [[from,1],[to,.8]])see(w,{kind:'pillar',p:c,S:k,life:k===1?.75:.5,seed:w.number+k*9,way:way.clone().multiplyScalar(k===1?.12:-.1)})
- see(w,{kind:'halo',p:from.clone().add(v(0,1,0)),S:2.3,life:.42,band:14,w:.11,face:true});see(w,{kind:'halo',p:to.clone().add(v(0,1,0)),S:1.5,life:.36,band:14,w:.08,face:true});see(w,{kind:'line',a:from.clone().add(v(0,1,0)),b:to.clone().add(v(0,1,0)),life:.24,band:14,w:.16})
+ const along=way.lengthSq()>.01?way.clone().normalize():v(0,1,0),yaw=b?b.yaw:p.walkYaw??p.yaw,mid=c=>c.clone().add(v(0,1,0))
+ see(w,{kind:'swarm',p:from.clone(),dir:along,yaw,mode:1,share:.34,S:1.06,life:.72});see(w,{kind:'swarm',p:to.clone(),dir:along,yaw,mode:2,share:.3,S:1.04,life:.52,wait:.05})
+ see(w,{kind:'mist',p:from.clone(),S:1,life:1.15,seed:w.number});see(w,{kind:'mist',p:to.clone(),S:.55,life:.5,seed:w.number+5})
+ see(w,{kind:'wave',p:mid(from),S:3.1,life:.5});see(w,{kind:'wave',p:mid(to),S:2,life:.42,wait:.07});see(w,{kind:'sheaf',a:mid(from),b:mid(to),life:.3,seed:w.number})
+ see(w,{kind:'kite',p:mid(from),dir:along,S:1.5,life:.3})
  // What is drawn glides after; only he is there at once.
- p.glide={d:sub(from,to),at:t};if(b){for(const k of ['x','y','z'])b.was[k]=b[k]=p[k];b.camY=p.y;for(const l of b.trails)if(l.length)l.at(-1).k=0}p.unseen=t+.13;p.untouched=t+.42;p.nextBlink=t+.34;p.swing=null;if(p.deed?.act?.startsWith('sky'))p.deed=null;p.vx*=.35;p.vz*=.35;w.fx('swish',p.eye,0);w.fx('zap',p.eye,0);w.hook.vibrate?.(16);w.kick=max(w.kick||0,.3);w.event('blink',p.id);return true
+ p.glide={d:sub(from,to),at:t};if(b){for(const k of ['x','y','z'])b.was[k]=b[k]=p[k];b.camY=p.y;b.path.length=0}p.unseen=t+.17;p.untouched=t+.46;p.ghost=t;p.nextBlink=t+.3;p.swing=null;if(p.deed?.act?.startsWith('sky'))p.deed=null;p.vx*=.35;p.vz*=.35;w.fx('gale',p.eye,0);w.fx('zap',p.eye,0);w.hook.vibrate?.(22);w.kick=max(w.kick||0,.55);w.glare=max(w.glare||0,.16);w.event('blink',p.id);return true
 }
 export const glideOf=w=>{const q=w.p.glide;if(!q)return null;const a=w.s.time-q.at;if(a>.6||a<0)return null;return q.d.clone().multiplyScalar(Math.exp(-11*a)*(1-smooth(.4,.6,a)))}
 // ------------------------------------------------------------- what the attack button does
 export function skyHit(w){
- const p=w.p,t=w.s.time,b=p.broom;if(p.mount||p.climb||w.timber.held||p.swim&&!b)return;if(!p.view)p.view=1;if(b?.carry)return w.say('Your arms are full.',1)
+ const p=w.p,t=w.s.time,b=p.broom;if(p.mount||p.climb||w.timber.held||p.swim&&!b)return;if(b?.carry)return w.say('Your arms are full.',1)
  if(p.swing){if(share(w)>.3)p.swing.next=true;return}if(p.deed||b?.strike)return
  const m=mark(w,70),near=m&&m.d<(b?4.4:3.1)
  if(near){const C=p.fists?.until>t?p.fists.n:0,weak=m.o.hp<=(m.o.maxHP||100)*.42||m.o.role&&reeling(w,m.o),act=C>=2?weak?'skyburst':'skykick':C?'skyp2':'skyp1';if(!pay(w,C>=2?6:2))return;p.fists={n:(C+1)%3,until:t+1.1};p.swing={...begin(w,act,{tool:ASCEND,reach:1.1,far:4}),foe:m.o,hit:false};if(!b){p.swing.near=m.o.role?m.o:p.swing.near;const f=v(m.o.x-p.x,0,m.o.z-p.z),d=f.length();if(d>1.3&&d<4)w.space.move(p,f.x/d*(d-1.15),f.z/d*(d-1.15),.3)}w.fx('swish',p.eye,0);return}
@@ -159,7 +168,7 @@ export function release(w,s){
  const foe=s.foe;if(!alive(foe))return;const c=heart(foe),my=v(p.x,p.y+1.2,p.z),to=sub(c,my),d=to.length();if(d>2.7)return;const dir=to.multiplyScalar(1/max(.05,d)),flatDir=v(dir.x,0,dir.z);if(flatDir.lengthSq()<.02)flatDir.copy(face);flatDir.normalize();const hitAt=c.clone().addScaledVector(dir,-.2)
  if(s.act==='skyburst')return shatter(w,foe,hitAt,flatDir)
  const heavy=s.act==='skykick',S=heavy?1.5:.85;harm(w,foe,(heavy?46:24)*pow,flatDir,hitAt,heavy?50:26);flash(w,hitAt,dir,S*.62);see(w,{kind:'shell',p:hitAt.clone(),S:heavy?1.9:.95,life:heavy?.42:.28});sparks(w,hitAt,heavy?16:8,S);see(w,{kind:'star',p:hitAt.clone(),S:heavy?2:1.1,life:.14});w.fx('thump',hitAt,5);if(heavy){w.fx('boom',hitAt,0);see(w,{kind:'slash',p:hitAt.clone(),a:-.5,S:2.6,life:.2,band:16,w:.09});burstOfAir(w,hitAt,v(flatDir.x*.6,.8,flatDir.z*.6).normalize(),.8);send(foe,flatDir,7,7.5,w)}
- w.halt=max(w.halt||0,heavy?.1:.05);shake(w,heavy?.55:.26);w.kick=max(w.kick||0,heavy?.75:.3);w.hook.vibrate?.(heavy?42:20);w.event('fist',s.act)
+ see(w,{kind:'swarm',p:hitAt.clone().add(v(0,-1.15,0)),dir:dir.clone(),yaw:p.yaw,mode:0,share:heavy?.4:.16,S:heavy?.9:.55,life:3,floor:w.land.floor(hitAt.x,hitAt.z)});zigzags(w,hitAt,heavy?12:5,heavy?1:.6);w.halt=max(w.halt||0,heavy?.1:.05);shake(w,heavy?.55:.26);w.kick=max(w.kick||0,heavy?.75:.3);w.hook.vibrate?.(heavy?42:20);w.event('fist',s.act)
 }
 function harm(w,o,power,dir,c,poise=0){
  if(o.kind){hurtBeast(w,o,Math.round(power),'storm',dir,'player',c);return}
@@ -169,6 +178,8 @@ function harm(w,o,power,dir,c,poise=0){
 // Thrown through the air.
 function send(o,dir,out,up,w){if(o.kind)return;if(o.hp>0)tumble(w,o,dir,42+out*3,up*.5);const f=o.fall||o.tumble?.s;if(f){f.rest=false;f.life=0;f.quiet=0;f.shove={x:dir.x*out,y:up,z:dir.z*out}}}
 const sparks=(w,p,n,S=1,tone=12)=>{const l=Array.from({length:n},()=>{const a=R()*TAU,h=span(-.35,1),q=Math.sqrt(max(0,1-h*h*.9));return {v:v(cos(a)*q,h,sin(a)*q).multiplyScalar(span(6,17)*S),life:span(.35,.95),w:span(.008,.02)*(.7+.4*S),bend:R()*99}});see(w,{kind:'sparks',p:p.clone(),l,life:1,tone,floor:w.land.floor(p.x,p.z)})}
+// Thin crooked threads of violet light that fly out of it and hang in the air a while.
+const zigzags=(w,p,n,S=1)=>see(w,{kind:'zig',p:p.clone(),life:1.5,floor:w.land.floor(p.x,p.z),l:Array.from({length:n},()=>{const a=R()*TAU,h=span(-.8,.9),q=Math.sqrt(1-h*h);return {d:v(cos(a)*q,h,sin(a)*q),s:span(7,22)*S,far:span(.2,1),len:span(.35,1.1)*S,life:span(.5,1),bend:R()*99,hot:R()<.35}})})
 // ------------------------------------------------------------- the falling star
 function land(w,foe,struck){
  const p=w.p,b=p.broom,c=alive(foe)?heart(foe):v(p.x,p.y+1,p.z),g=w.land.floor(c.x,c.z),low=c.y-g<5,d=v(p.vx,p.vy,p.vz).normalize();b.strike=null
@@ -190,10 +201,10 @@ function impact(w,p,S,foe){
 }
 // ------------------------------------------------------------- the last blow
 // A white ring, red strokes crossed over it, and what was there hangs in the air as splinters.
-function shatter(w,o,c,dir){
+function shatter(w,o,c,dir,quick=false){
  const p=w.p,pow=strength(w.s,'storm'),foe=!o.kind&&['bandit','wraith','wolf'].includes(o.role)||o.undead||o.kind,strong=o.kind&&(o.maxHP||0)>260;harm(w,o,strong?150*pow:9999,dir,c,0)
- const big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2):1;see(w,{kind:'shards',p:c.clone(),dir:dir.clone(),life:2.5,n:w.heavy?360:760,S:big,seed:w.number%977,floor:w.land.floor(c.x,c.z)});see(w,{kind:'bloom',p:c.clone(),S:2.3*big,life:.24});see(w,{kind:'flood',p:c.clone(),life:.2});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:.42,band:16,w:.17});sparks(w,c,30,1.35,14);sparks(w,c,12,1.1,12);flash(w,c,dir,1.3,1)
- burstOfAir(w,c,dir,1.5);shock(w,c,.3,'player');w.fx('shatter',c,0);w.fx('boom',c,0);w.fx('thunder',c,0);w.halt=.12;shake(w,.95);w.kick=1;w.jolt=max(w.jolt||0,.5);w.hook.vibrate?.(75);w.event('shattered',o.id||o.kind)
+ const big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2.2):1,foot=v(c.x,c.y-1.05*big,c.z);see(w,{kind:'swarm',p:foot,dir:dir.clone().add(v(0,.35,0)).normalize(),yaw:o.yaw||0,mode:0,share:w.heavy?.6:1,S:1.18*big,life:3.2,floor:w.land.floor(c.x,c.z)});zigzags(w,c,w.heavy?22:40,1.5*big);for(const [a,q] of [[1.1,1],[-2.3,.7]])see(w,{kind:'smear',p:c.clone().add(v(cos(a)*.7,.5*q,sin(a)*.7)),S:1.5*big,life:.34});see(w,{kind:'bloom',p:c.clone(),S:2.3*big,life:.24});see(w,{kind:'flood',p:c.clone(),life:.2});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:.42,band:16,w:.17});flash(w,c,dir,1.3,1)
+ burstOfAir(w,c,dir,1.5);shock(w,c,.3,'player');w.fx('shatter',c,0);w.fx('boom',c,0);if(quick){w.halt=max(w.halt||0,.04)}else w.halt=.12;w.fx('thunder',c,0);shake(w,.95);w.kick=1;w.jolt=max(w.jolt||0,.5);w.hook.vibrate?.(75);w.event('shattered',o.id||o.kind)
  // Robbers, beasts and ghosts are gone with it. Others leave a body behind, for those who will miss them.
  if(o.hp<=0&&foe){if(o.kind)w.beasts=w.beasts.filter(q=>q!==o);else{o.fall=null;o.tumble=null;o.gone=true;o.zone=9;w.folk=w.folk.filter(q=>q!==o);w.folkChanged=true}}
  const b=p.broom;if(b){p.vx-=dir.x*6;p.vz-=dir.z*6;p.vy+=1.5}
@@ -203,25 +214,35 @@ export function stepSky(w,dt,input={}){
  const p=w.p,t=w.s.time,on=ascendant(w),b=p.broom;if(w.sky?.length)w.sky=w.sky.filter(q=>t-q.born<q.life);if(w.comets?.length)comets(w,dt)
  if(!on){if(p.deed?.act?.startsWith('sky'))p.deed=null;w.beam=null;p.heldAt=null;return}
  if(b&&!b.sky||p.mount||p.swim||p.climb){w.beam=null;return}
- p.heldAt=input.cast?p.heldAt??t:null;const d=p.deed
- if(input.cast&&!d&&!p.swing&&!b?.strike&&!b?.carry&&t-p.heldAt>GATHER&&p.mana>8){p.deed={act:'skycharge',born:t,length:acts.skycharge.len,face:p.body??p.yaw,goal:p.yaw,k:0};if(!p.view)p.view=1;w.fx('charge',p.eye,0)}
- if(d?.act==='skycharge'){if(!input.cast||p.guard){p.deed=null;if(!p.guard)skyHit(w)}else if(t-d.born>READY){p.deed={...d,act:'skybeam',born:t,length:acts.skybeam.len,since:t};w.fx('surge',p.eye,0);w.fx('boom',p.eye,0);shake(w,.5);w.kick=1;w.hook.vibrate?.(50);w.beam={born:t,tick:t}}}
- else if(d?.act==='skybeam'){
-  p.mana=w.s.cheats?.focus?p.mana:max(0,p.mana-20*dt);if(!input.cast||p.mana<=0||p.guard){const q=w.beam;if(q?.a)see(w,{kind:'dots',a:q.a.clone(),b:q.b.clone(),life:1.1,seed:w.number});w.beam=null;p.deed=null;return}
+ const want=input.cast||input.beam;p.heldAt=want?p.heldAt??t:null;const d=p.deed
+ if(want&&!d&&!p.swing&&!b?.strike&&!b?.carry&&(input.beam||t-p.heldAt>GATHER)&&p.mana>8){p.deed={act:'skycharge',born:t,length:acts.skycharge.len,face:p.body??p.yaw,goal:p.yaw,k:0,button:!!input.beam};w.fx('charge',p.eye,0)}
+ if(d?.act==='skycharge'){
+  const u=clamp((t-d.born)/READY);shake(w,.05+.1*u);if(w.number%5===0)w.hook.vibrate?.(5)
+  if(!want&&!d.button||p.guard){p.deed=null;if(!p.guard)skyHit(w)}
+  // By the button it always comes, if only for a moment.
+  else if(t-d.born>READY){p.deed={...d,act:'skybeam',born:t,length:acts.skybeam.len,since:t};w.fx('surge',p.eye,0);w.fx('boom',p.eye,0);w.fx('thunder',p.eye,0);shake(w,.9);w.kick=1;w.glare=max(w.glare||0,.4);w.hook.vibrate?.(70);w.beam={born:t,tick:t,blast:t}
+   const f=w.forward,c=v(p.x,p.y+1.2,p.z);burstOfAir(w,c,f,1.5);if(!w.silent&&p.y-w.land.floor(p.x,p.z)<1.2)ringOfDust(w,p.x,p.y,p.z,1.7,26)}
+ }else if(d?.act==='skybeam'){
+  p.mana=w.s.cheats?.focus?p.mana:max(0,p.mana-16*dt);if(!want&&t-d.since>.55||p.mana<=0||p.guard){const q=w.beam;if(q?.a)see(w,{kind:'dots',a:q.a.clone(),b:q.b.clone(),life:1.3,seed:w.number});w.beam=null;p.deed={act:'skyease',born:t,length:acts.skyease.len,face:d.face,goal:p.yaw,k:0};return}
   beam(w,dt)
- }else w.beam=null
+ }else{w.beam=null;if(d?.act==='skyease'&&t-d.born>=d.length)p.deed=null}
 }
+// Nothing stands before it: people and beasts go to flakes, trees fall, rocks and walls burst, and it bores on.
+const WIDE=1.25
 function beam(w,dt){
- const p=w.p,t=w.s.time,q=w.beam;if(!q)return;const H=handsOf(w),f=w.forward,a=(H?.[0]&&H[1]?H[0].clone().lerp(H[1],.5):v(p.x,p.y+1.3,p.z)).addScaledVector(f,.28),m=mark(w,70),goal=m&&m.d>2?m.c:p.eye.clone().addScaledVector(f,80),d=sub(goal,a).normalize();q.dir=q.dir?q.dir.lerp(d,min(1,dt*9)).normalize():d;const grow=clamp((t-q.born)/.16);let end=null,far=0,hitO=null,ground=false
- for(far=.8;far<78*grow+2;far+=.45){const c=a.clone().addScaledVector(q.dir,far);if(c.y<w.land.floor(c.x,c.z)+.1){end=c;ground=true;break}const pool=waterNow(c.x,c.z);if(pool&&c.y<pool.y){end=c;q.pool=pool;break}const o=w.space.around(c.x,c.z,.25).find(o=>!o.body&&w.space.contact(c.x,c.z,c.y-.25,.5,.25,o));if(o){end=c;hitO=o;break}}
- q.a=a;q.b=end||a.clone().addScaledVector(q.dir,far);q.end=!!end;if(w.broomless!==0&&p.broom){p.vx-=q.dir.x*5*dt;p.vy-=q.dir.y*5*dt;p.vz-=q.dir.z*5*dt}
- w.kick=max(w.kick||0,.32);shake(w,.12);if(t-q.tick<.1)return;q.tick=t;const pow=strength(w.s,'storm'),ab=sub(q.b,a),L=ab.length()
+ const p=w.p,t=w.s.time,q=w.beam;if(!q)return;const inside=p.broom?p.broom.eyes>.5:!p.view,H=inside?null:handsOf(w),f=w.forward,a=(inside?p.eye.clone().add(v(0,-.2,0)).addScaledVector(f,.35):H?.[0]&&H[1]?H[0].clone().lerp(H[1],.5):v(p.x,p.y+1.3,p.z)).addScaledVector(f,.28),m=mark(w,80),goal=m&&m.d>2?m.c:p.eye.clone().addScaledVector(f,90),d=sub(goal,a).normalize();q.dir=q.dir?q.dir.lerp(d,min(1,dt*9)).normalize():d;const grow=clamp((t-q.born)/.14);let end=null,far=0,hitO=null,ground=false
+ for(far=.8;far<88*grow+2;far+=.45){const c=a.clone().addScaledVector(q.dir,far);if(c.y<w.land.floor(c.x,c.z)+.1){end=c;ground=true;break}const pool=waterNow(c.x,c.z);if(pool&&c.y<pool.y){end=c;q.pool=pool;break}const o=w.space.around(c.x,c.z,.25).find(o=>!o.body&&w.space.contact(c.x,c.z,c.y-.25,.5,.25,o));if(o){end=c;hitO=o;break}}
+ q.a=a;q.b=end||a.clone().addScaledVector(q.dir,far);q.end=!!end;if(p.broom){p.vx-=q.dir.x*7*dt;p.vy-=q.dir.y*7*dt;p.vz-=q.dir.z*7*dt}
+ w.kick=max(w.kick||0,.42);shake(w,.24);if(t-q.tick<.09)return;q.tick=t;const pow=strength(w.s,'storm'),ab=sub(q.b,a),L=ab.length(),e=v(q.dir.x,0,q.dir.z);if(e.lengthSq()<.01)e.set(0,0,1);e.normalize()
  const along=c=>{const u=clamp(sub(c,a).dot(ab)/max(.01,L*L));return a.clone().addScaledVector(ab,u).distanceTo(c)}
- for(const o of [...w.folk]){if(o.hp<=0||isChild(w.s,o)||!hostile(w,o)&&o!==m?.o)continue;const c=heart(o);if(along(c)<1.05){const e=v(q.dir.x,0,q.dir.z).normalize();harm(w,o,15*pow,e,c,o.tumble?0:16);if(o.hp<=0)send(o,e,8,4,w)}}
- for(const o of [...w.beasts||[]]){if(o.hp<=0||(species[o.kind]||fowl[o.kind])?.tame)continue;const c=heart(o);if(along(c)<1.2)harm(w,o,15*pow,v(q.dir.x,0,q.dir.z).normalize(),c)}
- if(q.end){const c=q.b;flash(w,c,q.dir.clone().multiplyScalar(-1),1.2,1);dust(w,c,q.dir.clone().multiplyScalar(-1),1.3);see(w,{kind:'splash',p:c.clone(),n:q.dir.clone(),S:1.9,life:.34,seed:w.number});for(const o of [...w.loose?.near(c.x,c.z,1.6)||[]])if(o!==w.hold?.b&&!o.gone){w.loose.kick(o,c,q.dir.x*3*min(8,o.spec.mass),1.5*min(8,o.spec.mass),q.dir.z*3*min(8,o.spec.mass));hurt(w,o,18*pow,q.dir)}
-  if(hitO?.rad&&!hitO.stone&&!hitO.felled)w.timber.chop(hitO,w.p,.34);if(!(q.n=(q.n||0)+1)%1&&q.n%3===0){shock(w,c,.16,'player');w.fx('thump',c,0);if(ground&&!w.s.zone&&w.land.deck(c.x,c.z)==null&&!waterNow(c.x,c.z)&&q.n%6===0)crater(w,c.x,c.z,.7,.14)}if(q.pool)splash(w,{x:c.x,z:c.z},1.2,q.pool.y)}
- w.hook.vibrate?.(14)
+ for(const o of [...w.folk]){if(o.hp<=0||o===p.broom?.carry)continue;const c=heart(o);if(along(c)>WIDE)continue;if(isChild(w.s,o)){o.scared=t+9;o.gust={born:t,x:e.x,z:e.z,strength:1};continue}if(o.hp<=70*pow&&(o.maxHP||100)<=260&&hostile(w,o))shatter(w,o,c,e,true);else{harm(w,o,70*pow,e,c,60);send(o,e,9,4,w)}}
+ for(const o of [...w.beasts||[]]){if(o.hp<=0)continue;const c=heart(o);if(along(c)>WIDE+.2)continue;if(o.hp<=70*pow)shatter(w,o,c,e,true);else harm(w,o,70*pow,e,c)}
+ if(!q.end)return;const c=q.b;flash(w,c,q.dir.clone().multiplyScalar(-1),1.9,1);dust(w,c,q.dir.clone().multiplyScalar(-1),1.6);see(w,{kind:'splash',p:c.clone(),n:q.dir.clone(),S:2.9,life:.36,seed:w.number})
+ if(hitO){if(hitO.rad&&isRock(hitO)&&!quarried(w.s,hitO.id))breakRock(w,hitO,true);else if(hitO.rad&&!hitO.stone&&!hitO.felled)for(let i=0;i<4&&!hitO.felled;i++)w.timber.chop(hitO,w.p,1)}
+ for(const o of [...w.loose?.near(c.x,c.z,2.4)||[]])if(o!==w.hold?.b&&!o.gone&&o.c.distanceTo(c)<2.8)hurt(w,o,160*pow,q.dir)
+ // Every quarter of a second it bursts where it ends, and eats its way into whatever is there.
+ if(t-q.blast>.24){q.blast=t;const near=c.distanceTo(a)<5;explode(w,c.clone().addScaledVector(q.dir,near?0:.35),near?.55:1.15,'player',q.dir.clone(),(q.n=(q.n||0)+1)%2===0);w.fx('thump',c,0);if(ground&&!w.s.zone&&w.land.deck(c.x,c.z)==null&&!waterNow(c.x,c.z))crater(w,c.x,c.z,1.15,.26);if(q.pool)splash(w,{x:c.x,z:c.z},2,q.pool.y)}
+ w.hook.vibrate?.(18)
 }
 function comets(w,dt){
  const t=w.s.time,left=[];for(const q of w.comets){
@@ -232,7 +253,7 @@ function comets(w,dt){
    if(!end&&(c.y<w.land.floor(c.x,c.z)+.06||w.space.around(c.x,c.z,.08).some(o=>!o.body&&w.space.contact(c.x,c.z,c.y-.06,.12,.08,o))))end=c
    if(!end&&w.loose){const b=w.loose.near(c.x,c.z,.3).find(b=>b!==w.hold?.b&&!b.spec.scrap&&b.c.distanceTo(c)<b.rad*.75+.1);if(b){end=c;w.loose.kick(b,c,q.v.x*.12*min(9,b.spec.mass),1.6*min(9,b.spec.mass),q.v.z*.12*min(9,b.spec.mass));hurt(w,b,22*q.pow,q.v.clone().normalize())}}}
   if(!end&&t-q.born<2){left.push(q);continue}if(!end)continue
-  const d=q.v.clone().normalize();if(who)harm(w,who,23*q.pow,v(d.x,0,d.z).normalize(),end,20);see(w,{kind:'shell',p:end.clone(),S:1.35,life:.4});see(w,{kind:'star',p:end.clone(),S:1,life:.1});sparks(w,end,13,1);flash(w,end,d.multiplyScalar(-1),.9);if(!w.silent)for(let i=0;i<6;i++){const e=v(span(-1,1),span(-.3,1),span(-1,1)).normalize();cloud(w,{p:end.clone(),v:e.multiplyScalar(span(2,5)),born:t+.05,life:span(.5,1),r0:.2,r1:span(.5,.95),heat:0,cool:1,kind:4,alpha:.4,drag:3.2,hold:.12})}w.fx('pop',end,4);const k=clamp(1-dist(end,w.p)/26);shake(w,.2*k);w.halt=max(w.halt||0,who?.03:0);w.event('cometed',who?.id||who?.kind||'')
+  const d=q.v.clone().normalize();if(who)harm(w,who,23*q.pow,v(d.x,0,d.z).normalize(),end,20);see(w,{kind:'shell',p:end.clone(),S:1.35,life:.4});see(w,{kind:'star',p:end.clone(),S:1,life:.1});sparks(w,end,9,1);see(w,{kind:'swarm',p:end.clone().add(v(0,-.7,0)),dir:d.clone(),yaw:0,mode:0,share:who?.22:.1,S:.62,life:3,floor:w.land.floor(end.x,end.z)});zigzags(w,end,who?8:4,.7);flash(w,end,d.multiplyScalar(-1),.9);if(!w.silent)for(let i=0;i<6;i++){const e=v(span(-1,1),span(-.3,1),span(-1,1)).normalize();cloud(w,{p:end.clone(),v:e.multiplyScalar(span(2,5)),born:t+.05,life:span(.5,1),r0:.2,r1:span(.5,.95),heat:0,cool:1,kind:4,alpha:.4,drag:3.2,hold:.12})}w.fx('pop',end,4);const k=clamp(1-dist(end,w.p)/26);shake(w,.2*k);w.halt=max(w.halt||0,who?.03:0);w.event('cometed',who?.id||who?.kind||'')
  }
  w.comets=left
 }
@@ -243,8 +264,13 @@ export function carry(w){const p=w.p,b=p.broom,a=b?.carry;if(!a||a.hp<=0){b.carr
  const k=-.85;a.lie.x+=sin(a.lie.yaw)*k*(a.size||1);a.lie.z+=cos(a.lie.yaw)*k*(a.size||1)}
 export function setDown(w){const p=w.p,b=p.broom,a=b?.carry;if(!a)return false;const x=p.x+sin(b.yaw)*.9,z=p.z+cos(b.yaw)*.9,g=w.land.floor(x,z);if(p.y-g>2.2){w.say('Too high to set '+a.name+' down.',1.4);return false}b.carry=null;a.lifted=0;a.abed=null;a.lie=null;a.x=x;a.z=z;a.y=g;a.trust=min(5,(a.trust||0)+1);a.home&&(a.route=[]);w.say(a.name+': “'+['I flew. I really flew.','Again? No. Not again.','Thank you. I need to sit down.'][Math.floor(R()*3)]+'”',2.4);return true}
 // ------------------------------------------------------------- how the body stands
-export function skyAct(w){const p=w.p,b=p.broom,t=w.s.time;if(b.strike)return ['skystrike',0];if(b.leap!=null&&t-b.leap<.4)return ['skyleap',clamp((t-b.leap)/.4)];if(b.carry)return ['skycarry',t/3%1];return b.lean>.45?['skyfly',t/1.6%1]:['skyhover',t/3.4%1]}
-export function skyBody(w,q){const b=w.p.broom,o=bodySubject(w);return q?{...o,x:q.x,y:q.y+.05*sin(w.s.time*1.7)*(1-q.lean),z:q.z,yaw:b.yaw===o.yaw?q.yaw:o.yaw,sky:{pitch:q.pitch,roll:q.roll}}:o}
+export function skyAct(w){
+ const p=w.p,b=p.broom,t=w.s.time,at=n=>[n,t/acts[n].len%1];if(b.strike)return ['skystrike',0];if(b.leap!=null&&t-b.leap<.4)return ['skyleap',clamp((t-b.leap)/.4)];if(b.carry)return at('skycarry')
+ if(t-(b.brake??-9)<.34&&b.lean<.9)return at('skybrake');const H=hypot(p.vx,p.vz);if(p.vy>7&&p.vy>H*1.5)return at('skyrise');if(b.lean<=.45)return at('skyhover');if(p.vy<-12&&-p.vy>H*1.1)return at('skydive')
+ return at(b.boost>.45?'skyrace':'skyfly')
+}
+export const flexOf=w=>{const f=w.p.broom?.flex;return f&&{side:f.side,arch:f.arch,sway:clamp(w.p.broom.speed/16,.25,1.15),t:w.s.time}}
+export function skyBody(w,q){const b=w.p.broom,o=bodySubject(w);return q?{...o,x:q.x,y:q.y+.05*sin(w.s.time*1.7)*(1-q.lean),z:q.z,yaw:b.yaw===o.yaw?q.yaw:o.yaw,sky:{pitch:q.pitch,roll:q.roll+q.spin,flex:flexOf(w)}}:o}
 // ------------------------------------------------------------- the picture
 const circle=(r,p,X,Y,rad,wide,a,kind,n=40,gaps=0,spin=0)=>{for(let g=0;g<(gaps||1);g++){const from=gaps?g/gaps+.03:0,to=gaps?(g+1)/gaps-.045*(1+g%2):1,m=max(6,Math.round(n*(to-from)));r.ribbon(Array.from({length:m+1},(_,i)=>{const b=(from+(to-from)*i/m)*TAU+spin,x=cos(b)*rad,y=sin(b)*rad;return {x:p.x+X.x*x+Y.x*y,y:p.y+X.y*x+Y.y*y,z:p.z+X.z*x+Y.z*y,w:wide*(gaps?sin(PI*clamp(i/m,.04,.96))**.35:1),a}}),kind)}}
 const across=n=>{const X=abs(n.y)>.92?v(1,0,0):v(n.z,0,-n.x).normalize();return [X,v().crossVectors(n,X).normalize()]}
@@ -252,7 +278,14 @@ export function drawSky(w,r){
  const t=w.s.time,e=r.cam.matrixWorld.elements,X=v(e[0],e[1],e[2]),Y=v(e[4],e[5],e[6]),eye=r.cam.position
  for(const q of w.comets||[]){const l=q.trail;if(l.length>1)for(const [W,A,k] of [[.1,1.2,12],[.26,.34,15]])r.ribbon(l.map((c,i)=>{const u=i/(l.length-1);return {x:c.x,y:c.y,z:c.z,w:W*u**1.7,a:A*u}}),k);r.puff(q.p.x,q.p.y,q.p.z,.62,0,7,0,0,.9,9);r.puff(q.p.x,q.p.y,q.p.z,.26,0,0,0,0,1.7,9)}
  for(const q of w.sky||[]){const age=t-q.born,u=clamp(age/q.life),k=1-u;if(age<0)continue
-  if(q.kind==='star'){const S=q.S*(.7+.5*u);for(const [d,L,W] of [[X,2.3,.03],[Y,1.5,.026],[X.clone().add(Y).normalize(),.55,.014],[X.clone().sub(Y).normalize(),.55,.014]])r.ribbon([-1,-.3,0,.3,1].map((f,i)=>({x:q.p.x+d.x*f*S*L,y:q.p.y+d.y*f*S*L,z:q.p.z+d.z*f*S*L,w:W*S*[.1,.6,2.2,.6,.1][i],a:1.5*k})),12);r.puff(q.p.x,q.p.y,q.p.z,S*.9,0,0,0,0,1.5*k,9)}
+  if(q.kind==='swarm'){const a=age-(q.wait||0);if(a>=0)r.swarm({p:q.p,dir:q.dir,yaw:q.yaw,mode:q.mode,share:q.share,size:q.S,age:a,floor:q.floor})}
+  else if(q.kind==='mist'){const c=rng(q.seed*3+1),n=w.heavy?7:12;for(let i=0;i<n;i++){const a=c()*TAU,h=.15+1.6*c(),o=.1+.22*c(),g=1-Math.exp(-3*u),up=(c()-.25)*.9*g;r.puff(q.p.x+cos(a)*o*(1+1.6*g),q.p.y+h*q.S**.3+up,q.p.z+sin(a)*o*(1+1.6*g),(.34+.34*c())*(.75+.9*g)*q.S**.5,c()*TAU+age*(c()-.5)*1.6,floor(c()*8),0,clamp(.05+.95*u+.2*(c()-.5)),1.15*smooth(0,.05,u)*(1-u)**.5,11)}r.puff(q.p.x,q.p.y+1,q.p.z,1.5*q.S,0,6,0,0,.75*k**3,9)}
+  else if(q.kind==='wave'){const a=age-(q.wait||0);if(a<0)continue;const f=clamp(a/(q.life-(q.wait||0))),rad=q.S*(1-Math.exp(-3.6*f)),g=(1-f)**1.25;circle(r,q.p,X,Y,rad,.12+.4*f*q.S*.4,.5*g,14,54);circle(r,q.p,X,Y,rad*1.01,.05+.1*f,.7*g,14,54);r.puff(q.p.x,q.p.y,q.p.z,rad*1.25,0,6,0,0,.22*g,9)}
+  else if(q.kind==='sheaf'){const c=rng(q.seed),L=q.a.distanceTo(q.b),d=sub(q.b,q.a).multiplyScalar(1/max(.1,L)),[A,B]=across(d);for(let i=0;i<22;i++){const a=c()*TAU,o=.55*Math.sqrt(c()),from=c()*.45,to=from+.3+.5*c(),tip=min(1,to)*smooth(0,.3,u+.12),tail=max(from,u*1.25*(.6+.6*c()));if(tail>=tip)continue;r.ribbon([0,.3,.75,1].map((s,m)=>{const e=lerp(tail,tip,s)*L;return {x:q.a.x+d.x*e+(A.x*cos(a)+B.x*sin(a))*o,y:q.a.y+d.y*e+(A.y*cos(a)+B.y*sin(a))*o*1.5,z:q.a.z+d.z*e+(A.z*cos(a)+B.z*sin(a))*o,w:(.02+.05*c())*[.1,1,.8,.05][m],a:1.2*k}}),14)}}
+  else if(q.kind==='kite'){const d=Math.abs(q.dir.y)>.5?Y:X,n=Math.abs(q.dir.y)>.5?X:Y,S=q.S*(1+.5*u);for(const e of [-1,1]){const P=[[-1.2,0],[-.1,.55*e],[1.5,.05*e]].map(([f,g])=>({x:q.p.x+(d.x*f+n.x*g)*S,y:q.p.y+(d.y*f+n.y*g)*S,z:q.p.z+(d.z*f+n.z*g)*S,w:.012,a:1.1*k}));r.ribbon(P,14)}}
+  else if(q.kind==='smear'){for(const [W,a] of [[.5,.5],[.2,.8]])r.ribbon([-1,-.3,.3,1].map((f,i)=>({x:q.p.x+Y.x*f*q.S,y:q.p.y+Y.y*f*q.S,z:q.p.z+Y.z*f*q.S,w:W*q.S*[.3,1,1,.2][i]*(1-.5*u),a:a*k*k})),16)}
+  else if(q.kind==='zig')for(const s of q.l){const f=age/(q.life*s.life);if(f>=1)continue;const g=x=>s.s*(1-Math.exp(-4.2*x))/4.2,N=9,head=g(age),L=s.len*(.35+.65*smooth(0,.25,f));r.ribbon(Array.from({length:N+1},(_,i)=>{const e=max(0,head-L*(1-i/N)),j=.055*sin(i*2.9+s.bend)+.03*sin(i*5.3+s.bend*3+floor(age*14)),h=.055*cos(i*3.7+s.bend*2);return {x:q.p.x+s.d.x*e+X.x*j+Y.x*h,y:max(q.floor+.02,q.p.y+s.d.y*e+X.y*j+Y.y*h-.35*age*age),z:q.p.z+s.d.z*e+X.z*j+Y.z*h,w:(s.hot?.016:.011)*(i===0||i===N?.2:1)*max(1,q.p.distanceTo(eye)/9),a:(s.hot?1.5:1)*(1-f)**.7*(.35+.65*i/N)*(.75+.25*sin(age*40+i+s.bend))}}),14)}
+  else if(q.kind==='star'){const S=q.S*(.7+.5*u);for(const [d,L,W] of [[X,2.3,.03],[Y,1.5,.026],[X.clone().add(Y).normalize(),.55,.014],[X.clone().sub(Y).normalize(),.55,.014]])r.ribbon([-1,-.3,0,.3,1].map((f,i)=>({x:q.p.x+d.x*f*S*L,y:q.p.y+d.y*f*S*L,z:q.p.z+d.z*f*S*L,w:W*S*[.1,.6,2.2,.6,.1][i],a:1.5*k})),12);r.puff(q.p.x,q.p.y,q.p.z,S*.9,0,0,0,0,1.5*k,9)}
   else if(q.kind==='loop'){const [A,B]=across(q.n);circle(r,q.p,A,B,q.S*(.8+.45*Math.sqrt(u)),.022*(1+k),1.25*k,12,54,3,q.spin+age*3);circle(r,q.p,A,B,q.S*(.8+.45*Math.sqrt(u)),.07,.25*k,15,40,0)}
   else if(q.kind==='halo'){const [A,B]=q.face?[X,Y]:[q.X,q.Y],rad=q.S*(1-Math.exp(-4.5*u));const z=q.soft||1;circle(r,q.p,A,B,rad,q.w*(1+2*u),.9*k*z,q.band,46);circle(r,q.p,A,B,rad*.97,q.w*5,.2*k*z,q.band,40)}
   else if(q.kind==='shell'){const rad=q.S*(1-Math.exp(-5.5*u)),g=k**1.2;circle(r,q.p,X,Y,rad,.035*(1+q.S*.3),1.3*g,12,50);for(let i=0;i<3;i++){const a=i*1.05+q.born*7,n=v(sin(a),.35+.3*i,cos(a)).normalize(),[A,B]=across(n);circle(r,q.p,A,B,rad*.99,.016*(1+q.S*.3),.75*g,12,44,7,age*4+i)}r.puff(q.p.x,q.p.y,q.p.z,rad*1.5+.3,0,7,0,0,.5*g,9);r.puff(q.p.x,q.p.y,q.p.z,q.S*(q.S>2?.72:.42),0,0,0,0,(q.S>2?1.9:1.2)*k**3,9)}
@@ -264,25 +297,16 @@ export function drawSky(w,r){
    const g=q.tall?1:k;for(let i=0;i<(q.tall?7:3);i++)r.puff(q.p.x,q.p.y+(q.tall?.8+i*1.9:.45+.6*i),q.p.z,(q.tall?1.3:.75)*q.S*(.8+.4*u),0,q.tall?5:6,0,0,.5*k*k*g,9)}
   else if(q.kind==='threads'){const c=rng(q.seed);for(let i=0;i<16;i++){const a=c()*TAU,rad=q.S*(.3+.8*c()),h=3+5*c(),b=(c()-.5)*1.4;r.ribbon(Array.from({length:7},(_,j)=>{const s=j/6;return {x:q.p.x+cos(a)*rad*(1+b*s*s),y:q.p.y+h*s*smooth(0,.3,u)+u*1.5,z:q.p.z+sin(a)*rad*(1+b*s*s),w:.03+.05*s,a:.5*k*sin(PI*min(1,s+.08))}}),1)}}
   else if(q.kind==='slash'){const d=X.clone().multiplyScalar(cos(q.a)).addScaledVector(Y,sin(q.a)),L=q.S*(.55+.45*smooth(0,.2,u)),a=k**.7;for(const [W,A] of [[1,1.35],[3.2,.3]])r.ribbon([-1,-.4,0,.4,1].map((f,i)=>({x:q.p.x+d.x*f*L,y:q.p.y+d.y*f*L,z:q.p.z+d.z*f*L,w:q.w*W*[.15,.75,1,.75,.15][i]*(1-.55*u),a:A*a})),q.band)}
-  else if(q.kind==='bloom'){const rad=q.S*(.35+.75*Math.sqrt(u));circle(r,q.p,X,Y,rad,q.S*.3*(1-.5*u),1.5*k**.7,12,44);r.puff(q.p.x,q.p.y,q.p.z,rad*1.25,0,6,0,0,.8*k,9)}
+  else if(q.kind==='bloom'){const rad=q.S*(.35+.75*Math.sqrt(u)),c=rng(77);for(let i=0;i<26;i++){const a=i*TAU/26+c()*.2,l=.5+.7*c(),x=X.x*cos(a)+Y.x*sin(a),y=X.y*cos(a)+Y.y*sin(a),z=X.z*cos(a)+Y.z*sin(a);r.ribbon([.72,1,1.25+.5*l].map((f,m)=>({x:q.p.x+x*rad*f,y:q.p.y+y*rad*f,z:q.p.z+z*rad*f,w:q.S*.17*[.3,1,.1][m],a:1.05*k**.8})),12)}circle(r,q.p,X,Y,rad,q.S*.3*(1-.5*u),1.5*k**.7,12,44);r.puff(q.p.x,q.p.y,q.p.z,rad*1.25,0,6,0,0,.8*k,9)}
   else if(q.kind==='flood'){r.puff(q.p.x,q.p.y,q.p.z,13,0,6,0,0,.62*k,9);r.puff(q.p.x,q.p.y,q.p.z,6,0,6,0,0,.4*k,9)}
   else if(q.kind==='splash'){const [A,B]=across(q.n);circle(r,q.p,A,B,q.S*(.3+u),.07,1.1*k,13,40,6,q.seed);circle(r,q.p.clone().addScaledVector(q.n,-.35),A,B,q.S*(.2+.75*u),.16,.4*k,17,36);r.puff(q.p.x,q.p.y,q.p.z,q.S,0,5,0,0,.8*k,9)}
   else if(q.kind==='dots'){const c=rng(q.seed),L=q.a.distanceTo(q.b),n=min(70,Math.round(L*1.6)),d=sub(q.b,q.a).normalize();for(let i=0;i<n;i++){if(c()<u*.9)continue;const s=(i+c())/n*L,o=.05+.25*u,x=q.a.x+d.x*s+(c()-.5)*o,y=q.a.y+d.y*s+(c()-.5)*o+.25*u*(c()-.3),z=q.a.z+d.z*s+(c()-.5)*o,l=.1+.16*c();r.ribbon([0,1].map(f=>({x:x+d.x*l*f,y:y+d.y*l*f,z:z+d.z*l*f,w:.016,a:1.1*k})),13)}}
-  else if(q.kind==='shards')shards(r,q,age,u,eye)
  }
  const q=w.beam;if(q?.a&&q.b){
   // A core of white that grows thicker on its way, a coat of cyan round it, rings where it leaves and where it ends.
-  const L=q.a.distanceTo(q.b),d=sub(q.b,q.a).normalize(),on=smooth(0,.14,t-q.born),n=9,wob=i=>1+.07*sin(t*41+i*1.9);for(const [W,G,A,K] of [[.26,1.15,1.6,13],[.62,2.3,.75,17],[1.3,3.9,.32,17]])r.ribbon(Array.from({length:n+1},(_,i)=>{const s=(i/n)**1.5;return {x:q.a.x+d.x*L*s,y:q.a.y+d.y*L*s,z:q.a.z+d.z*L*s,w:lerp(W,G,smooth(0,.5,s))*on*wob(i),a:A*(i?1:.6)}}),K)
+  const L=q.a.distanceTo(q.b),d=sub(q.b,q.a).normalize(),on=smooth(0,.14,t-q.born),n=9,wob=i=>1+.07*sin(t*41+i*1.9);for(const [W,G,A,K] of [[.34,1.7,1.7,13],[.85,3.3,.85,17],[1.9,5.6,.36,17]])r.ribbon(Array.from({length:n+1},(_,i)=>{const s=(i/n)**1.5;return {x:q.a.x+d.x*L*s,y:q.a.y+d.y*L*s,z:q.a.z+d.z*L*s,w:lerp(W,G,smooth(0,.5,s))*on*wob(i),a:A*(i?1:.6)}}),K)
   for(let i=0;i<5;i++){const a0=i*TAU/5+t*13;r.ribbon(Array.from({length:15},(_,j)=>{const s=j/14*min(L,22),a=a0+s*.55,[A,B]=across(d),o=.24+.035*s;return {x:q.a.x+d.x*s+(A.x*cos(a)+B.x*sin(a))*o,y:q.a.y+d.y*s+(A.y*cos(a)+B.y*sin(a))*o,z:q.a.z+d.z*s+(A.z*cos(a)+B.z*sin(a))*o,w:.02,a:.9*on*sin(PI*clamp(j/14,.02,.98))}}),13)}
   const [A,B]=across(d);for(let i=0;i<2;i++){const u=(t*2.6+i*.5)%1;circle(r,q.a,A,B,.25+1.05*u,.05,1.1*(1-u)*on,13,36,5,t*5+i)}r.puff(q.a.x,q.a.y,q.a.z,1.15,0,5,0,0,1.5*on,9);r.puff(q.a.x,q.a.y,q.a.z,.42,0,0,0,0,1.6*on,9);if(q.end){r.puff(q.b.x,q.b.y,q.b.z,2.6,0,5,0,0,1.3*on,9);r.puff(q.b.x,q.b.y,q.b.z,1.1,0,0,0,0,1.5*on,9)}}
-}
-// Thrown out at once, caught by the air, and then they hang and drift, turning and flashing.
-function shards(r,q,age,u,eye){
- const c=rng(q.seed),n=q.n,k=smooth(1,.72,u),g=(1-Math.exp(-5.2*age))/5.2,near=max(1,q.p.distanceTo(eye)/7);if(near>9)return
- for(let i=0;i<n;i++){const a=c()*TAU,h=c()*2-1,f=Math.sqrt(1-h*h),far=c(),s=(far<.14?24+20*c():1.5+7.5*far)*q.S,x0=(c()-.5)*.5*q.S,y0=(c()-.5)*1.7*q.S,z0=(c()-.5)*.5*q.S,life=.45+.55*c(),sz=(.02+.045*c()*c())*near*(far<.14?.7:1),spin=c()*99;if(u>life)continue
-  const vx=cos(a)*f*s+q.dir.x*s*.45,vy=h*s*.8+1.4,vz=sin(a)*f*s+q.dir.z*s*.45,x=q.p.x+x0+vx*g,z=q.p.z+z0+vz*g;let y=q.p.y+y0+vy*g+.16*age*sin(spin)-.32*max(0,age-.9)**2;if(y<q.floor+.02)y=q.floor+.02
-  // While it still flies it is a stroke; later a splinter that glitters.
-  const fly=Math.exp(-5.2*age)*.05,tw=.45+.55*abs(sin(spin+age*(4+6*c()))),e=.7+.6*c(),lx=vx*fly+sin(spin+age*3)*sz*e,ly=vy*fly+cos(spin*1.7+age*2)*sz*e,lz=vz*fly+cos(spin+age*3)*sz*e;r.ribbon([{x:x-lx,y:y-ly,z:z-lz,w:sz*.75,a:.8*k*tw},{x:x+lx,y:y+ly,z:z+lz,w:sz*.6,a:.95*k*tw}],i%11?14:16)}
 }
 // On the body as it is drawn: light that burns in both hands, lines of it along his clothes, and the four
 // threads he draws through the sky. B: the bones of the figure.
@@ -292,7 +316,27 @@ export function drawAura(w,r,B,hands,feet,a){
  // The seams glow: collar, both edges of the coat, down the back, along the arms.
  const T=B[1],P=B[0],lines=[],back=a?.plate?-.2:-.165;for(const s of [-1,1]){lines.push([xf(T,v(s*.07,.57,back*.6)),xf(T,v(s*.15,.46,back)),xf(T,v(s*.1,.24,back)),xf(T,v(s*.105,.04,back)),xf(P,v(s*.15,-.16,back)),xf(P,v(s*.19,-.4,back*.95))]);lines.push([xf(T,v(s*.07,.57,.08)),xf(T,v(s*.085,.42,.15)),xf(T,v(s*.07,.2,.158)),xf(T,v(s*.09,.02,.15)),xf(P,v(s*.14,-.18,.15))]);const A=s<0?3:6;lines.push([xf(B[A],v(s*.062,.02,0)),xf(B[A],v(s*.058,.27,0)),xf(B[A+1],v(s*.05,.06,0)),xf(B[A+1],v(s*.042,.22,0))])}
  const d=max(1,r.cam.position.distanceTo(v(p.x,p.y+1,p.z))/4.5);for(const l of lines){r.ribbon(l.map(q=>({x:q.x,y:q.y,z:q.z,w:.0075*d,a:1.2*min(1.2,hot)})),12);r.ribbon(l.map(q=>({x:q.x,y:q.y,z:q.z,w:.03*d,a:.24*hot})),15)}
- if(!b)return;if(cold>.02){const c=xf(T,v(0,.1,0));r.puff(c.x,c.y,c.z,1.25,0,5,0,0,.55*cold,9)}
- const from=[hands[0],hands[1],feet[0],feet[1]];b.trails.forEach((l,i)=>{const h=from[i];if(l.length<3||!h)return;const pts=l.slice(0,-1).map(q=>{const u=(t-q.t)/1.5;return {x:q.x,y:q.y,z:q.z,w:(i<2?.06:.07)+.17*u,a:q.k*(1-u)**1.3}});if(l.at(-1).k>.02)pts.push({x:h.x,y:h.y,z:h.z,w:.03,a:l.at(-1).k});r.ribbon(pts.map(q=>({...q,a:q.a*.72})),15);r.ribbon(pts.map(q=>({...q,w:q.w*.24,a:q.a*.34})),12)})
+ // A man of light just after a step through the air: he glows all over and cools.
+ {const g=1-clamp((t-(p.ghost??-9)-.12)/.55);if(g>0&&g<1.01)for(const [i,R0] of [[0,.5],[1,.62],[2,.34],[3,.3],[6,.3],[9,.4],[12,.4],[10,.34],[13,.34]])if(B[i]){const c=xf(B[i],v(0,i===1?.25:.15,0));r.puff(c.x,c.y,c.z,R0,0,6,0,0,1.15*g*g,9)}}
+ {const d=p.deed;if(d?.act==='skycharge'&&hands[0]&&hands[1]){const u=clamp((t-d.born)/READY),c=hands[0].clone().lerp(hands[1],.5);orb(r,c,.1+.3*u,u,t)}}
+ if(!b)return;drawTrails(w,r,B);if(cold>.02){const c=xf(T,v(0,.1,0));r.puff(c.x,c.y,c.z,1.25,0,5,0,0,.55*cold,9)}
 }
 void mul;void at;void turn;void add
+// Light drawn together between two hands: from all sides it runs in, and the ball in the middle grows.
+export function orb(r,c,S,u,t,k=1){
+ r.puff(c.x,c.y,c.z,S*2.6,0,5,0,0,(.5+.8*u)*k,9);r.puff(c.x,c.y,c.z,S*1.1,0,0,0,0,(.9+.8*u)*k,9)
+ for(let i=0;i<16;i++){const g=rng(i*17+3),f=(t*(1.3+g())+g())%1,a=g()*TAU,h=g()*2-1,q=Math.sqrt(1-h*h),R0=(.35+1.1*g())*(.6+.6*u),x=cos(a)*q,z=sin(a)*q,o=R0*(1-f)**1.6+S*.35,e=o+.1+.22*(1-f);r.ribbon([o,(o+e)/2,e].map((l,m)=>({x:c.x+x*l,y:c.y+h*l,z:c.z+z*l,w:.012*[.3,1,.1][m],a:1.1*f*k})),13)}
+}
+// Four broad soft threads, straight behind him, side by side: two from the hands, two from the feet. They lie along
+// the way he came, at a fixed distance from each other, and begin behind his feet, so that they never cross the body.
+export function drawTrails(w,r,B){
+ const b=w.p.broom,t=w.s.time,l=b.path;if(!l||l.length<4)return;const c=B?xf(B[0],v()):v(w.p.x,w.p.y+.95,w.p.z),inside=b.eyes>.5
+ // How far back each point lies, counted from the body as it is drawn.
+ const pts=[];let run=0,last=c;for(let i=l.length-1;i>=0;i--){const q=l[i],d=hypot(q.x-last.x,q.y-last.y,q.z-last.z);if(i===l.length-1&&d>2)return;run+=d;last=q;pts.push({q,run})}
+ for(const [e,gap,W,A] of [[-.36,1.0,.085,.8],[.36,1.0,.085,.8],[-.11,1.15,.07,.7],[.11,1.15,.07,.7]]){
+  const P=[];for(const {q,run:s} of pts){if(s<gap+(inside?1.5:0))continue;const age=clamp((t-q.t)/1.7),f=smooth(gap,gap+1.1,s),open=1+.035*s;P.push({x:q.x+q.sx*e*open,y:q.y,z:q.z+q.sz*e*open,w:W*(.55+.45*f)+.16*age,a:A*f*q.k*(1-age)**1.25})}
+  if(P.length<3)continue;r.ribbon(P,15);r.ribbon(P.map(q=>({...q,w:q.w*.3,a:q.a*.42})),12)}
+}
+// Who stands near enough to be picked up, for the button.
+export function nearest(w){const p=w.p;if(p.broom?.carry)return p.broom.carry;let best=null,least=3.4;for(const a of w.folk){if(Math.abs(a.y-p.y)>3)continue;const d=hypot(a.x-p.x,a.z-p.z);if(d<least&&canLift(w,a)){least=d;best=a}}return best}
+export function grabOrSet(w){const a=nearest(w);if(!a){w.say('Nobody is near enough.',1.2);return}if(w.p.broom?.carry)setDown(w);else liftUp(w,a)}

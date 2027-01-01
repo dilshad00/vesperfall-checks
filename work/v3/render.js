@@ -1,3 +1,4 @@
+import {Flakes} from './flakes'
 import {useHalves} from './sculpt'
 import {greenSheet,greenLevels,green} from './greens'
 import {Arena} from './arena'
@@ -1088,6 +1089,11 @@ varying vec3 vAt,vFire,vTurn;varying float vFar;
 void main(){
  float kind=vTurn.z,r=length(vAt.xy);
  if(kind>9.5){
+  if(kind>10.5){
+   // What stays behind of one who steps out of the world: violet smoke that glows from within.
+   vec2 cell=vec2(mod(vAt.z,4.),floor(vAt.z*.25+.01))+.5;float l=texture2D(uMap,(cell+vAt.xy*.45)*vec2(.25,.5),1.5).b,k=(1.-smoothstep(.45,1.,r))*smoothstep(vFire.y*.9,vFire.y*.9+.34,l*.9+.25*(1.-r))*vFire.z;
+   gl_FragColor=vec4(mix(vec3(.3,.08,1.05),vec3(1.25,.95,1.6),smoothstep(.45,.95,l+.35*(1.-r)-.5*vFire.y))*k,k*.35);return;
+  }
   // Vapour torn off by speed: white, soft, without any lump or edge.
   float lump=texture2D(uMap,(vec2(mod(vAt.z,4.),floor(vAt.z*.25+.01))+.5+vAt.xy*.45)*vec2(.25,.5),3.).b,g=exp(-r*r*3.4)*(1.-smoothstep(.72,1.,r))*(.62+.7*lump),k=clamp(g*vFire.z,0.,1.);
   gl_FragColor=vec4(mix(vec3(.96,.97,1.),vec3(.42,.5,.72),uNight)*k,k*.78);return;
@@ -1982,7 +1988,7 @@ export class SceneFrame{
   this.fire=v(5,1,6)
   this.mist=[.58,.62,.67]
   this.bones=new Float32Array(96*4)
-  this.strips=[];this.stands=[];this.puffs=[];this.loft=0;this.roll=0;this.rush=0;this.list=[];this.pool=[];this.vapors=[];this.inHand=[];this.inView=0;this.tris=0;this.calls=0;this.frame=0;this.scale=1
+  this.strips=[];this.swarms=[];this.stands=[];this.puffs=[];this.loft=0;this.roll=0;this.rush=0;this.list=[];this.pool=[];this.vapors=[];this.inHand=[];this.inView=0;this.tris=0;this.calls=0;this.frame=0;this.scale=1
  }
  begin(eye,target,fov,time,night=0,zone=0,fire=null){
   this.frame++;this.list.length=0;this.vapors.length=this.inHand.length=0;this.inView=this.calls=this.tris=0;this.time=time;this.night=night;this.zone=zone
@@ -2008,7 +2014,7 @@ export class SceneFrame{
     for(let j=0;j<3;j++)this.mist[j]=lerp(lerp(this.mist[j],grey[j],air.storm*.8),pale[j],air.fog*.6)
   }
   if(unready.length)settlePrograms()
-  const c=this.cam;if(this.sitter)fov=2*Math.atan(Math.tan(fov*PI/360)*this.sitter.share)*180/PI;c.position.copy(eye);c.fov=fov;c.updateProjectionMatrix();c.lookAt(target);if(this.roll)c.rotateZ(this.roll);c.updateMatrixWorld();this.strips.length=this.stands.length=this.puffs.length=0
+  const c=this.cam;if(this.sitter)fov=2*Math.atan(Math.tan(fov*PI/360)*this.sitter.share)*180/PI;c.position.copy(eye);c.fov=fov;c.updateProjectionMatrix();c.lookAt(target);if(this.roll)c.rotateZ(this.roll);c.updateMatrixWorld();this.strips.length=this.swarms.length=this.stands.length=this.puffs.length=0
   this.vp.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);this.view.setFromProjectionMatrix(this.vp)
   // The wide map stays still in the world. Redraw it after a few steps, or when
   // the light has turned, with every tree and building around the player.
@@ -2060,6 +2066,8 @@ export class SceneFrame{
  // A band through points {x,y,z,w half width,a opacity}. kind 0 is the violet
  // wake of the broom, 1 a streak of air, 2 foam lying flat on water.
  ribbon(points,kind){this.strips.push({points,kind})}
+ // Thousands of flakes at once (flakes.js).
+ swarm(q){if(this.visible(q.p,7*q.size))this.swarms.push(q)}
  // The near water has no mesh of its own, only the picture of its cells.
  flood(field){this.vapors.push({field,far:1e9})}
  // Model can be a single rigid transform, or up to 28 rigid bone transforms.
@@ -2112,7 +2120,7 @@ export class Renderer extends SceneFrame{
   this.solids=features.map(q=>program(g,vertex,frag,q));this.base=this.solids[2]
   const bones=this.few?'#define FEW\n':'';this.actor=program(g,vertex,frag,bones+'#define SKIN\n'+features[2])
   this.fires=program(g,flameVS,flameFS)
-  this.bands=program(g,bandVS,bandFS);this.smoke=program(g,puffVS,puffFS);this.puffBuffer=g.createBuffer();this.relief=null;this.trees=program(g,cardVS,cardFS);this.album=null;this.bandBuffer=g.createBuffer()
+  this.bands=program(g,bandVS,bandFS);this.smoke=program(g,puffVS,puffFS);this.flakes=null;this.puffBuffer=g.createBuffer();this.relief=null;this.trees=program(g,cardVS,cardFS);this.album=null;this.bandBuffer=g.createBuffer()
   this.cascade=program(g,cascadeVS,cascadeFS);this.cascadeBuffer=null
   this.shadows=program(g,vertex,depth,'#define DEPTH\n'+features[2])
   this.posed=program(g,vertex,depth,bones+'#define SKIN\n#define DEPTH\n'+features[2])
@@ -2739,7 +2747,7 @@ export class Renderer extends SceneFrame{
   if(!this.skyless)g.drawArrays(g.TRIANGLES,0,3)
   g.bindTexture(g.TEXTURE_2D,this.lightMap);if(this.pool2){g.activeTexture(g.TEXTURE6);g.bindTexture(g.TEXTURE_2D,this.pool2);g.activeTexture(g.TEXTURE0)}
   for(let j=1;j<4;j++)g.enableVertexAttribArray(j)
-  this.paintWaters();this.thin(this.vapors,false);this.renderDrops();this.renderPuffs();this.renderBands();this.renderFalls()
+  this.paintWaters();this.thin(this.vapors,false);this.renderDrops();this.renderPuffs();this.renderBands();if(this.swarms.length)(this.flakes??=new Flakes(this.gl)).draw(this,this.swarms);this.renderFalls()
   g.clear(g.DEPTH_BUFFER_BIT)
   this.renderSet(0,false,true);this.renderSet(0,true,true);this.renderSteel(true)
   this.thin(this.inHand,true)

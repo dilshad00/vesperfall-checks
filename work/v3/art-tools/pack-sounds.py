@@ -18,7 +18,7 @@ def mean2(a,w):
     c=np.concatenate([[0],np.cumsum(a.astype(np.float64)**2)]);return np.maximum(0,(c[w:]-c[:-w])/w)
 def env(a,w=480):
     w=min(w,len(a));m=mean2(a,w);k=w//2;return np.sqrt(np.concatenate([np.full(k,m[0]),m,np.full(max(0,len(a)-k-len(m)),m[-1])])[:len(a)]+1e-12)
-HITS=set('bowloose arrowhit arrowsoil heart anvil squelch chop split land tap crack thump dig step stepstone stepwood stepsnow stepwater hoof landfoot bite parry block splash smash ice zap boom pop shatter blood curse cursehit clink clang soft select dust ouch sheathe bearroar baa spell growl creak'.split())
+HITS=set('bowloose arrowhit arrowsoil heart anvil squelch chop split land tap crack thump dig step stepstone stepwood stepsnow stepwater hoof landfoot bite parry block splash smash ice zap boom pop shatter blood curse cursehit clink clang soft select dust ouch sheathe bearroar baa spell growl creak kiblink kishot kifire'.split())
 def cut(a,hit=False):
     # Start where the sound starts, end where it has died away.
     e=env(a);top=e.max();on=np.nonzero(e>top*.018)[0];first=np.nonzero(e>top*(.4 if hit else .045))[0]

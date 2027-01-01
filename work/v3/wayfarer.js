@@ -8,7 +8,7 @@ import {stooping} from './craft'
 import {swordMesh,armsTier,swordAway} from './shops'
 import {STORMBLADE} from './swords'
 import {drawBrand} from './brand'
-import {skyAct,drawAura,glideOf} from './ascend'
+import {skyAct,flexOf,drawAura,glideOf} from './ascend'
 import {cycle} from './moves'
 import {broomCamera,drawBroom} from './broom'
 import {landing,rolling,drawn,climbAt,SLIDE} from './combat'
@@ -120,7 +120,7 @@ export function bodySubject(w){
  if(act)Object.assign(subject,{fight:act.name,moment:act.moment,started:act.born})
  if(swordAway(w)&&(p.tool===0)&&!sw)subject.unarmed=true;if(swordAway(w)&&act)subject.unarmed=act.name!=='hurl'||act.moment>=.355
  if(p.tool===20){subject.unarmed=true;subject.fists=!!act&&!acts[act.name]?.open}
- if(p.broom?.sky)Object.assign(subject,{sky:{pitch:p.broom.pitch,roll:p.broom.roll},gait:0,air:false,ready:0,heft:null,speed:0,touch:null,guard:0})
+ if(p.broom?.sky)Object.assign(subject,{sky:{pitch:p.broom.pitch,roll:p.broom.roll+p.broom.spin,flex:flexOf(w)},gait:0,air:false,ready:0,heft:null,speed:0,touch:null,guard:0})
  return subject
 }
 const fighting=w=>{const p=w.p;if(p.broom?.sky){const s=p.swing?.act?p.swing:p.deed,b=p.broom,yaw=b.yaw;if(s?.act){const u=(w.s.time-s.born)/s.length;return {name:s.act,moment:acts[s.act].hold?u%1:clamp(u),born:s.born,yaw}}const [name,moment]=skyAct(w);return {name,moment,born:0,yaw}}if(p.dodge?.act&&!p.mount)return {name:p.dodge.act,moment:rolling(p,w.s.time),born:p.dodge.born,yaw:p.walkYaw??p.yaw};const s=p.swing?.act?p.swing:p.deed;if(!s||p.mount||p.broom||p.swim||p.climb||p.slide)return null;const u=(w.s.time-s.born)/s.length,m=acts[s.act].hold?u%1:clamp(u);return {name:s.act,moment:m,born:s.born,yaw:(s.face??p.yaw)+spinning(s.act,m)}}

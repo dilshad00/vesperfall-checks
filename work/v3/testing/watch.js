@@ -262,12 +262,14 @@ r.ready.then(()=>{
      else if(what==='shots'){a=foe(13,1,900);foe(16,-3,900);takeOff(w);go(36,{up:true});go(20);per=5;each=()=>{aim(body(a));w.hit()}}
      else if(what==='fists'){a=foe(1.7,0,900);takeOff(w);go(12,{up:true});per=6;each=()=>{if(!w.p.swing){aim(body(a));w.hit()}else w.p.swing.next=true}}
      else if(what==='star'){a=foe(44,0,400);foe(46,2.4,400);takeOff(w);go(110,{up:true});aim(body(a));go(70,{z:1,run:true});aim(body(a));per=5;each=k=>{if(k===1)w.hit()}}
-     else if(what==='beam'){a=foe(22,0,4000);foe(24,2.6,300);takeOff(w);go(40,{up:true});aim(body(a));per=9;input=()=>({cast:per2<11});each=k=>{aim(body(a));per2=k}}
+     else if(what==='beam'){a=foe(22,0,900);foe(24,2.6,300);if(view!=='ground'){takeOff(w);go(40,{up:true})}aim(body(a));per=9;input=()=>({beam:per2<11});each=k=>{aim(body(a));per2=k}}
      else if(what==='shatter'){a=foe(1.7,0,50);a.maxHP=300;takeOff(w);go(16,{up:true});per=4;each=k=>{if(k===0){aim(body(a));w.p.fists={n:2,until:w.s.time+9};w.hit()}if(k===5)per=9}}
+     else if(what==='turn'){takeOff(w);go(70,{up:true});go(70,{z:1,run:true});per=9;input=()=>({z:1,run:true,lookX:per2<6?-1.1:1.2});each=k=>{per2=k}}
+     else if(what==='cruise'){takeOff(w);go(70,{up:true});per=14;input=()=>({z:1,x:per2>3&&per2<8?.8:0});each=k=>{per2=k}}
      else if(what==='skid'){takeOff(w);go(70,{up:true});w.p.pitch=.34;go(40,{z:1,run:true});per=5;input=()=>({z:w.p.broom?1:0,run:true,guard:!!w.p.broom})}
      else if(what==='slam'){takeOff(w);go(150,{up:true});w.p.pitch=1.1;per=6;input=()=>({z:w.p.broom?1:0,run:true,guard:!!w.p.broom})}
      else if(what==='carry'){a=w.s.actors.find(a=>a.id==='jonas');Object.assign(a,{x:X,z:Z-1.2,y:w.land.floor(X,Z-1.2),zone:0,hp:100,seat:-1,actionLocked:false});folk=[a];go(3);liftUp(w,a);per=14;input=()=>per2<4?{up:true}:{z:1,run:true};each=k=>{per2=k}}
-     var per2=0;const S=document.querySelector('canvas'),cw=640,ch=Math.round(640*S.height/S.width);let c=document.getElementById('chart');if(!c){c=document.createElement('canvas');c.id='chart';document.body.appendChild(c)}c.width=cw*3;c.height=ch*4;const g=c.getContext('2d');for(let i=0;i<3;i++)drawWorld(w,r,travellerCamera(w,S.width/S.height),dark?1:0)
+     var per2=0;if(view==='eyes'){if(w.p.broom){w.p.broom.mode=2;w.p.broom.eyes=1}else w.p.view=0}const S=document.querySelector('canvas'),cw=640,ch=Math.round(640*S.height/S.width);let c=document.getElementById('chart');if(!c){c=document.createElement('canvas');c.id='chart';document.body.appendChild(c)}c.width=cw*3;c.height=ch*4;const g=c.getContext('2d');for(let i=0;i<3;i++)drawWorld(w,r,travellerCamera(w,S.width/S.height),dark?1:0)
      for(let k=0;k<12;k++){each(k);go(per,input());const V=travellerCamera(w,S.width/S.height),p=w.p,m=a&&!a.gone?v((p.x+a.x)/2,p.y+.9,(p.z+a.z)/2):v(p.x,p.y+.9,p.z-1),far=view==='side'?Math.min(9,Math.max(3.6,a?Math.hypot(p.x-a.x,p.z-a.z)*.8+2.6:4)):0,q=view==='side'&&V?{...V,eye:v(m.x+far*(what==='shots'?-1:1),Math.max(m.y+.9,w.land.floor(m.x+far*(what==='shots'?-1:1),m.z+.6)+.6),m.z+.6),target:m,fov:54,roll:0}:V;drawWorld(w,r,q,dark?1:0);g.drawImage(S,(k%3)*cw,Math.floor(k/3)*ch,cw,ch)}
      return [what,!!w.p.broom,(w.sky||[]).length+" lights",r.calls,r.gl.getError(),r.tris]}
     // The enchanted sword, twelve moments: brand_<stand|hand|swing|throw|crowd|lift>_<near|side|play|eye>[_night]

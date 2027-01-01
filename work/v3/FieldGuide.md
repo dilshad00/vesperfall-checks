@@ -627,3 +627,11 @@ Also in 6.0: holding Blast or a beam no longer shakes the view, only a faint tre
 - **The sword is polished steel.** A finely made longsword with a sculpted guard, a wound grip and a scabbard of leather. Its blade mirrors sky, woods and sun, and glows with a fire that is near. Better swords have brighter steel, the best one fittings of gold.
 - **More life in walking and running.** He rises and falls, hips and shoulders turn against each other, and the knees come up.
 - **Much calmer picture** when the sword flies home and breaks something.
+
+## New in 12.6 and 12.7
+
+- **Ascendant.** One spell with all the powers of a hero: flight, blinking, blows of light, palm shots, the diving strike and the great beam.
+- **Nobody's place stays empty.** When the king dies, the council meets and crowns another. The king calls villagers to be soldiers, somebody studies to be a mage, and every trade is taken up again.
+- **The Hospital of Saint Alder** by Newhollow. The badly hurt are fetched with a stretcher, treated in real beds, and get up when they are well.
+- **The mages' rite.** When somebody dies whom the vale cannot do without, the mages carry the body through the air to the Hollow Stones and call the dead one back.
+- **Alderwick**, the great school above Goldleaf Lane. Children learn the sword, the bow, magic and letters there, and become what they have learned.
