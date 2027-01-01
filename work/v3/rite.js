@@ -18,7 +18,7 @@ export const dear=a=>DEAR.has(a.role)||['una','emmet','wren'].includes(a.id)
 const says=(w,a,l,sec=3.8)=>{if(a&&!w.silent&&!w.p.away&&dist(a,w.p)<26)w.say(a.name+': “'+l+'”',sec)}
 const tell=(w,t)=>{w.record(t);if(!w.silent&&!w.p.away&&!w.p.stroll)w.say(t,5)}
 const next=(w,q,phase)=>{q.phase=phase;q.t=w.s.time;w.event('rite',phase)}
-const fit=(w,b)=>MAGES.has(b.role)&&b.hp>55&&!b.undead&&!b.law&&!b.office&&!b.ward&&!b.fall&&!b.tumble&&!b.far&&!isChild(w.s,b)&&!(b.scared>w.s.time)&&!hostile(w,b)&&b.id!=='bell'&&(b.zone||0)===0
+const fit=(w,b)=>MAGES.has(b.role)&&b.hp>55&&!b.undead&&!b.law&&!b.office&&!b.patient&&!b.fall&&!b.tumble&&!b.far&&!isChild(w.s,b)&&!(b.scared>w.s.time)&&!hostile(w,b)&&b.id!=='bell'&&(b.zone||0)===0
 export const floating=a=>a.rite===true
 function stop(w,q,why){
  const s=w.s,a=get(s,q.who);for(const b of s.actors)if(b.riter){b.riter=null;b.look=null}

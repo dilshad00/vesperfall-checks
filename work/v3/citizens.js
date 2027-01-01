@@ -14,6 +14,7 @@ import {lawMind} from './law'
 import {faithMind} from './faith'
 import {marvelMind} from './worthy'
 import {officeMind} from './offices'
+import {enthrone} from './homeward'
 import {wardMind,staffMind,bearerMind} from './ward'
 import {riteMind} from './rite'
 import {classMind,teacherMind} from './classes'
@@ -571,7 +572,7 @@ function defend(w,a,dt,other){
  }
 }
 function think(w,a,dt){
- if(a.lifted&&!a.ward?.by){if(w.s.time-a.lifted<1)return;a.lifted=0;a.abed=null;a.lie=null}
+ if(a.lifted&&!a.patient?.by){if(w.s.time-a.lifted<1)return;a.lifted=0;a.abed=null;a.lie=null}
  if(a.tumble)return stepTumble(w,a,dt)
  let t=w.s.time,job=a.role,p=w.p,d=dist(a,p)
  a.speed=0;a.walked=false;a.look=null
@@ -581,7 +582,7 @@ function think(w,a,dt){
  // Off his feet nearly: he sways and cannot raise a hand.
  if(a.reel>t&&!a.tumble){a.action='clip:stagger';a.task='Reeling';a.gait=0;return}
  if(a.risen>t){a.action='idle';a.task='Rising';return}
- if(a.ward&&wardMind(w,a,dt,motion))return
+ if(a.patient&&wardMind(w,a,dt,motion))return
  if(!a.riter&&!a.visit&&!a.bier&&resting(w,a,dt))return
  const wind=a.gust
  if(wind){
@@ -695,6 +696,7 @@ function think(w,a,dt){
  if(!a.actionLocked&&a.seat<0&&!a.carry&&!a.dish&&!a.abed&&!a.mend&&!hostile(w,a)&&shopping(w,a,dt,motion))return
  if(!a.actionLocked&&a.seat<0&&!a.carry&&!a.dish&&!a.abed&&!a.mend&&!a.work&&fieldwork(w,a,dt,motion))return
  if(hour(w.s)>17.9&&a.seat>=0&&a.seat<4&&seatMeal(w,a,dt))return
+ if(job=='king'&&!w.s.zone&&(dist(a,a.home)>17||a.z>-84)&&enthrone(w,a,dt,motion))return
  if(routine(w,a,dt))return
  const trade=a.trade||a.id
  if(!w.s.zone&&(a.born!=null||a.id==='tib'||a.town==='school')&&isChild(w.s,a)&&hour(w.s)>6.5){childhood(w,a,dt,motion);return}
@@ -739,13 +741,7 @@ function think(w,a,dt){
    if(motion(w,a,dt,to,'Carrying water for Rin',.3,1.5)){a.task='Helping at the infirmary';a.action=t%47<24?'read':'idle'}
    return
  }
- if(job=='king'&&!w.s.zone&&dist(a,a.home)>.06){
-  // Home by the bridge, the road and the great door, and up to the throne from the front.
-  const way=[[.2,-17],[.2,-31],[trailAt(-45),-45],[trailAt(-58),-58],[0,-70],[0,-80],[0,-90],[.05,-98.7]];if(a.homeAt==null||t-(a.homeSeen||0)>3){a.homeAt=way.findIndex(q=>q[1]<a.z-.4);if(a.homeAt<0||a.z< -84&&abs(a.x)<16)a.homeAt=a.z< -84&&abs(a.x)<16?7:0;if(a.z< -97.5&&a.z>-101.5&&abs(a.x)<1.6)a.homeAt=8}a.homeSeen=t
-  const q=way[a.homeAt];if(q){if(motion(w,a,dt,v(q[0],0,q[1]),'Returning to the throne',a.homeAt<7?1.3:.3,1.5))a.homeAt++;return}
-  const d=dist(a,a.home),k=min(1,dt*1.1/max(.01,d));a.x+=(a.home.x-a.x)*k;a.z+=(a.home.z-a.z)*k;a.y=w.land.floor(a.x,a.z);a.speed=1.1;a.walked=true;a.stride=(a.stride||0)+dt*1.5;a.action='walk';a.task='Going up to the throne';a.yaw=turn(a.yaw,d>.4?planar(a,a.home):0,dt*6);return
- }
- if(a.homeAt!=null)a.homeAt=null
+ if(job=='king'&&!w.s.zone&&enthrone(w,a,dt,motion))return
  if(job=='king'){a.yaw=turn(a.yaw,0,dt*3);a.task='Holding court';a.look=v(p.x,p.y+1.42,p.z);return}
  if(job==='sage'&&a.id==='bell'&&w.dragon&&w.s.chimed){
    const state=w.s.roost?.state,afraid=state==='hostile'

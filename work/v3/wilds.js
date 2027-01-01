@@ -7,7 +7,7 @@ import {underCanopy,gladePath} from './layout'
 import {wildness,woods,region} from './beyond'
 import {v,X,Z,UP,add,sub,mix,scale,at,mul,align,clamp,lerp,hash,rng,tint,blend,noise,abs,max,min,TAU,PI,cos,sin,dist,hypot,floor,smooth,xf} from './core'
 import {Mesh,MAT as M} from './mesh'
-import {swept,wayAt,onLane} from './places'
+import {swept,wayAt,onLane,cleared as kept} from './places'
 import {newTree,kindHere,drawShrubs} from './flora'
 import {trodden,trail,river,grove,clear,activity,bare,onEastRoad,coast} from './layout'
 import {logMesh,logTransform} from './props'
@@ -332,6 +332,7 @@ function forestFloor(land,t,dense,thin=false,list=null){
    let x=originX+16*r(),z=originZ+16*r(),y=land.ground(x,z)
    if(!list&&!land.zone&&(land.s.fields&&cleared(land.s,x,z)||land.bare(x,z)||land.s.farms&&farmAt(land.s,x,z)))continue
    let d=abs(x-trail(z)),clearing=activity(x,z),side=(d-1.13)*.47
+   if(!land.zone&&i>=10&&kept(x,z))continue
    if(!land.zone&&underCanopy(x,z)>.34)continue
    if(!land.zone&&(land.deck(x,z)!=null||x<104&&(trodden(x,z)||x<-64&&x>-100&&onLane(x,z,.5))))continue
    if(!land.zone&&i>=10&&(swept(x,z)&&wayAt(x,z).d<1.7||land.wet(x,z,.05)||land.deck(x,z)!=null))continue

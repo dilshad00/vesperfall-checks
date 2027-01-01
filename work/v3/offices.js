@@ -4,6 +4,7 @@ import {isChild,person,childrenOf,yearsOf} from './kin'
 import {looks,faceKey} from './body'
 import {roomy,natureOf,pillar} from './law'
 import {KEEPERS} from './shops'
+import {toHall} from './homeward'
 import {woman} from './lives'
 import {flash,embers} from './strikefx'
 import {Mesh,MAT as M,ring} from './mesh'
@@ -26,7 +27,7 @@ const step=(w,V,phase)=>{V.phase=phase;V.t=w.s.time;V.n=0;w.event('office',phase
 const post=a=>a.trade||a.id
 // ------------------------------------------------------------- who is missing, and who could do it
 function missing(s,a){if(a.hp>0||a.rite||a.zone||a.far||a.undead||a.filled||/-\d+$/.test(a.id)||!person(a)||/^kid/.test(a.role)||never.has(a.role)||a.born!=null&&!a.trade)return false;const k=kindOf(a);if(k==='craft'&&!hasTrade(a))return false;return !s.actors.some(b=>b.hp>0&&b!==a&&!b.undead&&(b.trade===post(a)||b.id===post(a)))}
-const placed=new Set(['king','lady','priest','healer','physician','surgeon','nurse','sage','magistra','pyrist','warder','mage','guard','soldier','host','cook','merchant','captive','bandit','wolf','wraith','una'])
+const placed=new Set(['king','lady','priest','healer','physician','surgeon','nurse','headmaster','armsmaster','bowmaster','spellmistress','sage','magistra','pyrist','warder','mage','guard','soldier','host','cook','merchant','captive','bandit','wolf','wraith','una'])
 export function chooseFor(w,V,besides=[]){
  const s=w.s,a=get(s,V.id),kids=V.kind==='king'?childrenOf(s,a).map(b=>b.id):[];let best=null,most=-99
  for(const b of w.folk){if(!roomy(w,b)||b.office||besides.includes(b)||placed.has(b.role)||b.was||woman(b)!==woman(a)||b.hp<60||b.marvel&&b.marvel.as!=='look')continue
@@ -71,7 +72,7 @@ function lead(w,V,a,b){
  if(V.kind==='king'){
   const c=(V.lords||[]).map(id=>get(w.s,id)).filter(q=>q?.hp>0&&q.office?.v===V.id);if(c.length<2){dismiss(w,V);V.phase='empty';V.at=t;return}
   if(V.phase==='council'){if(c.filter(q=>q.office.there).length>=c.length||since>75){for(const q of c)if(!q.office.there){const r=RINGS[q.office.i%5];if(!w.silent&&dist(q,w.p)<30)continue;q.x=r[0];q.z=r[1];q.y=w.land.floor(q.x,q.z);q.route=[];q.office.there=true}const n=chooseFor(w,V,c);if(!n){V.t=t;return}V.who=n.id;take(w,n,V,'heir');step(w,V,'speak')}return}
-  if(V.phase==='speak'){const n=floor(since/4.2);if(n!==V.n||!V.spoke){V.n=n;V.spoke=true;const q=c[n%c.length],L=['The throne is empty, and winter does not wait.','He must be somebody people trust when nobody is looking.','I name '+b.name+'.',(childrenOf(w.s,a).includes(b)?'His father’s son. I am for '+b.name+'.':b.name+' never turned anybody from the door. I am for '+b.name+'.'),'Then we are of one mind. Bring '+b.name+' before the throne.'];V.speaker=q.id;if(n<L.length)says(w,q,L[n],30,4)}if(since>21&&b.office.there||since>70){V.spoke=false;step(w,V,'crown')}return}
+  if(V.phase==='speak'){const n=floor(since/4.2);if(n!==V.n||!V.spoke){V.n=n;V.spoke=true;const q=c[n%c.length],L=['The throne is empty, and winter does not wait.','He must be somebody people trust when nobody is looking.','I name '+b.name+'.',(childrenOf(w.s,a).includes(b)?'His father’s son. I am for '+b.name+'.':b.name+' never turned anybody from the door. I am for '+b.name+'.'),'Then we are of one mind. Bring '+b.name+' before the throne.'];V.speaker=q.id;if(n<L.length)says(w,q,L[n],30,4)}if(since>21&&b.office.there||since>210){V.spoke=false;step(w,V,'crown')}return}
   if(V.phase==='crown'){if(since>6.4&&!V.done){V.done=true;flash(w,v(b.x,b.y+1.75,b.z),v(0,1,0),.7);w.fx('bell',v(0,w.land.floor(0,-80)+9,-84),0);const keep=V.lords;appoint(w,b,a,V);b.cheer=t+7;for(const id of keep){const q=get(w.s,id);if(q)q.cheer=t+7}}}
   return
  }
@@ -82,17 +83,17 @@ function lead(w,V,a,b){
 export function officeMind(w,a,dt,walk){
  const s=w.s,t=s.time;if(a.cheer>t&&!a.office){a.action='kneel';a.task='Kneeling before the new king';a.speed=0;a.walked=false;const k=w.folk.find(b=>b.role==='king'&&b.hp>0);if(k===a){a.action='idle';a.task='Crowned a moment ago'}else if(k)a.yaw=turn(a.yaw,planar(a,k),dt*5);return true}
  const q=a.office;if(!q)return false;const V=s.vacant?.[q.v];if(!V||a.scared>t||a.law||a.duty){let1(a);return false}
- const from=get(s,V.id),face=(x,z,k=5)=>{a.yaw=turn(a.yaw,Math.atan2(x-a.x,z-a.z),dt*k)},stay=(action,task)=>{a.action=action;a.task=task;a.speed=0;a.walked=false;a.start=t-(t%2.6);a.duration=2.6},go=(x,z,task,r=.25,pace=1.5)=>walk(w,a,dt,v(x,0,z),task,r,pace)
+ const from=get(s,V.id),face=(x,z,k=5)=>{a.yaw=turn(a.yaw,Math.atan2(x-a.x,z-a.z),dt*k)},stay=(action,task)=>{a.action=action;a.task=task;a.speed=0;a.walked=false;a.start=t-(t%2.6);a.duration=2.6},go=(x,z,task,r=.25,pace=1.5)=>walk(w,a,dt,v(x,0,z),task,r,pace),hall=(x,z,task,r,pace)=>toHall(w,a,dt,walk,x,z,task,r,pace)
  if(V.kind==='king'){
-  if(q.as==='council'){const r=RINGS[q.i%5];if(!q.there){if(go(r[0],r[1],'Called to the council',.25,1.8))q.there=true;return true}
+  if(q.as==='council'){const r=RINGS[q.i%5];if(!q.there){if(hall(r[0],r[1],'Called to the council',.25,1.8))q.there=true;return true}
    const b=V.who&&get(s,V.who);if(V.phase==='crown'&&b){if(q.i===0)return crowning(w,a,b,t-V.t,dt);face(b.x,b.z);stay(t-V.t>5?'kneel':'idle','At the crowning of '+b.name);return true}
    const sp=V.speaker===a.id;const o=sp?HALLWAY:get(s,V.speaker)||HALLWAY;face(o.x,o.z);stay('idle',sp?'Speaking in the council':'Sitting in council');a.talking=sp?1:0;return true}
   // The one they chose comes up the hall and kneels before the empty throne.
-  if(!q.there){if(go(BEFORE.x,BEFORE.z,'Called before the throne',.2,1.7))q.there=true;return true}
+  if(!q.there){if(hall(BEFORE.x,BEFORE.z,'Called before the throne',.2,1.7))q.there=true;return true}
   face(HALLWAY.x,HALLWAY.z);stay(V.phase==='crown'?'kneel':'idle',V.phase==='crown'?'Being crowned':'Standing before the throne');return true
  }
  if(V.kind==='soldier'){
-  const king=w.folk.find(b=>b.role==='king'&&b.hp>0);if(!q.there){if(!go(BEFORE.x+((q.i%3)-1)*.9,BEFORE.z+.5,'Called to the king',.25,1.9))return true;q.there=true;q.t=t;if(king)says(w,king,'Kneel, '+a.name+'. And get up as a soldier.',26)}
+  const king=w.folk.find(b=>b.role==='king'&&b.hp>0);if(!q.there){if(!hall(BEFORE.x+((q.i%3)-1)*.9,BEFORE.z+.5,'Called to the king',.25,1.9))return true;q.there=true;q.t=t;if(king)says(w,king,'Kneel, '+a.name+'. And get up as a soldier.',26)}
   const u=t-q.t;if(u<5){face(HALLWAY.x,HALLWAY.z);stay('kneel','Kneeling before the king');return true}
   if(!q.hall){if(!go(GUARDROOM[0],GUARDROOM[1],'Going to the guardroom',.3,1.7)&&u<60)return true;q.hall=true;q.t2=t}
   a.yaw=turn(a.yaw,GUARDROOM[2],dt*4);stay('drill','Learning to fight');if(t-q.t2>14)q.done=true;return true

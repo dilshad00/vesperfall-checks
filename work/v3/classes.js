@@ -14,13 +14,14 @@ import {kinds} from './things'
 const half=PI/2,GIFTS=['sword','bow','magic'],FAR=150
 export const TEACHERS={armsmaster:'sword',bowmaster:'bow',spellmistress:'magic',headmaster:'letters'}
 const standing=w=>['ahall','arcane','letters'].every(id=>w.town.rooms.some(o=>o.id===id&&!o.fallen))
-export const giftOf=a=>a.gift??=GIFTS[floor(hash((a.seed||0)*3.7+a.id.length,a.id.charCodeAt(a.id.length-1))*2.999)]
+const BORN={bryn:'magic',mabli:'sword',otto:'sword',sable:'magic',corin:'bow',wenna:'bow',tib:'sword'}
+export const giftOf=a=>a.gift??=BORN[a.id]||GIFTS[floor(hash((a.seed||0)*3.7+a.id.length,a.id.charCodeAt(a.id.length-1))*2.999)]
 // What is taught at this hour. On some days a child would rather try something else.
 export function lessonOf(s,a){
  const h=hour(s);if(h<7.5||h>=15.4)return null;if(h<8.7)return 'assembly';const g=giftOf(a),d=s.day||0;if(h<10.6)return g;if(h<12)return 'letters';if(h<13)return 'lunch'
  return (d+(a.seed||0))%3===0?GIFTS[(GIFTS.indexOf(g)+1+(d+(a.seed||0))%2)%3]:g
 }
-const goes=(w,a)=>a.hp>60&&person(a)&&!a.infant&&!isBaby(w.s,a)&&isChild(w.s,a)&&!a.far&&!a.village&&!['nia','osric','fen'].includes(a.id)&&!a.duty&&!a.ward&&!a.law&&!a.tied&&!a.wedding&&!(a.scared>w.s.time)&&(a.town==='school'||hypot(a.home.x-C.x,a.home.z-C.z)<FAR)
+const goes=(w,a)=>a.hp>60&&person(a)&&!a.infant&&!isBaby(w.s,a)&&isChild(w.s,a)&&!a.far&&!a.village&&!['nia','osric','fen'].includes(a.id)&&!a.duty&&!a.patient&&!a.law&&!a.tied&&!a.wedding&&!(a.scared>w.s.time)&&(a.town==='school'||hypot(a.home.x-C.x,a.home.z-C.z)<FAR)
 export const pupilsOf=w=>w.folk.filter(a=>goes(w,a))
 // Places in the halls are given in the hall's own measures.
 const inHall=(x,z)=>v(C.x-x,0,C.z+11-z),inMagic=(x,z)=>v(C.x-17.5+z,0,C.z-6-x),inLetters=(x,z)=>v(C.x+17.5-z,0,C.z-6+x)
@@ -44,7 +45,7 @@ const learn=(a,what,dt)=>{const q=a.schooling??={};q[what]=(q[what]||0)+dt*.1}
 const SAY={sword:['“Feet first. The sword comes after the feet.”','“Parry, then breathe, then cut!”'],bow:['“Draw to the ear. Look at the gold, not at the arrow.”','“Do not hit it. Let it be hit.”'],magic:['“Ask the light politely. It has heard shouting before.”','“Together now, and nobody sneeze.”'],letters:['“Who can read me the second line?”','“A mage who cannot spell is only a fire.”'],assembly:['“Good morning, Alderwick. Nobody is to climb the north tower again.”'],lunch:['“Eat. Nobody has ever learned anything hungry.”']}
 export function classMind(w,a,dt,walk){
  const q=a.class;if(!q)return false;const t=w.s.time
- if(a.scared>t||a.hp<60||a.duty||a.ward||a.law){leaveClass(w,a);return false}
+ if(a.scared>t||a.hp<60||a.duty||a.patient||a.law){leaveClass(w,a);return false}
  if(!q.there){
   const far=hypot(a.x-C.x,a.z-C.z)>34;if(far&&!q.gate){if(walk(w,a,dt,v(C.x+((a.seed||0)%3-1)*.7,0,C.z-26.4),'Going to school',1.1,1.95)||a.z>C.z-26)q.gate=true;return true}
   // Through the gate, over the court and in by the right door.
@@ -72,7 +73,7 @@ export function classMind(w,a,dt,walk){
  a.task='Calling the light';a.action='practise';const n=floor(u/2.7);if(n!==q.cast){q.cast=n;if(dist(a,w.p)<40&&!w.silent){const h=v(a.x+sin(a.yaw)*.5,a.y+1.1,a.z+cos(a.yaw)*.5);if(n%2)embers(w,h,5);else flash(w,h,v(sin(a.yaw),.5,cos(a.yaw)),.28,n%4?1:0);w.fx('tap',h,2)}}return true
 }
 export function teacherMind(w,a,dt,walk){
- const what=TEACHERS[a.role];if(!what||w.s.zone||w.s.deluge||a.hp<60||a.office||a.law||a.duty||a.ward||a.scared>w.s.time)return false
+ const what=TEACHERS[a.role];if(!what||w.s.zone||w.s.deluge||a.hp<60||a.office||a.law||a.duty||a.patient||a.scared>w.s.time)return false
  const s=w.s,t=s.time,h=hour(s),g=w.classes||{};if(h<7.4||h>15.4)return false
  let now=h<8.7?'assembly':h<12&&h>=10.6?'letters':h>=12&&h<13?'lunch':what;if(what!=='letters'&&now==='letters')now=null;if(what==='letters'&&!['assembly','letters','lunch'].includes(now))now=null
  if(!now||!['assembly','lunch'].includes(now)&&!(g[now]?.length))return false

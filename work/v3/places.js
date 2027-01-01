@@ -29,7 +29,7 @@ const inWard=(x,z)=>x>-84&&x<-32&&z>24&&z<82?hypot(max(0,abs(x-HOSPITAL.x)-7.6),
 export const ACADEMY={x:-78,z:94,y:6}
 const inSchool=(x,z)=>x<-34&&x>-122&&z>52&&z<136?hypot(max(0,abs(x-ACADEMY.x)-28.5),max(0,abs(z-ACADEMY.z)-26)):99
 // Nothing may grow here: the hospital with its herb beds, the way to its door, and the middle of the Hollow Stones.
-export const cleared=(x,z)=>inSchool(x,z)<=0&&!(z>ACADEMY.z+1&&abs(x-ACADEMY.x)>15)||(abs(x-HOSPITAL.x)<6.6&&abs(z-HOSPITAL.z)<10.4||abs(x-HOSPITAL.x)<2&&z<HOSPITAL.z&&z>HOSPITAL.z-15)||hypot(x-RING.x,z-RING.z)<4.2
+export const cleared=(x,z)=>inSchool(x,z)<=0&&!(z>ACADEMY.z+1&&abs(x-ACADEMY.x)>15)||(abs(x-HOSPITAL.x)<6.6&&abs(z-HOSPITAL.z)<11.4||abs(x-HOSPITAL.x)<2.6&&z<HOSPITAL.z&&z>HOSPITAL.z-15)||hypot(x-RING.x,z-RING.z)<4.2
 export const plots=[
  {id:'new0',x:-62.5,z:24,angle:PI/2,type:'wood0',title:'Hask’s house'},
  {id:'new1',x:-52,z:35,angle:PI,type:'wood1',title:'Dunstan and Maren’s house'},
@@ -50,7 +50,7 @@ export const iceAt=(s,x,z)=>{for(const i of s.ice||[])if(i.till>s.time&&hypot(x-
 const inHollow=(x,z,r)=>hypot(x-HOLLOW.x,z-HOLLOW.z)<r
 // Paved ground of the school yard, and the pond in its kerb.
 export const paved=(x,z)=>onCrag(x,z)&&(hypot(x-PRACTICE.x,z-PRACTICE.z)<6.2||hypot(x-POND.x,z-POND.z)<POND.r+.75)
-export const onPlot=(x,z)=>outsideOf(x,z)>90?built(x,z):x>0?paved(x,z)||x<23&&onInn(x,z):x<-64&&x>-100&&onLane(x,z)||abs(x-HOSPITAL.x)<5.9&&z>40&&z<60&&abs(x-HOSPITAL.x)<5.9&&abs(z-HOSPITAL.z)<8.6||x<-34&&x>-70&&plots.some(p=>abs(x-p.x)<4.3&&abs(z-p.z)<4.3)
+export const onPlot=(x,z)=>inSchool(x,z)<=0&&schoolPaved(x,z)?true:outsideOf(x,z)>90?built(x,z):x>0?paved(x,z)||x<23&&onInn(x,z):x<-64&&x>-100&&onLane(x,z)||abs(x-HOSPITAL.x)<5.9&&z>40&&z<60&&abs(x-HOSPITAL.x)<5.9&&abs(z-HOSPITAL.z)<8.6||x<-34&&x>-70&&plots.some(p=>abs(x-p.x)<4.3&&abs(z-p.z)<4.3)
 // The paving of Goldleaf Lane, the ways to its doors, the forge yard, the houses.
 export const onLane=(x,z,m=0)=>z>LANE.z0-1-m&&z<LANE.z1+1.4+m&&abs(x-laneX(z))<2.85+m||LANE.houses.some(h=>h.type==='chapel'?abs(x-h.x)<3.2+m&&abs(z-h.z)<6.6+m:abs(x-h.x)<3.1+m&&abs(z-h.z)<3.1+m||abs(z-h.z)<.9+m&&(x-h.x)*(x-laneX(z))<0||h.type==='smithy'&&abs(x-h.x-.4)<3.6+m&&z<h.z&&z>h.z-9.4-m)
 const onInn=(x,z)=>x>5.6&&x<14.2&&z>-3&&z<8.1||x>13.8&&x<20.3&&z>2.8&&z<10.2
@@ -224,11 +224,12 @@ export function shapeLand(x,z,y){
 }
 // Where no tree may stand.
 // No boulders on ways, in fields or against walls.
-export const swept=(x,z)=>outsideOf(x,z)>90&&siteAt(x,z,-1.5)?true:(beckAt(x,z)?.e??9)<.8||!far(x,z)&&(wayAt(x,z).d<2.6||x>30&&(outside(x,z,FARM)<=0||hypot(x-LANDING.x,z-LANDING.z)<8||hypot(x-HILL.x,z-HILL.z)<9||hypot(x-64,z-33)<8||z<-55.0&&z>-57&&x>75&&x<83)||hypot(x-CLEARING.x,z-CLEARING.z)<8.5||inHollow(x,z,18.5)||onCrag(x,z)&&crag(x,z)<1.5||inRing(x,z,8)||highland(x,z)&&(hypot(x-HIGH.x,z-HIGH.z)<20||hypot(x-LAIR.x,z-LAIR.z-1)<7))
+const schoolPaved=(x,z)=>{const a=x-ACADEMY.x,b=z-ACADEMY.z;return abs(a)<2.6&&b>-25&&b<-13||abs(a)<9.2&&b>-14.2&&b<-.2||hypot(a-17.5,b+18.5)<5.1||abs(a+10.5)<1.5&&abs(b+19.4)<4.2}
+export const swept=(x,z)=>inSchool(x,z)<1||inWard(x,z)<.5?true:outsideOf(x,z)>90&&siteAt(x,z,-1.5)?true:(beckAt(x,z)?.e??9)<.8||!far(x,z)&&(wayAt(x,z).d<2.6||x>30&&(outside(x,z,FARM)<=0||hypot(x-LANDING.x,z-LANDING.z)<8||hypot(x-HILL.x,z-HILL.z)<9||hypot(x-64,z-33)<8||z<-55.0&&z>-57&&x>75&&x<83)||hypot(x-CLEARING.x,z-CLEARING.z)<8.5||inHollow(x,z,18.5)||onCrag(x,z)&&crag(x,z)<1.5||inRing(x,z,8)||highland(x,z)&&(hypot(x-HIGH.x,z-HIGH.z)<20||hypot(x-LAIR.x,z-LAIR.z-1)<7))
 export function openGround(x,z){
  if(outsideOf(x,z)>60){const l=lakeNear(x,z);if(l&&l.d<1.12)return true}
  {const s=beckAt(x,z);if(s&&s.e<1.5)return true}
- if(inWard(x,z)<.8||inSchool(x,z)<1.5)return true
+ if(inWard(x,z)<.8||inSchool(x,z)<1.5||abs(x+77)<5.5&&z>50&&z<72||abs(x-HOSPITAL.x)<4&&z>34&&z<HOSPITAL.z)return true
  if(lone(x,z,5.6)||x>2&&x<24&&innGround(x,z)<1.3)return true
  if(inLane(x,z)<1&&(z>LANE.z0-3&&z<LANE.z1+3&&abs(x-laneX(z))<4.2||LANE.houses.some(h=>abs(x-h.x)<5.4&&abs(z-h.z)<(h.type==='chapel'?7.4:4.6)||h.type==='smithy'&&abs(x-h.x)<5&&z<h.z&&z>h.z-10.5)))return true
  if(far(x,z))return false
