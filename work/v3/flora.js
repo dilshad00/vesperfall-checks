@@ -6,7 +6,7 @@ import {Mesh,MAT as M} from './mesh'
 import {cluster,spray} from './meadow'
 import {green,grown,plainly,strand} from './greens'
 import {underCanopy,trail,onEastRoad,activity,trodden,shore,villageBed} from './layout'
-import {beckAt,snowAt,lakeR,streamAt,waterAt,FARM,HILL,wayAt,swept,wheatAt,inPasture,homes,nearWater,onLane,cleared} from './places'
+import {beckAt,snowAt,lakeR,streamAt,waterAt,FARM,HILL,wayAt,swept,wheatAt,inPasture,homes,nearWater,onLane,cleared as kept} from './places'
 import {river} from './layout'
 import {burnt} from './flames'
 const polar=(a,r,y)=>v(sin(a)*r,y,cos(a)*r),shade=(c,r,k=.3)=>tint(c,1-k/2+k*r())
@@ -82,7 +82,7 @@ const STEP=3.4
 const mown=(land,x,z)=>land.s.fields&&cleared(land.s,x,z)||land.bare(x,z)||land.s.farms&&farmAt(land.s,x,z)
 function shrubAt(land,i,j){
  const r=rng((hash(i-211,j+97)*4e8)|0);r();const x=(i+.15+.7*r())*STEP,z=(j+.15+.7*r())*STEP,u=r(),t=r(),n=noise(x*.07+3,z*.07-8)
- if(land.zone||cleared(x,z)||(beckAt(x,z)?.e??9)<.7||mown(land,x,z)||swept(x,z)&&wayAt(x,z).d<1.6||land.deck(x,z)!=null||trodden(x,z)||x<-64&&x>-100&&onLane(x,z,1.1)||abs(x-trail(z))<2.1||onEastRoad(x,z)<2.5||wheatAt(x,z)||land.wet(x,z)||land.floor(x,z)<-.5||x>shore(z)-2)return null
+ if(land.zone||kept(x,z)||(beckAt(x,z)?.e??9)<.7||mown(land,x,z)||swept(x,z)&&wayAt(x,z).d<1.6||land.deck(x,z)!=null||trodden(x,z)||x<-64&&x>-100&&onLane(x,z,1.1)||abs(x-trail(z))<2.1||onEastRoad(x,z)<2.5||wheatAt(x,z)||land.wet(x,z)||land.floor(x,z)<-.5||x>shore(z)-2)return null
  if(snowAt(x,z)>.35){if(u>.1||swept(x,z))return null;const y=land.ground(x,z),s=.8+.55*r();return {k:'juniper',seed:(u*97|0)%3,x,z,y,m:at(v(x,y-.03,z),t*TAU,0,0,s),s,c:v(x,y+.5*s,z)}}
  let k=null,s=.8+.55*r();const near=homes.some(h=>hypot(h.x-x,h.z-z)<8.5&&hypot(h.x-x,h.z-z)>4.7),wood=underCanopy(x,z),town=activity(x,z)
  if(inPasture(x,z))return null
