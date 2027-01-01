@@ -61,6 +61,8 @@ export function drawWashing(w,r){
   const d=hypot(l.x-eye.x,l.z-eye.z);if(d>130)continue;const seen=r.visible(l.mid,l.len/2+1.2);if(!seen&&!(r.map&&d<24))continue
   r.draw(frame(l.len),l.m,l.mid,l.len/2+.8,1,d<30)
   r.draw(rope(l.len),l.m,l.mid,l.len/2,1,false)
+  // From afar the whole line is one plain picture of itself.
+  if(d>48){r.draw(l.plain??=plain(l),l.m,l.mid,l.len/2+.8,1,false);continue}
   const caps=d<26?bodies(w,l):[]
   for(const q of l.pieces){
    // Near by every picture, farther off now and then: from there nobody sees the difference.
@@ -68,6 +70,10 @@ export function drawWashing(w,r){
    r.draw(m,undefined,l.mid,l.len/2+1.3,1,d<30,.94)
   }
  }
+}
+function plain(l){
+ const m=new Mesh();for(const q of l.pieces){const at=shape(q),n=3;for(let j=0;j<4;j++)for(let i=0;i<2;i++){const P=(a,b)=>{const p=at(a*2/2-1,b/4);return v(.01,sag((q.c+p.x)/l.len+.5)+p.y,q.c+p.x)},c=q.paint(i-.5,(j+.5)/4);m.face(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),c,M.cloth,v(1,.2,0))}void n}
+ return m.pack()
 }
 const ropes=new Map()
 function rope(k){let m=ropes.get(k);if(m)return m;m=new Mesh();let a=v(0,sag(0),-k/2);for(let i=1;i<=14;i++){const b=v(0,sag(i/14),k*(i/14-.5));m.rod(a,b,.009,.009,0xb9a070,4,M.wood,false);a=b}ropes.set(k,m.pack());return m}

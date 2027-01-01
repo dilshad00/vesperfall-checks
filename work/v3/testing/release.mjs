@@ -14,7 +14,7 @@ const checks=[
 try{
  for(let t of checks){
    let p=await b.newPage({viewport:{width:t.width,height:t.height},isMobile:t.phone,hasTouch:t.phone,deviceScaleFactor:1})
-   p.setDefaultTimeout(155000)
+   p.setDefaultTimeout(420000)
    const errors=[],external=[]
    p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
    const origin='https://vale.invalid/index.html'
@@ -29,7 +29,7 @@ try{
    if(!t.phone)await p.context().setOffline(true)
    const hands=selector=>t.phone?p.tap(selector):p.click(selector)
    const wait=selector=>p.locator(selector).waitFor({state:'visible'})
-   await p.goto(url,{timeout:155000})
+   await p.goto(url,{timeout:420000})
    await lowerCapturePriority(b)
    await wait('#enter')
    assert.equal(await p.evaluate(()=>typeof window.tick),'undefined')

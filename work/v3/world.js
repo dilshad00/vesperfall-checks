@@ -39,6 +39,7 @@ import {stepCountry} from './country'
 import {stepAtlas} from './atlas'
 import {stepShoving,shoveDrag} from './shoving'
 import {stepSitting,standUp} from './sitting'
+import {washing} from './washline'
 import {hangDoors,stepDoors,doorAimed,useDoor} from './doors'
 import {stepFlames,burst,ignite,kindle} from './flames'
 import {lookAtThings,grab,release,stepHold,burden,putDown} from './grasp'
@@ -130,7 +131,7 @@ export class World{
   let s=this.s
   this.land=new Terrain(s);if(!s.zone)this.land.places=Object.values(posts).flat().filter(q=>typeof q[0]==='number'&&typeof q[1]==='number').map(q=>[q[0],q[1]]).concat((s.actors||[]).filter(a=>a.home&&!a.zone).map(a=>[a.home.x,a.home.z]));this.wilds=new Wilds(this.land);this.wilds.world=this;this.town=new Buildings(this.land);if(!s.zone){this.land.yards=this.town.rooms.map(o=>({x:o.mid.x,z:o.mid.z,hx:o.hx,hz:o.hz,fx:o.front.x,fz:o.front.z,d:Math.abs(o.front.x)>.5?o.hx:o.hz}));this.land.stones=new Map();this.wilds.collect()}
   this.wilds.grow(this.p.x,this.p.z);this.space=new Space(this);this.timber=new Timber(this,s.timber[s.zone])
-  this.hold=this.aim=this.glow=null;this.fires=new Map();this.puffs=[];furnish(this);hangDoors(this)
+  this.hold=this.aim=this.glow=null;this.fires=new Map();this.puffs=[];furnish(this);hangDoors(this);washing(this)
   this.town.w=this
   this.spawnThing=(k,p,q)=>spawn(this,k,p,q);this.breakThing=(b,d)=>shatter(this,b,d);this.buryThing=b=>lose(this,b);this.igniteAt=(x,z,o)=>ignite(this,x,z,o);this.kindleThing=(b,o)=>kindle(this,b,o)
   const houseOf=b=>ownerOf(this,b)

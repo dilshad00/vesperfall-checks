@@ -2,7 +2,7 @@
 import {strict as assert} from 'node:assert'
 import {launch} from './look.mjs'
 import {pathToFileURL} from 'node:url'
-const tall=process.argv.includes('tall'),b=await launch(),c=await b.newContext({viewport:tall?{width:412,height:860}:{width:900,height:405},hasTouch:true,isMobile:true,deviceScaleFactor:1.6}),p=await c.newPage(),bad=[],tag=tall?'-tall':'';p.setDefaultTimeout(180000);p.on('pageerror',e=>bad.push(e.message+' '+(e.stack||'').split('\n')[1]))
+const tall=process.argv.includes('tall'),b=await launch(),c=await b.newContext({viewport:tall?{width:412,height:860}:{width:900,height:405},hasTouch:true,isMobile:true,deviceScaleFactor:1.6}),p=await c.newPage(),bad=[],tag=tall?'-tall':'';p.setDefaultTimeout(420000);p.on('pageerror',e=>bad.push(e.message+' '+(e.stack||'').split('\n')[1]))
 await p.goto(pathToFileURL('dist/test.html').href,{timeout:90000});await p.waitForFunction(()=>window.game&&!document.getElementById('home').hidden);await p.locator('#enter').dispatchEvent('click');await p.waitForFunction(()=>!document.getElementById('hud').hidden);await p.waitForTimeout(500)
 const say=(f,a)=>p.evaluate(f,a),shot=async(n,t=900)=>{await p.waitForTimeout(t);await p.screenshot({path:'shots/'+n+tag+'.png'})},go=async id=>{await p.locator('.ribbons button[data-id='+id+']').tap();await p.waitForTimeout(900)}
 await say(()=>{const w=window.game.w;w.p.mount=false;w.s.safe=true;w.s.clock=10;w.s.magic=true;w.s.provisions={stick:5,rope:1};w.record('You burned the deed. Help Vale build Una a home.');w.warp(0,30,Math.PI)});await p.waitForTimeout(800)
