@@ -790,7 +790,7 @@ export function pose(a,time,ground=()=>0){
    if(a.robe)to.x=side*lerp(side*to.x,max(side*to.x,.25+.12*max(0,1.02-to.y)),smooth(1.24,.86,to.y))
    target.lerp(to,upper);if(j&&free)target.lerp(free.at,free.k);const hw=habit?.[j]?habit.ws?.[j]??habit.w:0;if(hw)target.lerp(habit[j],hw)
   }
-  const reaching=U&&!(j===0&&grip[0])?U.k[j]:0;if(reaching>.003){const to=toward[j];to.z=max(to.z,shoulder.z+.27);to.x=side*max(side*to.x,-.02);target.lerp(to,reaching)} // never inside the shoulder, never across the body
+  const reaching=U&&!(j===0&&grip[0])?U.k[j]:0;if(reaching>.003){const to=toward[j];to.x=side*max(side*to.x,-.02);to.z=max(to.z,shoulder.z+max(.06,sqrt(max(0,.115-(to.y-shoulder.y)**2-(to.x-shoulder.x)**2))));target.lerp(to,reaching)} // never inside the shoulder, never across the body
   // Clavicle protraction and elbow pole keep tool contacts stable.
   if(tool&&(action==='fell'||action==='buck'||a.wield===1)&&shoulder.distanceTo(target)>.724){
    // Slide the support hand along the haft during the high backswing.

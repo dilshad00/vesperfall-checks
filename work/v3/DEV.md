@@ -785,3 +785,10 @@ The project now lives in E:/MY GAME under git. The Codex folder is an untouched 
 - Tests: sitting seats|washing. Pictures: sit_<kind>_<side|play|eye>, wash_<0|1|2>_<side|play|eye>.
 - bookpage on GitHub: the second painting may not finish there. It is painted in portions of 26 ms per picture, and a picture takes seconds without a graphics chip. The owner confirmed on 2027-01-01 that painting works on the phone; painttwice.mjs checks it too.
 - Anything that adds boxes to the town belongs in load(), not in a first drawing: a new revision rebuilds the collision grid (moves failed because of it).
+
+## 12.4: what an arm can do, and a seat for the button
+
+- motion.js, the hand: fistHand() lets the hilt lie aslant in the palm (SLANT), eased() keeps 48 to 112 degrees between forearm and blade, so the wrist never bends more than about 30. pressed() lays a palm on something by bending the wrist back (BACK), rolled() gives the forearm half of the hand's turn. The way from hanging to pushing is blended as seen from the forearm; the elbow is led as a place, not as a direction. The palm never comes nearer than .34 m to the shoulder, which at a run leans ahead of the hips.
+- shoving.js: palms stay in front of their own shoulder and look ahead to within .55; they no longer follow a person round who slips past.
+- sitting.js: also carved chairs, box seats, pews and every bench (form, low tables, by their size). seatNear() offers a free seat right before him when nothing else is meant; wayOut() finds where to stand again; at a table one faces it. The button says "Sit": a tap sits, held down it shows the rest (Take, Push away).
+- Tests: wrists push|steel (limits for elbow, palm and wrist), everyseat <part>/<of>, sitting seats. testing/beside.sh runs several checks side by side. Pictures: _near at the end of a strip_ or shove_ looks at the hand from close by.
