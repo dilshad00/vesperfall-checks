@@ -285,7 +285,7 @@ export function setDown(w,now=false){
 }
 // Where the one who is held belongs, seen from the root of the one who holds: sitting across his arms, the head at
 // his left shoulder. On the way up it runs from where they stood into the arms, on the way down back to the earth.
-const HELD=at(v(.03,.36,.37),-PI/2)
+const HELD=at(v(-.02,.46,.36),-PI/2)
 export function carried(w,root){
  const b=w.p.broom,a=b?.carry;if(!a)return null;const t=w.s.time,k=heldShare(b,t),size=a.size||1,inArms=mul(mul(root,HELD),at(v(0,.6*(1-size),0),0,0,0,size));if(k>=1)return {a,k,root:inArms}
  const q=b.laid!=null?{...b.to,y:w.land.floor(b.to.x,b.to.z),yaw:b.yaw+PI/2}:b.from,stand=at(v(q.x,q.y,q.z),q.yaw,0,0,size),pa=v(),pb=v(),sa=v(),sb=v(),A=new Quaternion(),B=new Quaternion();stand.decompose(pa,A,sa);inArms.decompose(pb,B,sb);const p=pa.lerp(pb,k);p.y+=.12*sin(PI*k);return {a,k,root:new Matrix4().compose(p,A.slerp(B,k),sa)}
@@ -338,14 +338,14 @@ export function drawSky(w,r){
  }
  const q=w.beam;if(q?.a&&q.b){
   // A core of white that grows thicker on its way, a coat of cyan round it, rings where it leaves and where it ends.
-  const L=q.a.distanceTo(q.b),d=sub(q.b,q.a).normalize(),on=smooth(0,.14,t-q.born),n=9,wob=i=>1+.07*sin(t*41+i*1.9);for(const [W,G,A,K] of q.a.distanceTo(eye)<1.2?[[.05,1.1,1.5,13],[.14,2.1,.6,17],[.3,3.4,.2,17]]:[[.34,1.7,1.7,13],[.85,3.3,.85,17],[1.9,5.6,.36,17]])r.ribbon(Array.from({length:n+1},(_,i)=>{const s=(i/n)**1.5;return {x:q.a.x+d.x*L*s,y:q.a.y+d.y*L*s,z:q.a.z+d.z*L*s,w:lerp(W,G,smooth(0,.5,s))*on*wob(i),a:A*(i?1:.6)}}),K)
+  const L=q.a.distanceTo(q.b),d=sub(q.b,q.a).normalize(),on=smooth(0,.14,t-q.born),n=9,wob=i=>1+.07*sin(t*41+i*1.9);for(const [W,G,A,K] of q.a.distanceTo(eye)<1.2?[[.1,1.9,1.7,13],[.26,3.3,.85,17],[.5,5,.34,17]]:[[.34,1.7,1.7,13],[.85,3.3,.85,17],[1.9,5.6,.36,17]])r.ribbon(Array.from({length:n+1},(_,i)=>{const s=(i/n)**1.5;return {x:q.a.x+d.x*L*s,y:q.a.y+d.y*L*s,z:q.a.z+d.z*L*s,w:lerp(W,G,smooth(0,.5,s))*on*wob(i),a:A*(i?1:.6)}}),K)
   for(let i=0;i<5;i++){const a0=i*TAU/5+t*13;r.ribbon(Array.from({length:15},(_,j)=>{const s=j/14*min(L,22),a=a0+s*.55,[A,B]=across(d),o=.24+.035*s;return {x:q.a.x+d.x*s+(A.x*cos(a)+B.x*sin(a))*o,y:q.a.y+d.y*s+(A.y*cos(a)+B.y*sin(a))*o,z:q.a.z+d.z*s+(A.z*cos(a)+B.z*sin(a))*o,w:.02,a:.9*on*sin(PI*clamp(j/14,.02,.98))}}),13)}
-  const near=q.a.distanceTo(eye)<1.2,[A,B]=across(d);if(!near)for(let i=0;i<2;i++){const u=(t*2.6+i*.5)%1;circle(r,q.a,A,B,.25+1.05*u,.05,1.1*(1-u)*on,13,36,5,t*5+i)}r.puff(q.a.x,q.a.y,q.a.z,near?.5:1.15,0,5,0,0,(near?.55:1.5)*on,9);r.puff(q.a.x,q.a.y,q.a.z,near?.2:.42,0,0,0,0,(near?.8:1.6)*on,9);if(q.end){r.puff(q.b.x,q.b.y,q.b.z,2.6,0,5,0,0,1.3*on,9);r.puff(q.b.x,q.b.y,q.b.z,1.1,0,0,0,0,1.5*on,9)}}
+  const near=q.a.distanceTo(eye)<1.2,[A,B]=across(d);if(!near)for(let i=0;i<2;i++){const u=(t*2.6+i*.5)%1;circle(r,q.a,A,B,.25+1.05*u,.05,1.1*(1-u)*on,13,36,5,t*5+i)}r.puff(q.a.x,q.a.y,q.a.z,near?.75:1.15,0,5,0,0,(near?.95:1.5)*on,9);r.puff(q.a.x,q.a.y,q.a.z,near?.3:.42,0,0,0,0,(near?1.3:1.6)*on,9);if(q.end){r.puff(q.b.x,q.b.y,q.b.z,2.6,0,5,0,0,1.3*on,9);r.puff(q.b.x,q.b.y,q.b.z,1.1,0,0,0,0,1.5*on,9)}}
 }
 // On the body as it is drawn: light that burns in both hands, lines of it along his clothes, and the four
 // threads he draws through the sky. B: the bones of the figure.
 export function drawAura(w,r,B,hands,feet,a){
- const p=w.p,t=w.s.time,b=p.broom?.sky?p.broom:null,hot=p.deed?.act?.startsWith('sky')?1.7:p.swing?.tool===ASCEND?1.35:b?1:.75,V=b?b.speed:0,cold=b?smooth(28,44,V)*clamp(.3-sin(p.pitch||0)*-1.2):0
+ const p=w.p,t=w.s.time,b=p.broom?.sky?p.broom:null,hot=p.deed?.act?.startsWith('sky')?1.7:b?.carry?.22:p.swing?.tool===ASCEND?1.35:b?1:.75,V=b?b.speed:0,cold=b?smooth(28,44,V)*clamp(.3-sin(p.pitch||0)*-1.2):0
  hands.forEach((h,i)=>{if(!h)return;const k=hot*(.85+.15*sin(t*21+i*2));r.puff(h.x,h.y,h.z,.34,0,7,0,0,.85*k,9);r.puff(h.x,h.y,h.z,.13,0,0,0,0,1.1*k,9);for(let j=0;j<5;j++){const c=rng(floor(t*15)*7+j*13+i*101),x=(c()-.5)*.16,z=(c()-.5)*.16,l=.1+.2*c();r.ribbon([0,.5,1].map((s,m)=>({x:h.x+x*(1-.4*s),y:h.y-.05+l*s,z:h.z+z*(1-.4*s),w:.02*[.4,1,.05][m],a:.7*k*(1-.5*s)})),15)}})
  // The seams glow: collar, both edges of the coat, down the back, along the arms.
  const T=B[1],P=B[0],lines=[],back=a?.plate?-.2:-.165;for(const s of [-1,1]){lines.push([xf(T,v(s*.07,.57,back*.6)),xf(T,v(s*.15,.46,back)),xf(T,v(s*.1,.24,back)),xf(T,v(s*.105,.04,back)),xf(P,v(s*.15,-.16,back)),xf(P,v(s*.19,-.4,back*.95))]);lines.push([xf(T,v(s*.07,.57,.08)),xf(T,v(s*.085,.42,.15)),xf(T,v(s*.07,.2,.158)),xf(T,v(s*.09,.02,.15)),xf(P,v(s*.14,-.18,.15))]);const A=s<0?3:6;lines.push([xf(B[A],v(s*.062,.02,0)),xf(B[A],v(s*.058,.27,0)),xf(B[A+1],v(s*.05,.06,0)),xf(B[A+1],v(s*.042,.22,0))])}

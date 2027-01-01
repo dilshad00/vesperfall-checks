@@ -235,7 +235,7 @@ export function settleWorks(w,dir=null,force=1){
 }
 export function useWork(w,t){
  const q=t.obj,W=worksOf(w.s);if(w.p.swing)return
- if(q.k==='door'&&q.n>=3){q.open=!q.open;q.at=w.s.time;W.dirty=true;w.fx(q.open?'dooropen':'doorshut',t.pos,0);return}
+ if(q.k==='door'&&q.n>=3){q.open=!q.open;q.at=w.s.time;W.dirty=true;w.fx(q.open?'creak':'thump',t.pos,0);return}
  if(q.k==='rack'&&q.n>0){q.n--;inHand(w,w.timber.spawnLoad(w.p.eye.clone(),{len:1.9,rad:.15,axis:X},'player'));w.fx('soft',t.pos,0);return}
  if(!canTake(W.list,q)){q.shy=w.s.time;w.fx('creak',t.pos,0);w.say('It carries weight. Put a strut in the corner, or take what rests on it first.',2.6);return}
  take(w,q);if(w.p.mount)w.ride();const f=frameOf(q);if(q.k==='rack'||q.k==='door'||q.gap){drop(w,q,v(0,0,0),.4);w.fx('thump',f.c,3);return}

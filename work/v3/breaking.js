@@ -25,7 +25,7 @@ export function strikeWorks(w,p,power,{r=.7,fire=0,dir=null,all=false}={}){
  for(const q of l){if(fire&&Math.random()<fire)light(w,q);hurtWork(w,q,power,p,dir)}return true
 }
 const light=(w,q)=>{if(q.fire==null&&!(w.air?.rain>.45)){q.fire=w.s.time;q.eaten=0;w.fx('flame',frameOf(q).c,0);w.event('works-fire',q.k)}}
-export function quench(w,x,y,z,r){for(const q of w.s.works?.list||[])if(q.fire!=null&&gap(q,v(x,y,z))<r+.6){delete q.fire;w.fx('hiss',frameOf(q).c,0)}}
+export function quench(w,x,y,z,r){for(const q of w.s.works?.list||[])if(q.fire!=null&&gap(q,v(x,y,z))<r+.6){delete q.fire;w.fx('splash',frameOf(q).c,0)}}
 export function stepBreaking(w,dt){
  if(w.s.zone)return;const W=w.s.works,t=w.s.time;if(!W?.list.length)return
  // A falling tree or a log with some speed goes through what stands in its way.

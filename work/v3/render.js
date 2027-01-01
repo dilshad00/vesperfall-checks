@@ -1218,7 +1218,10 @@ void main(){
   else if(k>15.5){c=mix(vec3(1.35,.1,.03),vec3(1.6,.8,.34),soft);a*=smoothstep(0.,.5,e);solid=.35;}
   else if(k>14.5){float n=texture2D(uGrain,vec2(vBand.x*.4,vBand.y*.045-uTime*.5)).a;c=mix(vec3(1.05,.46,.3),vec3(1.5,1.18,1.02),soft);a*=pow(e,1.25)*(.62+.6*n);solid=.1;}
   else if(k>13.5){c=mix(vec3(.5,.13,1.45),vec3(1.5,1.2,1.65),pow(e,1.6)*min(1.,a+.25));a*=smoothstep(0.,.55,e);solid=.25;}
-  else if(k>12.5){c=mix(vec3(.05,.8,1.2),vec3(1.5,1.65,1.7),smoothstep(.12,.6,e));a*=smoothstep(0.,.3,e);solid=.7;}
+  else if(k>12.5){
+   // The great beam: a white heart, and round it cyan light that races forward in tongues and threads.
+   float run=vBand.y-uTime*34.,n=texture2D(uGrain,vec2(vBand.x*.42+.13*sin(run*.21),run*.045)).a,m=texture2D(uGrain,vec2(vBand.x*1.1+.5,run*.13)).a,heat=e+(n-.5)*.75+(m-.5)*.3;
+   c=mix(vec3(.02,.42,1.05),vec3(.12,.95,1.35),smoothstep(.05,.45,heat));c=mix(c,vec3(1.55,1.7,1.75),smoothstep(.42,.86,heat));a*=smoothstep(0.,.34,e+.3*(n-.5));solid=.55;}
   else if(k<7.5){c=mix(vec3(.55,.72,1.5),vec3(1.5,1.55,1.7),soft);a*=smoothstep(0.,.35,e);solid=.8;}
   else if(k<8.5){c=vec3(.3,.42,1.25);a*=pow(e,2.2);solid=0.;}
   else if(k<9.5){c=mix(vec3(.12,1.15,.25),vec3(1.25,1.7,1.2),soft);a*=smoothstep(0.,.35,e);solid=.8;}

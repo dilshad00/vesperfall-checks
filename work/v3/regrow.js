@@ -26,7 +26,7 @@ export function stepRegrow(w){
 export const stumpLabel=(w,o)=>{const a=ageOf(w.s,o.id),h=max(1,round(YEARS*(1-a)));return [(a<SHOOT?'Stump · Will sprout again':'Young tree on its stump · '+(h>23?round(h/24)+(h>35?' days':' day'):h+' h')+' to full height'),'Take it out']}
 // Out with the roots.
 export function uproot(w,o,power){
- o.root=(o.root||0)+power;const c=v(o.x,o.y+.2*o.size,o.z),need=2.4*o.size+1.2;w.fx('chop',c,9);w.fx('dirt',c,5);shake(w,.13);if(o.root<need){if(o.root>need*.6)w.fx('creak',c,0);return false}
+ o.root=(o.root||0)+power;const c=v(o.x,o.y+.2*o.size,o.z),need=2.4*o.size+1.2;w.fx('chop',c,9);w.fx('dig',c,5);shake(w,.13);if(o.root<need){if(o.root>need*.6)w.fx('creak',c,0);return false}
  const s=w.s;s.stumps[o.id]='out';delete s.cuts[o.id];if(s.regrow)delete s.regrow[o.id];w.wilds.trees.delete(o.id);w.wilds.revision=(w.wilds.revision||0)+1;w.fx('crack',c,10);w.land.dirt.scoop(o.x,o.z,.55,.1)
  const r=rng(round(o.x*13+o.z*7)&1023);for(let i=0;i<3;i++){const a=r()*TAU,b=spawn(w,'stick',v(o.x+sin(a)*.3,o.y+.35+.1*i,o.z+cos(a)*.3));Object.assign(b,{sleep:false,moved:true,vx:sin(a)*1.4,vy:1.8,vz:cos(a)*1.4})}
  w.say('The stump is out. Nothing will grow here again.',2);w.event('uprooted',o.id);return true
