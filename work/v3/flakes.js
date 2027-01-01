@@ -21,23 +21,23 @@ void main(){
   p+=e*size*.2*vec3(sin(q.y*3.1+t*1.9+luck*5.),.7*sin(q.x*4.+t*1.5+luck*9.),cos(q.y*2.7-t*1.6+luck*7.));
   p+=uDir*q.y*.42*e;p.y+=.16*e*size-.4*max(0.,t-1.25)*max(0.,t-1.25)*(.5+luck);
   vec2 fly=vec2(dot(go,uRight),dot(go,uUp));float a=luck*6.283+t*(3.*aInfo.y-1.5),slow=smoothstep(.06,.5,t);
-  vec2 way=normalize(mix(normalize(fly+1e-4),vec2(cos(a),.42*sin(a)),slow));axis=uRight*way.x+uUp*way.y;
+  vec2 way=normalize(mix(normalize(fly+1e-4),vec2(cos(a),.22*sin(a)),slow));axis=uRight*way.x+uUp*way.y;
   live=(1.-smoothstep(life*.72,life,t))*smoothstep(0.,.03,t);
   len=(.02+.034*aInfo.y*aInfo.y+.008*luck)*(1.+7.*exp(-8.*t)*(.3+flung));wid=(.013+.017*aCol.z)*(.4+.6*abs(cos(luck*40.+t*(4.+7.*aCol.y))));
   float far=max(1.,distance(p,uEye)/8.);len*=far*sqrt(size);wid*=far*sqrt(size);
-  float shine=.72+.5*abs(sin(luck*71.+t*(5.+9.*aCol.x)));
-  vec3 tone=aInfo.z<.24?vec3(1.5,1.12,1.5):aInfo.z<.66?vec3(1.02,.34,1.34):aInfo.z<.87?vec3(.44,.1,.9):vec3(.09,.02,.15);
-  tone=mix(tone,vec3(1.6,1.45,1.65),exp(-9.*t));if(flung>.5)tone=mix(tone,vec3(.72,.42,1.5),.55);vTone=vec4(tone*shine,mix(.95,.8,flung));
+  float shine=.7+.75*pow(abs(sin(luck*71.+t*(4.+8.*aCol.x))),2.);
+  vec3 tone=aCol.y<.36?vec3(2.1,1.55,2.15):aCol.y<.78?vec3(1.65,.5,2.05):aCol.y<.93?vec3(.72,.16,1.6):vec3(.1,.02,.17);
+  tone=mix(tone,vec3(1.6,1.45,1.65),exp(-9.*t));if(flung>.5)tone=mix(tone,vec3(.72,.42,1.5),.55);vTone=vec4(tone*shine,mix(.6,.4,flung));len*=1.75;wid*=1.9;
  }else if(mode<1.5){
   // Torn into long white and violet flames along the way he goes.
   float g=(1.-exp(-5.*t))/5.,life=.16+.5*aInfo.z;vec3 way=normalize(uDir+vec3(0.,.35,0.)+d*.16);
   p+=way*(aInfo.y-.28)*19.*g*size+d*vec3(1.1,.3,1.1)*g*size;p+=.05*vec3(sin(p.y*9.+t*30.+luck*9.),0.,cos(p.y*8.+t*26.+luck*7.))*size;axis=way;live=(1.-smoothstep(life*.45,life,t))*smoothstep(0.,.02,t);
-  len=(.07+.34*aInfo.y*aInfo.y)*(.35+.65*smoothstep(0.,.09,t))*size;wid=(.014+.03*aCol.z*aCol.z)*size*(1.-.5*smoothstep(0.,life,t));
-  float cool=smoothstep(.02,life*.9,t+.1*aCol.x);vTone=vec4(mix(vec3(1.65,1.45,1.75),vec3(.46,.12,1.5),cool),.55);
+  len=(.06+.3*aInfo.y*aInfo.y)*(.35+.65*smoothstep(0.,.09,t))*size;wid=(.014+.03*aCol.z*aCol.z)*size*(1.-.5*smoothstep(0.,life,t));
+  float cool=smoothstep(.0,life*.75,t+.22*aCol.x*aCol.x);vTone=vec4(mix(vec3(1.15,.95,1.3),vec3(.4,.1,1.35),cool)*(.45+.55*aCol.y),.22);
  }else{
   // And out of pieces in the air the new body closes up.
   float u=clamp(t/.24,0.,1.),far=(1.-u)*(1.-u);p+=(d*(.5+1.3*aInfo.y)-uDir*(1.+3.2*aInfo.x))*far*size;axis=normalize(d*vec3(.3,1.,.3)*.5-uDir*(.25+far)+vec3(0.,.3,0.));
-  live=smoothstep(0.,.05,t)*(1.-smoothstep(.2+.14*aInfo.z,.3+.2*aInfo.z,t));len=(.03+.12*aInfo.y*aInfo.y+.16*far)*size;wid=(.012+.02*aCol.z)*size;vTone=vec4(mix(vec3(.55,.2,1.55),vec3(1.6,1.4,1.75),u*aCol.x+.2),.6);
+  live=smoothstep(0.,.05,t)*(1.-smoothstep(.15+.08*aInfo.z,.23+.1*aInfo.z,t));len=(.03+.12*aInfo.y*aInfo.y+.16*far)*size;wid=(.012+.02*aCol.z)*size;vTone=vec4(mix(vec3(.42,.13,1.3),vec3(1.1,.85,1.3),u*aCol.x)*(.5+.5*aCol.y),.25);
  }
  p.y=max(p.y,uGround.x+.02);vec3 to=normalize(uEye-p),side=normalize(cross(axis,to)+vec3(1e-4,0.,0.));
  vAt=aN.xy;gl_Position=uVP*vec4(p+(axis*aN.x*len+side*aN.y*wid)*live,1.);if(live<.01)gl_Position=vec4(2.,2.,2.,1.);
@@ -45,7 +45,7 @@ void main(){
 const FS=`
 precision highp float;
 varying vec2 vAt;varying vec4 vTone;
-void main(){vec2 e=1.-abs(vAt);float a=smoothstep(0.,.35,e.x)*smoothstep(0.,.4,e.y);gl_FragColor=vec4(vTone.rgb*a,a*vTone.a);}`
+void main(){vec2 e=1.-abs(vAt);float a=smoothstep(.36,.56,e.x)*smoothstep(.4,.62,e.y),g=e.x*e.y;gl_FragColor=vec4(vTone.rgb*(a+.3*g*g*(1.-a)),a*vTone.a);}`
 // Somebody standing: trunk, head, arms a little away from the body, legs.
 function place(r){
  const u=r(),a=r()*TAU,q=Math.sqrt(r()),h=r();if(u<.44)return [cos(a)*q*(.17+.05*h),.92+.58*h,sin(a)*q*.13]

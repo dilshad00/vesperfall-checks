@@ -11,7 +11,7 @@ const size=new DataView(data.buffer,data.byteOffset).getUint32(0,true),table=JSO
 const bytes=([at,n])=>data.slice(base+at,base+at+n)
 export const cues=table.cues
 // How far the loud ones carry, in metres. Everything else fades within thirty.
-const reach={thunder:900,boom:260,rumble:220,bell:240,howl:240,roar:190,bearroar:130,strain:80,land:80,pop:90,shatter:60,clang:60,chop:60,split:60,moo:55,baa:50,caw:80,growl:50,raise:60,zap:70,curse:140,heart:26,anvil:70,arrowhit:170,arrowsoil:130,bowloose:90,clink:60}
+const reach={kishot:110,kiblink:60,kifire:400,kibeam:200,thunder:900,boom:260,rumble:220,bell:240,howl:240,roar:190,bearroar:130,strain:80,land:80,pop:90,shatter:60,clang:60,chop:60,split:60,moo:55,baa:50,caw:80,growl:50,raise:60,zap:70,curse:140,heart:26,anvil:70,arrowhit:170,arrowsoil:130,bowloose:90,clink:60}
 const FADE=2.5
 // What lies underfoot.
 export function tread(w,r){

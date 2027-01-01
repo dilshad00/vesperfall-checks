@@ -50,7 +50,7 @@ export function classMind(w,a,dt,walk){
   const far=hypot(a.x-C.x,a.z-C.z)>34;if(far&&!q.gate){if(walk(w,a,dt,v(C.x+((a.seed||0)%3-1)*.7,0,C.z-26.4),'Going to school',1.1,1.95)||a.z>C.z-26)q.gate=true;return true}
   // Through the gate, over the court and in by the right door.
   const door={assembly:[0,-1.2],lunch:[0,-1.2],letters:[9,-6],magic:[-9,-6]}[q.what];if(door&&!q.door&&dist(a,q.p)>6){if(walk(w,a,dt,v(C.x+door[0],0,C.z+door[1]),'Going to '+({assembly:'the Great Hall',lunch:'the Great Hall',letters:'the Hall of Letters',magic:'the Hall of Magic'}[q.what]),.8,1.9))q.door=true;return true}
-  if(!walk(w,a,dt,q.p,'Going to '+(q.what==='sword'?'the yard of the sword':q.what==='bow'?'the range':'a place'),q.sit?.75:.25,1.7)&&!(a.stuck>.7&&dist(a,q.p)<1.7)){if(t-q.t>230){a.x=q.p.x;a.z=q.p.z;q.there=true}return true}
+  if(!walk(w,a,dt,q.p,'Going to '+(q.what==='sword'?'the yard of the sword':q.what==='bow'?'the range':'a place'),q.sit?.75:.25,1.7)&&!(a.stuck>.45&&dist(a,q.p)<1.7)){if(t-q.t>230){a.x=q.p.x;a.z=q.p.z;q.there=true}return true}
   q.there=true;q.at=t
  }
  a.speed=0;a.walked=false;a.yaw=turn(a.yaw,q.yaw,dt*6)
@@ -79,7 +79,7 @@ export function teacherMind(w,a,dt,walk){
  if(!now||!['assembly','lunch'].includes(now)&&!(g[now]?.length))return false
  const i=Object.keys(TEACHERS).indexOf(a.role),place=now==='assembly'||now==='lunch'?[inHall(i===3?0:(i-1)*1.3,i===3&&now==='assembly'?-6.9:-7.9),0]:now==='letters'?[inLetters(.2,-3.1),-half]:now==='magic'?[inMagic(0,-3.3),half]:now==='sword'?[v(YARD.x,0,YARD.z),PI]:[v(RANGE.x1+.6,0,RANGE.z+RANGE.step*3),-half]
  if(a.actionLocked||a.seat>=0||a.carry)interrupt(w,a);a.indoors=null
- if(dist(a,place[0])>.9&&!walk(w,a,dt,place[0],'Going to the lesson',.5,1.8)&&!(a.stuck>.7&&dist(a,place[0])<2.4))return true
+ if(dist(a,place[0])>.9&&!walk(w,a,dt,place[0],'Going to the lesson',.5,1.8)&&!(a.stuck>.45&&dist(a,place[0])<2.4))return true
  const l=g[now]||[],b=l[floor(t/9)%max(1,l.length)],yaw=now==='assembly'||now==='lunch'?PI:b&&['sword','bow','magic'].includes(now)?planar(a,b):place[1]
  a.speed=0;a.walked=false;a.yaw=turn(a.yaw,yaw,dt*3);if(b)a.look=v(b.x,b.y+1,b.z);const u=t%16
  a.action=now==='lunch'?u<10?'toast':'idle':now==='magic'&&u<8?'scry':now==='sword'&&u<5?'drill':now==='letters'&&u>11?'read':u<12?'clip:talk':'idle';a.task={assembly:i===3?'Speaking to the whole school':'Standing at the high table',lunch:'Keeping an eye on lunch',letters:'Teaching letters',magic:'Teaching magic',sword:'Teaching the sword',bow:'Teaching the bow'}[now]

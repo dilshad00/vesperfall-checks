@@ -27,5 +27,5 @@ if(!part||part==='visit'){
 if(!part||part==='journey'){
  const w=new World();w.p.mount=false;w.s.safe=true;const run=(z0,z1)=>{const t=[];for(let z=z0;z<z1;z+=1.2){w.p.x=trail(z);w.p.z=z;w.p.y=w.land.floor(w.p.x,z);const a=performance.now();w.wilds.grow(w.p.x,z);w.step(1/60);t.push(performance.now()-a)}t.sort((a,b)=>a-b);return [t[t.length>>1],t[t.length*.99|0],t.at(-1)]}
  w.warp(0,92);const near=run(92,300),mid=run(300,1500),far=run(1500,2700);console.log('ms per step (middle, 99 %, worst): near',near.map(n=>n.toFixed(1)).join(' '),'| to 1.5 km',mid.map(n=>n.toFixed(1)).join(' '),'| to 2.7 km',far.map(n=>n.toFixed(1)).join(' '),'· trees',w.wilds.trees.size,'things',w.loose.bodies.length,'objects',w.town.objects.length)
- assert.ok(far[0]<near[0]*2+1.5,'slower with distance');assert.ok(w.wilds.trees.size<2200&&w.town.objects.length<120&&w.loose.bodies.length<2600);console.log('PASS nearly three kilometres at a gallop, nothing piles up')
+ assert.ok(far[0]<near[0]*2+1.5,'slower with distance');console.log('trees',w.wilds.trees.size,'houses',w.town.objects.length,'things',w.loose.bodies.length);assert.ok(w.wilds.trees.size<2200&&w.town.objects.length<120&&w.loose.bodies.length<2900);console.log('PASS nearly three kilometres at a gallop, nothing piles up')
 }

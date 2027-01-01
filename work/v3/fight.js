@@ -146,8 +146,20 @@ export const acts={
  // Fist first, the other arm along the body.
  skystrike:{len:1,hold:1,keys:fill([
   K(0,{hip:[0,.94,0],pel:[.1,-.04,0],chest:[.25,-.14,0],head:[0,-.6],R:[-.08,.02,-.08,-.08,1.2],L:[.1,.2,.0,.1,1],hand:[-.14,1.95,.14],off:[.36,.9,-.2],blade:[0,1,0]}),K(1,{})])},
- skycarry:{len:3,hold:1,open:1,keys:fill([
-  K(0,{hip:[0,.9,-.03],pel:[0,-.02,0],chest:[0,-.06,0],head:[0,.2],R:[-.1,.05,-.14,-.15,.65],L:[.12,.14,.02,.12,.6],hand:[-.3,1.12,.4],off:[.3,1.12,.4]}),K(.5,{hip:[0,.91,-.03]}),K(1,{hip:[0,.9,-.03]})])},
+ // Somebody in his arms: one arm under the knees, one behind the back, the head looks down at them now and then.
+ skycarry:{len:5,hold:1,open:1,cup:'cradle',keys:fill([
+  K(0,{hip:[0,.91,-.05],pel:[0,-.05,0],chest:[0,-.13,0],head:[.16,.12],R:[-.11,.07,-.1,-.15,.55],L:[.13,.24,.06,.12,.5],hand:[-.37,1.05,.42],off:[.27,1.15,.47]}),K(.3,{hip:[0,.915,-.05],chest:[.02,-.11,0],head:[.3,.3],L:[.13,.28,.08,.12,.45]}),K(.6,{hip:[0,.905,-.05],head:[-.1,.02],R:[-.11,.04,-.13,-.15,.6]}),K(1,{hip:[0,.91,-.05],chest:[0,-.13,0],head:[.16,.12],R:[-.11,.07,-.1,-.15,.55],L:[.13,.24,.06,.12,.5]})])},
+ // Down on bent knees, both arms under, and up with the weight. Setting down is the same, backwards.
+ skyscoop:{len:.85,open:1,cup:'cradle',keys:fill([
+  K(0,{hip:[0,.84,-.02],pel:[0,.1,0],chest:[0,.3,0],head:[0,.2],R:[-.19,.11,-.16,-.3,.1],L:[.19,.11,.16,.25,0],hand:[-.4,.94,.36],off:[.38,1.06,.38]}),
+  K(.4,{hip:[0,.56,-.16],pel:[0,.3,0],chest:[0,.62,0],head:[.1,-.1],R:[-.2,.16,-.28,-.35,.6],L:[.2,.11,.22,.25,0],hand:[-.34,.62,.44],off:[.3,.82,.46]}),
+  K(.72,{hip:[0,.76,-.1],pel:[0,.06,0],chest:[0,.12,0],hand:[-.37,.9,.44],off:[.28,1.02,.48]}),K(1,{hip:[0,.91,-.05],pel:[0,-.05,0],chest:[0,-.13,0],head:[.16,.12],hand:[-.37,1.05,.42],off:[.27,1.15,.47],R:[-.13,.1,-.1,-.15,.3],L:[.14,.12,.1,.12,.1]})])},
+ // The one who is held, told from where he sits: leaning back, knees over an arm, the lower legs hang and sway,
+ // one arm round the other's neck, the other in the lap, the head against the shoulder.
+ cradled:{len:4.2,hold:1,open:1,cup:'rest',keys:fill([
+  K(0,{hip:[0,.6,0],pel:[0,-.5,0],chest:[-.1,-.62,.05],head:[-.55,.42],R:[-.1,.42,.54,-.1,.5],L:[.09,.38,.56,.1,.62],hand:[-.36,1.02,.05],off:[.05,.84,.16]}),
+  K(.35,{chest:[-.08,-.6,.05],head:[-.42,.36],R:[-.1,.4,.57,-.1,.56],L:[.09,.4,.53,.1,.55],off:[.06,.85,.17]}),K(.7,{head:[-.6,.5],R:[-.1,.43,.52,-.1,.48],L:[.09,.37,.57,.1,.66]}),
+  K(1,{chest:[-.1,-.62,.05],head:[-.55,.42],R:[-.1,.42,.54,-.1,.5],L:[.09,.38,.56,.1,.62],off:[.05,.84,.16]})])},
  // Shots from the palms, right and left in turn: a short, hard push, the other hand is already back.
  skyR:{len:.36,let:.3,open:1,keys:fill([
   K(0,{hip:[0,.9,-.02],pel:[-.4,.02,0],chest:[-.7,.06,.03],head:[.1,.06],R:[-.11,.06,-.12,-.2,.6],L:[.13,.44,.16,.12,.4],hand:[-.36,1.24,-.02],off:[.16,1.34,.6]}),

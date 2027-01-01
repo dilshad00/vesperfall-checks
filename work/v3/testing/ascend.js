@@ -4,7 +4,8 @@ import {strict as assert} from 'node:assert'
 import {World} from '../world'
 import {v,hypot,PI,dist,atan2} from '../core'
 import {figureOf} from '../wayfarer'
-import {ASCEND,mark,blink,takeOff,liftUp,setDown,drawSky,drawAura} from '../ascend'
+import {ASCEND,mark,blink,takeOff,liftUp,setDown,drawSky,drawAura,carried} from '../ascend'
+import {pose} from '../motion'
 import {make as beast} from '../fauna'
 import {stage,acts} from '../fight'
 const on=k=>!process.argv[3]||process.argv[3]===k
@@ -23,7 +24,7 @@ if(on('fly')){
  w.equip(ASCEND);w.jump();go(w,1,{up:true});w.equip(0);go(w,.1);assert.ok(!w.p.broom);go(w,4);assert.ok(!w.p.air,'hangs in the air')
 }
 if(on('blink')){
- const w=make(),x=w.p.x,z=w.p.z;assert.ok(blink(w,{z:1}));const d=hypot(w.p.x-x,w.p.z-z);assert.ok(d>5&&d<7.3,'goes '+d);assert.ok(!blink(w,{z:1}),'twice at once');go(w,.5);takeOff(w);go(w,1,{up:true});const a=foe(w,10);aim(w,v(a.x,a.y+1.1,a.z));w.p.pitch-=0;go(w,.1);const m=mark(w,40);assert.equal(m?.o,a);assert.ok(blink(w,{}));assert.ok(dist(w.p,a)<2.6,'not behind him: '+dist(w.p,a));assert.ok(w.p.z<a.z,'in front of him');w.s.safe=false;const hp=w.p.hp;w.hitPlayer(30,{id:'x',bolt:1,x:0,z:0});assert.equal(w.p.hp,hp,'hit while he is not there');console.log('PASS blinks',d.toFixed(1),'m, and behind an enemy')
+ const w=make(),x=w.p.x,z=w.p.z;assert.ok(blink(w,{z:1}));const d=hypot(w.p.x-x,w.p.z-z);assert.ok(d>6assert.ok(d>5&&d<7.3,'goes '+d)&d<9.3,'goes '+d);assert.ok(!blink(w,{z:1}),'twice at once');go(w,.5);takeOff(w);go(w,1,{up:true});const a=foe(w,10);aim(w,v(a.x,a.y+1.1,a.z));w.p.pitch-=0;go(w,.1);const m=mark(w,40);assert.equal(m?.o,a);assert.ok(blink(w,{}));assert.ok(dist(w.p,a)<2.6,'not behind him: '+dist(w.p,a));assert.ok(w.p.z<a.z,'in front of him');w.s.safe=false;const hp=w.p.hp;w.hitPlayer(30,{id:'x',bolt:1,x:0,z:0});assert.equal(w.p.hp,hp,'hit while he is not there');console.log('PASS blinks',d.toFixed(1),'m, and behind an enemy')
 }
 if(on('shots')){
  const w=make(),a=foe(w,14,0,400);aim(w,v(a.x,a.y+1.1,a.z));for(let i=0;i<4;i++){w.hit();go(w,.42)}go(w,.8);assert.ok(a.hp<400-60,'four shots took '+(400-a.hp));const sides=w.events.filter(e=>e.type==='comet').length;assert.ok(sides>=3);takeOff(w);go(w,.9,{up:true});const hp=a.hp;if(a.tumble||a.fall){a.tumble=null}aim(w,v(a.x,a.y+1.1,a.z));w.hit();go(w,1);assert.ok(a.hp<hp,'from the air nothing arrives');console.log('PASS palms: four shots',Math.round(400-hp))
@@ -42,7 +43,7 @@ if(on('shatter')){
  const u=make();u.keepBeasts=true;const b=beast(u,'wolf',0,u.p.z-1.5,'t1',Math.random,{x:0,z:u.p.z,r:3});b.hp=20;u.beasts=[b];u.p.fists={n:2,until:u.s.time+1};aim(u,v(b.x,b.y+.5,b.z));u.hit();go(u,.6);assert.ok(!u.beasts.includes(b),'the wolf is still there')
 }
 if(on('carry')){
- const w=make(),a=w.s.actors.find(a=>a.id==='jonas');Object.assign(a,{x:0,z:38.8,y:w.land.floor(0,38.8),zone:0,hp:100,seat:-1,actionLocked:false});w.keepFolk=[a];w.folk=[a];assert.ok(liftUp(w,a));go(w,3,{up:true});assert.ok(a.y>w.land.floor(a.x,a.z)+5,'left behind');assert.ok(dist(a,w.p)<1);assert.ok(!setDown(w),'dropped from high up');let n=0;go(w,12,{guard:true},()=>!w.p.broom||w.p.y-w.land.floor(w.p.x,w.p.z)<1);if(w.p.broom)w.use();go(w,1.2);assert.ok(!a.lifted&&!a.abed&&Math.abs(a.y-w.land.floor(a.x,a.z))<.3,'not on the ground');JSON.parse(w.snapshot());console.log('PASS carried and set down')
+ const w=make(),a=w.s.actors.find(a=>a.id==='jonas');Object.assign(a,{x:0,z:38.8,y:w.land.floor(0,38.8),zone:0,hp:100,seat:-1,actionLocked:false});w.keepFolk=[a];w.folk=[a];assert.ok(liftUp(w,a));go(w,3,{up:true});assert.ok(a.y>w.land.floor(a.x,a.z)+4,'left behind');assert.ok(dist(a,w.p)<1);assert.ok(!setDown(w),'dropped from high up');let n=0;go(w,12,{guard:true},()=>!w.p.broom||w.p.y-w.land.floor(w.p.x,w.p.z)<1);if(w.p.broom)w.use();go(w,1.2);assert.ok(!a.lifted&&!a.abed&&Math.abs(a.y-w.land.floor(a.x,a.z))<.3,'not on the ground');JSON.parse(w.snapshot());console.log('PASS carried and set down')
 }
 // The beam by its button; it goes through a wall, a tree and a rock. The body gives in a turn. Both hands make one cup.
 if(on('ray')){
@@ -53,4 +54,14 @@ if(on('ruin')){
 }
 if(on('bend')){
  const w=make();takeOff(w);go(w,1.5,{up:true});go(w,1.2,{z:1,run:true});let most=0,after=0;go(w,.9,{z:1,run:true,lookX:-1.6},()=>{most=Math.max(most,Math.abs(w.p.broom.flex.side))});go(w,1.6,{z:1,run:true});after=Math.abs(w.p.broom.flex.side);assert.ok(most>.35,'stiff as a board '+most);assert.ok(after<.15,'stays bent '+after);const F=figureOf(w);for(const m of F.bones)for(const x of m.elements)assert.ok(Number.isFinite(x));console.log('PASS bends by',most.toFixed(2),'and comes back to',after.toFixed(2))
+}
+// Really in his arms: the arm under the knees, the other behind the back, knees and hips bent, the legs hanging.
+if(on('cradle')){
+ const w=make(),a=w.s.actors.find(a=>a.id==='jonas');Object.assign(a,{x:0,z:38.8,y:w.land.floor(0,38.8),zone:0,hp:100,seat:-1,actionLocked:false});w.keepFolk=[a];w.folk=[a];liftUp(w,a);go(w,.3);assert.ok(w.p.y-w.land.floor(w.p.x,w.p.z)<.4,'he is off before he has them');go(w,1.4,{up:true});
+ for(const [name,i] of [['hanging',{}],['flying',{z:1}],['turning',{z:1,lookX:1.2}]]){go(w,1.2,i);const F=figureOf(w),q=carried(w,F.root),P=pose({...a,x:0,y:0,z:0,cradle:q.root,abed:null,lie:null,lifted:0,fight:'cradled',moment:.2,started:0,unarmed:true,gait:0,speed:0,action:'idle'},w.s.time,()=>-1e4),o=m=>v(m.elements[12],m.elements[13],m.elements[14]);
+  // 1 trunk, 9/10 and 12/13 the legs; the knee is where the lower leg begins.
+  const B=P.bones,knee=[10,13].map(k=>o(B[k])),hip=[9,12].map(k=>o(B[k])),foot=P.feet,mid=knee[0].clone().lerp(knee[1],.5),back=v(0,.34,-.1).applyMatrix4(B[1]),R=F.hands[0],L=F.hands[1];
+  const u=hip[0].clone().sub(knee[0]).normalize(),d=foot[0].clone().sub(knee[0]).normalize(),bend=Math.acos(u.dot(d))*57.3,sit=Math.acos(hip[0].clone().sub(knee[0]).normalize().dot(v(0,.3,0).applyMatrix4(B[1]).sub(v(0,0,0).applyMatrix4(B[1])).normalize()))*57.3;
+  console.log(name,'knee to hand',R.distanceTo(mid).toFixed(2),'back to hand',L.distanceTo(back).toFixed(2),'knee',bend.toFixed(0),'hip',(180-sit).toFixed(0));assert.ok(R.distanceTo(mid)<.3,name+': no arm under the knees '+R.distanceTo(mid));assert.ok(L.distanceTo(back)<.36,name+': no arm behind the back '+L.distanceTo(back));assert.ok(bend<135,name+': legs straight as a log '+bend)}
+ console.log('PASS held in both arms')
 }

@@ -50,6 +50,6 @@ run('stages: every step stands, finished houses have rooms, doors and furniture'
 })
 run('life afterwards: they keep busy and never walk into walls',()=>{
  const w=fresh(9);w.s.hollow.stage=[10,10,10,10];w.load();w.s.safe=true;w.s.weather={kind:'clear',until:1e9,count:0};const tasks=new Set();let stuck=0
- for(let i=0;i<60*110;i++){w.step(1/60);if(i%60===0)for(const id of [...crew,'maren','tib']){const a=get(w,id);tasks.add(a.task);if(a.stuck>1.5)stuck++;assert.ok(hypot(a.x-HOLLOW.x,a.z-HOLLOW.z)<(/blood/.test(a.task)?45:26),id+' went off: '+a.task)}}
+ for(let i=0;i<60*110;i++){w.step(1/60);if(i%60===0)for(const id of [...crew,'maren','tib']){const a=get(w,id);tasks.add(a.task);if(a.stuck>1.5)stuck++;assert.ok(hypot(a.x-HOLLOW.x,a.z-HOLLOW.z)<(a.class?130:/blood/.test(a.task)?45:26),id+' went off: '+a.task)}}
  assert.ok(tasks.size>=14,'few tasks '+[...tasks]);assert.ok(stuck<6,'stuck '+stuck);return tasks.size+' tasks'
 })

@@ -132,7 +132,7 @@ function light(w,draw,frame,g,t){
 }
 // Light in his own hands, seen from within: small flames round both, the ball between them, the mouth of the beam.
 function heroLight(w,r,out){
- const t=w.s.time,q=w.heroHands||{},M=r.cam.matrixWorld,P=[out.R,out.L].map(m=>xf(mul(M,m),v(0,.07,0))),hot=q.act?1.3:.7,n=r.cam.matrixWorld.elements,U=v(n[4],n[5],n[6])
+ const t=w.s.time,q=w.heroHands||{},M=r.cam.matrixWorld,P=[out.R,out.L].map((m,i)=>xf(mul(M,m),v(i?.1:-.1,-.05,0))),hot=q.act?1.3:.7,n=r.cam.matrixWorld.elements,U=v(n[4],n[5],n[6])
  P.forEach((h,i)=>{r.puff(h.x,h.y,h.z,.16,0,7,0,0,.55*hot,9);for(let j=0;j<4;j++){const c=Math.floor(t*15)*7+j*13+i*31,x=((c*37%100)/100-.5)*.07,l=.04+.06*((c*53%100)/100);r.ribbon([0,.5,1].map((s,m)=>({x:h.x+n[0]*x+U.x*l*s,y:h.y+n[1]*x+U.y*l*s,z:h.z+n[2]*x+U.z*l*s,w:.007*[.4,1,.05][m],a:.6*hot*(1-.5*s)})),15)}})
  if(q.act==='skycharge')orb(r,P[0].clone().lerp(P[1],.5),.03+.1*q.u,q.u,t)
 }

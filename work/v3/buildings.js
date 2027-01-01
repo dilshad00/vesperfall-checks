@@ -501,7 +501,7 @@ export class Buildings{
    this.lodge()
    this.s.hollow??={stage:[4,0,0,0],work:0}
    for(let i=0;i<plots.length;i++)this.raise(i)
-   this.fixed('academy',m=>academyGrounds(m,false,turret),v(ACADEMY.x,18,ACADEMY.z),46);{const o=this.objects[this.objects.length-1];o.keep=true;o.far=model('fixture/academyfar',()=>{const m=new Mesh();academyGrounds(m,true,turret);return m.pack()})}academyBoxes((id,x,z,a,b,y0,y1)=>this.boxes.push(aabb(id,x,z,a,b,y0,y1)))
+   this.fixed('academy',m=>academyGrounds(m,false),v(ACADEMY.x,18,ACADEMY.z),46);{const o=this.objects[this.objects.length-1];o.keep=true;o.far=model('fixture/academyfar',()=>{const m=new Mesh();academyGrounds(m,true);return m.pack()})}academyBoxes((id,x,z,a,b,y0,y1)=>this.boxes.push(aabb(id,x,z,a,b,y0,y1)))
    this.add({id:'school',x:SCHOOL.x,z:SCHOOL.z,angle:-half,type:'school',title:'The Glass School'});this.objects[this.objects.length-1].plot=true
    this.fixed('schoolyard',schoolYard,v(PRACTICE.x,18,PRACTICE.z+4),16);this.fixed('stones',stoneRing,v(RING.x,2,RING.z),8);this.fixed('isle',isleModel,v(ISLE.x,3.4,ISLE.z),4)
    for(let i=0;i<7;i++){const a=i*TAU/7+.2;this.boxes.push(aabb('stone',RING.x+sin(a)*5,RING.z+cos(a)*5,.9,.9,0,4))}

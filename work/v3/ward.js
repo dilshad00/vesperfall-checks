@@ -30,7 +30,7 @@ export function wardMind(w,a,dt,walk){
  if(q.by)return borne(w,a,q,p,dt)
  if(q.phase==='go'){
   const e=p.edge||p,far=dist(a,e)
-  if(!walk(w,a,dt,v(e.x,0,e.z),'Going to the hospital',.4,a.hp<35?.95:1.35)&&!(a.stuck>.6&&far<1.5)){if(t-q.t>260){a.x=e.x;a.z=e.z;a.y=w.land.floor(e.x,e.z)}return true}
+  if(!walk(w,a,dt,v(e.x,0,e.z),'Going to the hospital',.4,a.hp<35?.95:1.35)&&!(a.stuck>.45&&far<1.5)){if(t-q.t>260){a.x=e.x;a.z=e.z;a.y=w.land.floor(e.x,e.z)}return true}
   q.phase='sit';q.t=t;return true
  }
  a.speed=0;a.walked=false
@@ -61,13 +61,13 @@ function borne(w,a,q,p,dt){
 export function bearerMind(w,a,dt,walk){
  if(!a.bier)return false;const b=w.folk.find(b=>b.id===a.bier),q=b?.patient;if(!q?.by?.includes(a.id)||a.scared>w.s.time){a.bier=null;a.beside=null;return false}
  const i=q.by.indexOf(a.id),e=i?-1:1,t=w.s.time,sx=sin(q.yaw),cz=cos(q.yaw),px=q.x+sx*1.25*e,pz=q.z+cz*1.25*e,stand=(task,act)=>{a.speed=0;a.walked=false;a.action=act;a.task=task;a.start=t-(t%2);a.duration=2}
- if(q.phase==='wait'){const near=hypot(a.x-px,a.z-pz)<.5;if(near||walk(w,a,dt,v(px,0,pz),'Running with the stretcher',.35,3)||a.stuck>.8&&hypot(a.x-px,a.z-pz)<1.5){a.beside='ground';a.yaw=turn(a.yaw,planar(a,b),dt*6);stand('Waiting beside '+b.name,'kneel')}return true}
+ if(q.phase==='wait'){const near=hypot(a.x-px,a.z-pz)<.5;if(near||walk(w,a,dt,v(px,0,pz),'Running with the stretcher',.35,3)||a.stuck>.45&&hypot(a.x-px,a.z-pz)<1.5){a.beside='ground';a.yaw=turn(a.yaw,planar(a,b),dt*6);stand('Waiting beside '+b.name,'kneel')}return true}
  if(q.phase==='lift'){const d=hypot(a.x-px,a.z-pz);if(d>.05){const k=min(1,dt*3);a.x=lerp(a.x,px,k);a.z=lerp(a.z,pz,k);a.y=w.land.floor(a.x,a.z)}a.yaw=turn(a.yaw,t-q.t<1.6?planar(a,b):q.yaw,dt*6);stand('Laying '+b.name+' on the stretcher',t-q.t<1.6?'kneel':'bear');a.beside=null;return true}
  if(q.phase==='borne'){
   const p=bedsOf(w).find(p=>p.id===q.bed),g=p?.edge||p;if(!p)return true
-  if(!i){if(walk(w,a,dt,v(g.x,0,g.z),'Carrying '+b.name+' to the hospital',.45,1.5,'bear')||a.stuck>.7&&dist(a,g)<1.8)a.beside='bed';return true}
+  if(!i){if(walk(w,a,dt,v(g.x,0,g.z),'Carrying '+b.name+' to the hospital',.45,1.5,'bear')||a.stuck>.45&&dist(a,g)<1.8)a.beside='bed';return true}
   // The one behind walks in the steps of the one in front.
-  const f=w.folk.find(c=>c.id===q.by[0]);if(!f)return true;const T=(f.trod??[]);if(!T.length||hypot(T.at(-1)[0]-f.x,T.at(-1)[1]-f.z)>.12)T.push([f.x,f.z]);if(T.length>60)T.shift();Object.defineProperty(f,'trod',{value:T,writable:true,configurable:true,enumerable:false})
+  const f=w.folk.find(c=>c.id===q.by[0]);if(!f)return true;const T=(f.inStep??[]);if(!T.length||hypot(T.at(-1)[0]-f.x,T.at(-1)[1]-f.z)>.12)T.push([f.x,f.z]);if(T.length>60)T.shift();Object.defineProperty(f,'inStep',{value:T,writable:true,configurable:true,enumerable:false})
   let n=T.length-1,len=0;while(n>0&&len<2.45){len+=hypot(T[n][0]-T[n-1][0],T[n][1]-T[n-1][1]);n--}let [x,z]=T[n];if(len<2.4){const d=hypot(a.x-f.x,a.z-f.z)||1;x=f.x+(a.x-f.x)/d*2.45;z=f.z+(a.z-f.z)/d*2.45}
   const d=hypot(x-a.x,z-a.z),m=min(d,dt*2.3);if(d>.02){a.x+=(x-a.x)/d*m;a.z+=(z-a.z)/d*m;a.y=w.land.floor(a.x,a.z)}a.speed=m/dt;a.walked=m/dt>.2;if(a.walked)a.stride=(a.stride||0)+m/.72;a.stepLength=.72;a.yaw=turn(a.yaw,atan2(f.x-a.x,f.z-a.z),dt*7);a.action='bear';a.task='Carrying '+b.name+' to the hospital';return true
  }
@@ -85,7 +85,7 @@ export function staffMind(w,a,dt,walk){
   if(!l)return false;if(a.actionLocked||a.seat>=0||a.carry)interrupt(w,a);if(a.abed)getUp(w,a);a.indoors=null;q=a.visit={id:l.id,step:0,t:0};a.chore=null
  }
  const b=w.folk.find(b=>b.id===q.id),p=b.lie,e=p.edge||p
- if(!q.there){if(!walk(w,a,dt,v(e.x,0,e.z),'Hurrying to '+b.name+'’s bed',.45,2.2)&&!(a.stuck>.6&&dist(a,p)<1.9))return true;q.there=true;q.t=t}
+ if(!q.there){if(!walk(w,a,dt,v(e.x,0,e.z),'Hurrying to '+b.name+'’s bed',.45,2.2)&&!(a.stuck>.45&&dist(a,p)<1.9))return true;q.there=true;q.t=t}
  b.patient.nurse=t;a.yaw=turn(a.yaw,planar(a,p),dt*5);a.speed=0;a.walked=false
  const [act,word,len]=ROUND[q.step];if(act==='mend'){if(!q.begun){q.begun=true;begin(w,a,'mend',len,v(b.x,p.y+.35,b.z),{id:b.id});a.task='Bandaging '+b.name;return true}if(a.actionLocked)return true}
  else{a.task=word+' '+b.name;a.look=v(b.x,p.y+.3,b.z);a.action=act==='write'?'write':act==='dose'?'serve':'idle';a.start=t-(t-q.t)%len;a.duration=len;if(act==='dose'&&!q.drunk&&t-q.t>1.5){q.drunk=true;b.hp=min(100,b.hp+6);w.fx('bite',v(b.x,p.y+.3,b.z),0)}if(t-q.t<len)return true}

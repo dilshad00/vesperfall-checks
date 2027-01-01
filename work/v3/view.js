@@ -195,6 +195,7 @@ export function drawWorld(w,r,view=null,night=w.s.night?1:0){
    if(a.within&&!zone){const o=w.town.rooms.find(o=>o.id===a.within);if(o&&!o.breached&&!o.fallen&&o.shown!==r.frame&&r.open!==o&&r.enclosed!==o&&Math.abs(a.x-o.mid.x)<o.hx&&Math.abs(a.z-o.mid.z)<o.hz)return}
    if(a.role==='wolf'){const run=Math.min(1,(a.speed||0)/3.4);r.draw(critter('wolf',1),critterPose('wolf',{...a,run,strike:a.action==='strike'?Math.sin(PI*clamp((t-a.start)/(a.duration||1))):0},t,ground),v(a.x,a.y+.5,a.z),2,1,true,a.flash>t?1.7:1)}
    else if(a.tumble)drawTumble(r,a,t,ground,(r,a,skin,c)=>drawLiving(r,a,skin,c,Math.hypot(c.x-r.cam.position.x,c.z-r.cam.position.z)<9*r.p.detail?1:0,0,2,true,a.flash>t?1.7:1))
+   else if(a===w.p.broom?.carry){}
    else if(!drawRisen(w,r,a,t,ground))drawPerson(r,a,t,ground)
  }else if(a.fall)drawFall(r,a,w)}
  for(const a of w.folk)if(w.forgiving)try{figure(a)}catch(e){fault(w,a,e)}else figure(a)

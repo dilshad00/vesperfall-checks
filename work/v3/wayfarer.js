@@ -8,7 +8,7 @@ import {stooping} from './craft'
 import {swordMesh,armsTier,swordAway} from './shops'
 import {STORMBLADE} from './swords'
 import {drawBrand} from './brand'
-import {skyAct,flexOf,drawAura,glideOf} from './ascend'
+import {skyAct,flexOf,drawAura,glideOf,drawCarried} from './ascend'
 import {cycle} from './moves'
 import {broomCamera,drawBroom} from './broom'
 import {landing,rolling,drawn,climbAt,SLIDE} from './combat'
@@ -72,6 +72,7 @@ export function drawTraveller(w,r,traveller){
  if(!worn.cape)forgetCape(a)
  if(worn.cape&&!inside&&!a.swim){const k=s.zone===1?0:.3+5*(w.air?.storm||0)+1.6*(w.air?.rain||0);r.draw(drapeCape(a,posed.bones,ground,s.time,v(k,.1*k,.45*k),capeCut(worn.dye.cape),r.p.detail>=.7,a.robe?4:a.plate?2:0,a.plate?.034:0,w.space,a.broom?posed.frame:null),undefined,v(a.x,a.y+1,a.z),2.2,.71,true,1.2)}
  for(let item of posed.items)r.draw(item.mesh,item.matrix,a,2.4)
+ if(p.broom?.carry)drawCarried(w,r,posed.root)
  if(p.tool===20)drawAura(w,r,posed.bones,posed.hands,posed.feet,a)
  if(armsTier(s,'sword')===STORMBLADE){const q=posed.items.find(i=>i.mesh===a.blade);if(q?.fist)drawBrand(w,r,q.matrix)}
 }

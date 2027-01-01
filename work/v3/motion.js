@@ -75,6 +75,8 @@ export function pose(a,time,ground=()=>0){
  if(a.robe===undefined)a.robe=!!(looks[a.role]?.female||['king','sage','wraith','mage','priest'].includes(a.role))
  let action=a.action||'idle',f=actionPhase(a,time),breath=sin(time*2.67+(a.seed||0))
  let items=[],bones=[],root=a.prone>.02?mul(at(v(a.x,a.y+1.05,a.z),a.yaw,a.prone*(1.3+(a.nose||0)),a.prone*.12*Math.sin(time*1.7)),at(v(0,-1.05,0))):at(v(a.x,a.y,a.z),a.yaw,0,0,a.size||1)
+ // Held by somebody: the place is the other's arms, however he flies.
+ if(a.cradle)root=a.cradle.clone()
  if(a.sky)root=mul(at(v(a.x,a.y+.95,a.z),a.yaw,a.sky.pitch,a.sky.roll),at(v(0,-.95,0)))
  if(a.broom)root=mul(at(v(a.x,a.y+.9,a.z),a.yaw,a.broom.pitch,a.broom.roll),at(v(0,-.9,0)))
  if(a.roll>0){
@@ -847,7 +849,7 @@ export function pose(a,time,ground=()=>0){
    // Open palms push: fingers up, or the hand lies back like a bowl.
    const fore=sub(hand,elbow).normalize(),up=v(0,1,.12).addScaledVector(fore,-v(0,1,.12).dot(fore)).normalize()
    // Both hands make one cup at the hip, and then one mouth: heel to heel, fingers up and fingers down.
-   if(F.cup){const [to,palm]=F.cup==='push'?[v(j?-.16:.16,j?-.93:.95,.3),v(j?.05:-.05,j?-.1:.05,1)]:j?[v(-.5,.25,-.55),v(-.25,-.9,-.3)]:[v(.25,-.12,.9),v(.3,.92,.1)];bones[A+2]=world(align(hand,add(hand,to.normalize()),palm.normalize(),0))}
+   if(F.cup){const [to,palm]=F.cup==='cradle'?[v(j?-.3:.3,.28,.9),v(j?-.25:.25,.95,-.3)]:F.cup==='rest'?j?[v(-.75,-.1,.5),v(-.1,-.9,-.35)]:[v(-.3,.2,.9),v(-.2,-.95,.1)]:F.cup==='push'?[v(j?-.16:.16,j?-.93:.95,.3),v(j?.05:-.05,j?-.1:.05,1)]:j?[v(-.5,.25,-.55),v(-.25,-.9,-.3)]:[v(.25,-.12,.9),v(.3,.92,.1)];bones[A+2]=world(align(hand,add(hand,to.normalize()),palm.normalize(),0))}
    else bones[A+2]=world(align(hand,add(hand,up.lerp(fore,.35)),fore,0))
   }
   if((B?.cut||B?.armed&&loose)&&!j){

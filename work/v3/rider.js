@@ -1,3 +1,5 @@
+import {drawCarried} from './ascend'
+import {figureOf} from './wayfarer'
 import {stooping} from './craft'
 import {burdenOf} from './carry'
 import {tyingOf,whirlOf,flingOf} from './lasso'
@@ -77,6 +79,7 @@ function horse(){
 const saddle=horse(),cord=new Mesh().rod(v(),UP,.011,.011,dark,5,M.wood).pack()
 export function firstPerson(w,r){
  if(w.p.swim)return
+ if(w.p.broom?.sky&&w.p.broom.carry)drawCarried(w,r,figureOf(w).root)
  let p=w.p,t=w.s.time,sw=p.swing,f=sw?clamp((t-sw.born)/sw.length):0,bob=p.walk
  let camera=r.cam.matrixWorld,F=Math.tan(r.cam.fov*PI/360)/.614
  const draw=(mesh,matrix)=>r.draw(mesh,mul(camera,matrix),null,3,0,false,1.23,true)

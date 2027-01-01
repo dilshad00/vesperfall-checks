@@ -257,7 +257,7 @@ export function broomCamera(w,aspect){
   // Ascendant from within: the head sinks forward into the flight, leans into every turn and goes round with him.
   const k=smooth(0,1,q.eyes),g=glideOf(w),f=b.flex||{side:0,arch:0},nod=v(sin(q.yaw),0,cos(q.yaw)),own=v(q.x,q.y+lerp(1.62,1.22,q.lean)+hover,q.z).addScaledVector(nod,lerp(.06,.5,q.lean)),hum=.004*q.rush;own.x+=hum*sin(t*47);own.y+=hum*sin(t*53+1)
   const sight=v(sin(q.camYaw)*cos(q.camPitch),-sin(q.camPitch)-.035*f.arch,cos(q.camYaw)*cos(q.camPitch)).normalize();eye.lerp(own,k);target.copy(eye).addScaledVector(look.lerp(sight,k).normalize(),10);if(g){eye.add(g);target.add(g)}
-  return {eye,target,fov:min(tall?106:98,lerp(q.fov+(tall?11:0),q.fov+13+(tall?9:0),k)),roll:lerp(q.tilt,-(q.roll*.34+.1*f.side+q.spin*.999),k),rush:q.rush*lerp(1,.8,k),follow:true,...(k>.8?{rider:true}:{subject:skyBody(w,q)})}
+  return {eye,target,fov:min(tall?106:98,lerp(q.fov+(tall?11:0),q.fov+13+(tall?9:0),k)),roll:lerp(q.tilt,-(q.roll*.34+.1*f.side),k),rush:q.rush*lerp(1,.8,k),follow:true,...(k>.8?{rider:true}:{subject:skyBody(w,q)})}
  }
  if(q.eyes>.004){
   // Through the rider's own eyes. The head is where the body carries it, so the
