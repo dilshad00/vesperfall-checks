@@ -16,7 +16,7 @@ hide(){ for i in $(seq 1 60); do gh repo edit $R --visibility private --accept-v
 if [ "$1" = run ]; then shift; trap hide EXIT; gh repo edit $R --visibility public --accept-visibility-change-consequences; sleep 4
  before=$(gh run list -R $R --limit 1 --json databaseId -q '.[0].databaseId'); bash "$0" "$@"; id=$before
  for i in $(seq 1 12); do id=$(gh run list -R $R --limit 1 --json databaseId -q '.[0].databaseId'); [ "$id" != "$before" ] && break; sleep 3; done; [ "$id" = "$before" ] && { echo "no run started"; exit 1; }
- for i in $(seq 1 160); do [ "$(gh run view $id -R $R --json status -q .status)" = completed ] && break; sleep 10; done
+ for i in $(seq 1 240); do [ "$(gh run view $id -R $R --json status -q .status)" = completed ] && break; sleep 10; done
  gh run view $id -R $R --json jobs -q '.jobs[]|select(.conclusion!="skipped")|[.name,.conclusion,.startedAt,.completedAt]|@tsv'
  timeout 150 bash "$0" get $id || true; timeout 45 gh run view $id -R $R --log-failed 2>/dev/null | grep -E "FAIL|Error" | cut -c1-260 | head -20; exit 0
 fi

@@ -790,7 +790,7 @@ export function pose(a,time,ground=()=>0){
    if(a.robe)to.x=side*lerp(side*to.x,max(side*to.x,.25+.12*max(0,1.02-to.y)),smooth(1.24,.86,to.y))
    target.lerp(to,upper);if(j&&free)target.lerp(free.at,free.k);const hw=habit?.[j]?habit.ws?.[j]??habit.w:0;if(hw)target.lerp(habit[j],hw)
   }
-  const reaching=U&&!(j===0&&grip[0])?U.k[j]:0;if(reaching>.003)target.lerp(toward[j],reaching)
+  const reaching=U&&!(j===0&&grip[0])?U.k[j]:0;if(reaching>.003){const to=toward[j];to.z=max(to.z,shoulder.z+.27);to.x=side*max(side*to.x,-.02);target.lerp(to,reaching)} // never inside the shoulder, never across the body
   // Clavicle protraction and elbow pole keep tool contacts stable.
   if(tool&&(action==='fell'||action==='buck'||a.wield===1)&&shoulder.distanceTo(target)>.724){
    // Slide the support hand along the haft during the high backswing.
@@ -810,15 +810,18 @@ export function pose(a,time,ground=()=>0){
   if(loose)pole.lerp(v(M[N]*UPPER-(hand.x-shoulder.x)*.5,M[N+1]*UPPER-(hand.y-shoulder.y)*.5,M[N+2]*UPPER-(hand.z-shoulder.z)*.5).multiplyScalar(6),upper)
   if(habit?.pole&&(habit.ws?.[j]??1)>.02)pole.lerp(habit.pole[j].clone().multiplyScalar(2),habit.ws?.[j]??1)
   // Pushing, the elbow hangs out and down, with the strength of the back behind it.
-  if(reaching>.003)pole.lerp(v(side*.75,-.62,-.25),reaching)
-  let elbow=joint(shoulder,hand,UPPER,FORE,pole)
-  if(a.role==='wayfarer'){const [u,f]=limbs(side,shoulder,elbow,hand,UPPER,FORE);bones[A]=world(u);bones[A+1]=world(f)}
+  // It is led there as a place, not as a direction, so it can never swing round the arm.
+  if(reaching>.003){const was=loose?v(M[N],M[N+1],M[N+2]).multiplyScalar(UPPER):sub(joint(shoulder,hand,UPPER,FORE,pole),shoulder);pole=was.lerp(sub(joint(shoulder,hand,UPPER,FORE,v(side*.62,-.8,-.2)),shoulder),reaching)}
+  let elbow=joint(shoulder,hand,UPPER,FORE,pole),lower=null
+  if(a.role==='wayfarer'){const [u,f]=limbs(side,shoulder,elbow,hand,UPPER,FORE);bones[A]=world(u);bones[A+1]=world(f);lower=f}
   else{bones[A]=world(align(shoulder,elbow,Z,UPPER));bones[A+1]=world(align(elbow,hand,Z,FORE))}
   const natural=()=>align(hand,add(hand,sub(hand,elbow)),v(-side,0,.5),0)
   const hv=habit?.[j]?habit.ws?.[j]??habit.w:0;bones[A+2]=world(loose&&hv>.02?boneBlend(align(hand,add(hand,v(M[N+6],M[N+7],M[N+8])),v(M[N+9],M[N+10],M[N+11]),0),habit.palm?align(hand,add(hand,habit.point||UP),habit.palm,0):natural(),hv):loose?align(hand,add(hand,v(M[N+6],M[N+7],M[N+8])),v(M[N+9],M[N+10],M[N+11]),0):align(hand,add(hand,sub(hand,elbow)),v(-side,0,.5),0))
   if(reaching>.02){
-   const out=v(U.to[j].x,0,U.to[j].z).transformDirection(inverse),up=v(-side*.1,1,.16);up.addScaledVector(out,-up.dot(out)).normalize()
-   bones[A+2]=boneBlend(bones[A+2],world(align(hand,add(hand,up),out,0)),reaching)
+   // The palm is laid on by bending the wrist back, never farther than a wrist goes, and the way there is
+   // measured from the forearm: the hand comes along with the arm instead of turning by itself.
+   const fore=sub(hand,elbow).normalize(),flat=pressed(hand,fore,v(-side*.12,1,.1)),was=mul(inverse,bones[A+2]),own=lower||align(elbow,hand,Z,FORE),back=new Matrix4().extractRotation(own).setPosition(hand),there=back.clone().invert()
+   const h=mul(back,boneBlend(mul(there,was),mul(there,flat),reaching));bones[A+2]=world(h);if(lower)bones[A+1]=world(rolled(lower,h,side,reaching))
   }
   if((hurt||dressed)&&part.endsWith('arm')&&side===woundSide){
     let wrap=mix(elbow,hand,.46)
@@ -829,7 +832,8 @@ export function pose(a,time,ground=()=>0){
    if(!hot(a.wield))for(let k=0;k<5;k++){const u=k*TAU/5+time*4.3;item(sparkModel[a.wield],at(add(q,v(.11*cos(u),.1*sin(u),.05*sin(2*u))),0,0,0,.013))}
   }
   if(W&&!j&&!stow&&!a.unarmed){
-   const fore=sub(hand,elbow).normalize(),m=fist(hand,W.blade,fore,a.wield===1);bones[A+2]=world(fistHand(hand,W.blade,fore));item(a.wield===1?'axe':a.blade||'sword',m);items.at(-1).fist=true;tip=xf(m,v(0,a.wield===1?.72:1.127,0));sword0=m
+   const fore=sub(hand,elbow).normalize();eased(W.blade,fore,hand.y,a.wield===1?.7:1.1)
+   const m=fist(hand,W.blade,fore,a.wield===1),h=fistHand(hand,W.blade,fore);bones[A+2]=world(h);if(lower)bones[A+1]=world(rolled(lower,h,side,1));item(a.wield===1?'axe':a.blade||'sword',m);items.at(-1).fist=true;tip=xf(m,v(0,a.wield===1?.72:1.127,0));sword0=m
   }
   if(F&&!j&&!F.open&&!F.reach){
    // The fist closes round the hilt: fingers across it, the palm behind it.
@@ -860,7 +864,32 @@ export function pose(a,time,ground=()=>0){
  return {root,frame:a.broom?world(at(v(0,.885+(a.broom.eyes||0)*lerp(.35,.11,clamp(a.broom.lean)),.12*(a.broom.eyes||0)),0,-.085-.05*(a.broom.eyes||0))):null,bones,items,log,hands,feet,head:xf(root,xf(head,v(0,.137,0))),tip:tip?xf(root,tip):null,steel:sword0?mul(root,sword0):null,mouth:xf(root,mouth),hold:action==='bear'?3:action==='practise'||action==='mourn'||action==='kneel'||a.infant&&action==='idle'?0:stow||bowed?shut:items.length||log||a.mounted||a.broom||a.climb?(grip[0]?1:0)+(grip[1]?2:0):0,bowl:bowl?xf(root,bowl):null,errors}
 }
 // The fist round a hilt: fingers across it, the palm behind it. The forearm says how the hand is turned.
-function fistHand(hand,along,fore){const d=fore.clone().addScaledVector(along,-fore.dot(along));if(d.lengthSq()<.02)d.add(v(0,-.2,.12).addScaledVector(along,.2*along.y-.12*along.z));d.normalize();return align(hand,add(hand,d),along.clone().cross(d),0)}
+// The hilt lies aslant across the palm, as in a handshake, so the wrist has less to do (SLANT).
+const SLANT=.35
+function fistHand(hand,along,fore){const d=fore.clone().addScaledVector(along,-fore.dot(along));if(d.lengthSq()<.02)d.add(v(0,-.2,.12).addScaledVector(along,.2*along.y-.12*along.z));d.normalize();const palm=along.clone().cross(d),s=clamp(Math.asin(clamp(fore.dot(along),-1,1)),-SLANT,SLANT);return align(hand,add(hand,d.multiplyScalar(cos(s)).addScaledVector(along,sin(s))),palm,0)}
+// A wrist goes only so far to the side. Between forearm and blade there are at least 48 and at most 112
+// degrees; what is beyond that the blade gives way, and never into the ground.
+const NEAR=cos(48*PI/180),FAR=cos(112*PI/180)
+function eased(blade,fore,y,long){
+ const c=blade.dot(fore),k=clamp(c,FAR,NEAR);if(k===c)return blade
+ const d=blade.clone().addScaledVector(fore,-c);if(d.lengthSq()<1e-4)d.set(0,0,1).addScaledVector(fore,-fore.z);blade.copy(d.normalize().multiplyScalar(sqrt(1-k*k)).addScaledVector(fore,k))
+ const low=max(-.98,(.07-y)/long);if(blade.y<low&&low<.9){const l=Math.hypot(blade.x,blade.z)||1,s=sqrt(1-low*low)/l;blade.set(blade.x*s,low,blade.z*s)}return blade
+}
+// A palm laid against something: the hand bent back from the forearm, fingers upwards.
+const BACK=1.1
+function pressed(hand,fore,up){
+ const side=up.clone().addScaledVector(fore,-up.dot(fore)).normalize(),want=Math.acos(clamp(up.clone().normalize().dot(fore),-1,1)),b=min(want,BACK),y=fore.clone().multiplyScalar(cos(b)).addScaledVector(side,sin(b)),z=fore.clone().multiplyScalar(sin(b)).addScaledVector(side,-cos(b))
+ return align(hand,add(hand,y),z,0)
+}
+// The forearm turns along with the hand: half of it, as the two bones in it do. At rest the palm looks
+// at the thigh (REST, as the body was modelled).
+const REST=Math.atan2(1,.5)
+function rolled(fore,hand,side,k){
+ const y=v(),z=v(),x=v(),H=v(),P=v();fore.extractBasis(x,y,z);y.normalize();H.setFromMatrixColumn(hand,1).normalize();P.setFromMatrixColumn(hand,2).normalize()
+ const ax=H.clone().cross(y),s=ax.length();if(s>1e-4)P.applyAxisAngle(ax.multiplyScalar(1/s),atan2(s,H.dot(y)))
+ P.addScaledVector(y,-P.dot(y)).normalize();z.addScaledVector(y,-z.dot(y)).normalize();let t=atan2(z.clone().cross(P).dot(y),z.dot(P))-side*REST;t=atan2(sin(t),cos(t))
+ return mul(fore,at(v(),.5*k*t*(1-smooth(1.9,2.95,abs(t)))))
+}
 function fist(hand,along,fore,axe=false){const d=fore.clone().addScaledVector(along,-fore.dot(along)).normalize();return mul(align(hand,add(hand,along),along.clone().cross(d),0),at(v(0,axe?-.135:-FIST,0)))}
 const animation=new WeakMap()
 const pa=v(),pb=v(),sa=v(),sb=v()

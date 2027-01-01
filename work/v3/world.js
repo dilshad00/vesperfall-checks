@@ -38,7 +38,7 @@ import {climb} from './upstairs'
 import {stepCountry} from './country'
 import {stepAtlas} from './atlas'
 import {stepShoving,shoveDrag} from './shoving'
-import {stepSitting,standUp} from './sitting'
+import {stepSitting,standUp,seatNear} from './sitting'
 import {washing} from './washline'
 import {hangDoors,stepDoors,doorAimed,useDoor} from './doors'
 import {stepFlames,burst,ignite,kindle} from './flames'
@@ -388,7 +388,7 @@ export class World{
    // A piece of a building counts when nothing nearer is meant.
    const wk=tool===GRASP?null:aimWork(this);if(wk&&(!candidate||['site','tree'].includes(candidate.type)||wk.len<candidate.len-.25)&&(!loose||wk.len<loose.len))return wk
    if(loose&&(!candidate||candidate.type==='log'&&loose.len<candidate.len||candidate.type==='tree'&&loose.len<candidate.len||candidate.type==='npc'&&loose.len<candidate.len-.45||candidate.type==='site'&&(tool===GRASP||loose.type==='corpse'||loose.type==='remains'||loose.obj.spec.mass<14&&loose.len<candidate.len+.35&&sub(candidate.pos,eye).cross(forward).length()>.13)))return loose
-   return candidate
+   return candidate||(tool===GRASP?null:seatNear(this))
  }
  hit(){
    if(cancel(this))return

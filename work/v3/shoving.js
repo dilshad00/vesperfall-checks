@@ -33,13 +33,13 @@ export function stepShoving(w,dt){
    for(const j of use){
     const c=q.spots.length>1?q.spots[j]:q.spots[0],h=T.hands[j],X=c.x-p.x,Z=c.z-p.z
     // Kept in the walker's own frame, so that the palm travels with him and never swims.
-    const yaw=atan2(dx,dz),s=sin(yaw),k=cos(yaw),x=X*k-Z*s,z=X*s+Z*k,far=hypot(X,Z),arm=q.reach||see.reach,fit=1-smooth(arm-.12,arm+.06,far)
-    const nx=c.nx*k-c.nz*s,nz=c.nx*s+c.nz*k,quick=h.k<.04?1:1-Math.exp(-17*dt)
-    h.x+=(x-h.x)*quick;h.y+=(c.y-p.y-h.y)*quick;h.z+=(z-h.z)*quick;h.nx+=(nx-h.nx)*quick;h.nz+=(nz-h.nz)*quick;h.want=fit;h.until=t+(q.last||.16);h.yaw=yaw
+    const yaw=atan2(dx,dz),s=sin(yaw),k=cos(yaw),x=clamp(X*k-Z*s,j?-.06:-.5,j?.5:.06),z=X*s+Z*k,far=hypot(X,Z),arm=q.reach||see.reach,fit=1-smooth(arm-.12,arm+.06,far)
+    const q0=clamp(atan2(-(c.nx*k-c.nz*s),-(c.nx*s+c.nz*k)),-.55,.55),nx=-sin(q0),nz=-cos(q0),quick=h.k<.04?1:1-Math.exp(-17*dt)
+    h.x+=(x-h.x)*quick;h.y+=(c.y-p.y-h.y)*quick;h.z+=(max(z,.34)-h.z)*quick;h.nx+=(nx-h.nx)*quick;h.nz+=(nz-h.nz)*quick;h.want=fit*(z>.1?1:0);h.until=t+(q.last||.16);h.yaw=yaw
    }
   }
  }
- for(const h of T.hands){const goal=able?h.want||(t<h.until&&speed>.3?h.k:0):0;h.k=approach(h.k,goal,goal>h.k?11:able?6.5:16,dt);if(h.k<.004)h.k=0}
+ for(const h of T.hands){const goal=able?h.want||(t<h.until&&speed>.3?h.k:0):0;h.k=approach(h.k,goal,goal>h.k?5.4+.3*speed:able?4.6:16,dt);if(h.k<.004)h.k=0}
  if(what!==T.what){T.what=what;T.since=t}
  T.load=approach(T.load,load,8,dt);const [r,l]=T.hands.map(h=>h.k),press=max(r,l)
  T.lean=approach(T.lean,press*(.05+.17*T.load),9,dt);T.twist=approach(T.twist,(r-l)*(.16+.12*T.load),9,dt)

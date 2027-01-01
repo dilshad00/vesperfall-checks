@@ -55,6 +55,7 @@ export function choicesFor(w,t,all=false){
 export const drag=(w,t)=>grab(w,{...t,drag:true},false)
 // Use was pressed. True when a list or a choice has taken care of it.
 export function choose(w,t,all=false){
- const l=choicesFor(w,t,all);if(!l.length)return false;if(l.length>1&&w.hook.choose){w.hook.choose({title:t?.obj?.spec?.title||t?.obj?.name||(t?.type==='log'?'Log':t?.type==='sledge'?'Sledge':w.hold?w.hold.b?.spec.title||w.hold.a?.name:''),list:l,at:t?.pos?.clone?.()||null});return true}l[0].run();return true
+ const l=choicesFor(w,t,all);if(!l.length)return false;if(!all&&l[0].label==='Sit down'){l[0].run();return true} // a seat is for sitting; held down, the button shows the rest
+if(l.length>1&&w.hook.choose){w.hook.choose({title:t?.obj?.spec?.title||t?.obj?.name||(t?.type==='log'?'Log':t?.type==='sledge'?'Sledge':w.hold?w.hold.b?.spec.title||w.hold.a?.name:''),list:l,at:t?.pos?.clone?.()||null});return true}l[0].run();return true
 }
 void v;void sin;void cos;void hoursDead;void kindOfLog;void canStack

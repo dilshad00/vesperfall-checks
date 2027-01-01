@@ -1,3 +1,5 @@
+import {seatIn} from './sitting'
+import {fallen} from './shoving'
 import {ghostLabel,workLabel} from './works'
 import {canStack,sledgeLabel,stackOf,MOST} from './haul'
 import {stumpLabel} from './regrow'
@@ -61,6 +63,7 @@ export function siteName(w){
 }
 export function focusLabel(w){
  let t=w.focus
+ if(w.p.seated)return ['','Stand up']
  if(w.p.tool===RAISE&&!w.hold)return aimLabel(w)
  if(w.layout)return layoutLabel(w)
  if(w.p.pull)return ['Pulling the sledge','Let go']
@@ -82,6 +85,7 @@ export function focusLabel(w){
  if(t.type==='thing'&&t.obj.spec.carcass){const h=hoursDead(w,t.obj.died);return [t.obj.spec.title+' · '+PHASES[phase(h)]+(phase(h)<2&&(t.obj.cuts||0)<t.obj.spec.meat?' · Strike for meat':''),t.len>2.75?'Grasp':t.obj.spec.mass>17?'Drag':'Take']}
  if(t.type==='thing'&&t.obj.spec.name==='stick')return ['Stick','Pick up']
  if(t.type==='thing'&&t.obj.spec.name==='bough')return ['Bough','Strip']
+ if(t.type==='thing'&&t.len<=2.75&&!w.p.mount&&!fallen(t.obj)&&seatIn(t.obj))return [t.obj.spec.title+' · hold for more','Sit']
  if(t.type==='thing'&&t.len<=2.75&&useful(w,t.obj))return homeLabel(w,t.obj)
  if(t.type==='thing')return t.len>2.75?[t.obj.spec.title,'Grasp']:[t.obj.spec.title,t.obj.spec.mass>17?'Drag':'Take']
  if(t.type==='beast'){const q=species[o0(t).kind]||fowl[o0(t).kind];return [q.name+(['hrim','nerith'].includes(o0(t).kind)?' · '+Math.ceil(o0(t).hp)+' health':''),q.tame?'Stroke':'Strike']}
