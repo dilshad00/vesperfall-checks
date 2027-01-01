@@ -776,3 +776,10 @@ The project now lives in E:/MY GAME under git. The Codex folder is an untouched 
 - Force is that of a man: 235 N at a walk, 390 N at a run; what needs more is only leant on (shoveDrag slows him). From 12 kg the chest no longer knocks over what the hands hold (physics.js shoulder()). People step aside (space.move), sway (gust) or reel at a run; no harm, no crime. Enemies, sitters, sleepers and the bound are left out.
 - setUpright(): choice "Set upright" for fallen furniture (standing set), stepRighting() turns it with both hands on it.
 - Tests: shoving side|steel|things|people|doors|upright. Pictures: shove_<door|crate|barrel|stool|table|man|counter>_<left|right|mid>_<side|play|eye>[_run][_steel], twelve moments each.
+- gravedigger fails about once in ten runs ("the body still shows"): an arm lies on the edge of the pit. Not from the pushing, which never acts there (checked).
+
+## 12.3: sitting, and washing on the line
+
+- sitting.js: SEATS says what can be sat on and how high; sitOn() from the choices list ("Sit down"), p.seated while it lasts, stepSitting() takes the place of move(). Any step, jump, blow or Use gets him up; what is pulled away or burns lets him stand. The pose is the villagers' own (actions seating, rest, stand).
+- washline.js: LINES are level, open places away from roads, fields and bushes. Every piece is a Sheet (cloth.js). bodies() gives everybody near by as capsules; clothAhead() lets the hand hold the cloth aside. Untouched pieces are worked out every second picture at an easy pace: about .3 ms.
+- Tests: sitting seats|washing. Pictures: sit_<kind>_<side|play|eye>, wash_<0|1|2>_<side|play|eye>.

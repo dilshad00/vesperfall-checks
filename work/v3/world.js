@@ -38,6 +38,7 @@ import {climb} from './upstairs'
 import {stepCountry} from './country'
 import {stepAtlas} from './atlas'
 import {stepShoving,shoveDrag} from './shoving'
+import {stepSitting,standUp} from './sitting'
 import {hangDoors,stepDoors,doorAimed,useDoor} from './doors'
 import {stepFlames,burst,ignite,kindle} from './flames'
 import {lookAtThings,grab,release,stepHold,burden,putDown} from './grasp'
@@ -390,7 +391,7 @@ export class World{
  }
  hit(){
    if(cancel(this))return
-   let p=this.p
+   let p=this.p;if(p.seated)return standUp(this)
    // A press late in one blow is kept, and becomes the next.
    if(p.swing&&(p.swing.tool<2&&p.tool<2||p.swing.act&&p.swing.tool===p.tool)&&this.s.time-p.swing.born>p.swing.length*(p.swing.act?.22:.45))p.swing.next=true
    if(p.swing||p.dodge||p.climb)return
@@ -534,9 +535,10 @@ export class World{
   t.remove(b);this.p.logs++;this.say('Timber packed · '+this.p.logs+' / 4')
  }
  // The button held down: everything that could be done here.
- choices(){if(this.layout||this.p.broom||this.setting||this.p.swing)return false;const t=this.focus=this.target();return choose(this,t,true)}
+ choices(){if(this.p.seated){standUp(this);return true}if(this.layout||this.p.broom||this.setting||this.p.swing)return false;const t=this.focus=this.target();return choose(this,t,true)}
  use(){
   if(this.layout)return commit(this)
+  if(this.p.seated)return standUp(this)
   if(loftOf(this))return setDown(this)
   if(this.p.broom)return
   let t=this.focus=this.target(),o=t?.obj
@@ -587,6 +589,7 @@ export class World{
  }
  jump(){
   if(this.p.broom)return
+  if(this.p.seated)return standUp(this)
   if(this.p.swim){this.p.rise=this.s.time+.9;return}
   if(this.timber.held||this.p.swing?.tool===SPADE||this.p.climb)return
   if(this.hold?.heavy&&this.hold.mode==='hand')return
@@ -626,6 +629,7 @@ export class World{
 
  move(dt,input){
   if(this.p.broom){this.viewBack=null;fly(this,dt,input);return}
+  if(this.p.seated&&stepSitting(this,dt,input))return
   // Whoever walks in first person gets that view back once on the ground.
   if(this.viewBack&&!this.p.air&&this.s.time>this.viewBack.at){this.p.view=0;this.viewBack=null}
   if(isAbove(this))input=stepAbove(this,dt,input)

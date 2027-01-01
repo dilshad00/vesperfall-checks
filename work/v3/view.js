@@ -1,6 +1,7 @@
 import {drawTumble} from './impact'
 import {drawLiving,skinFor,looks} from './body'
 import {drawCoat} from './wardrobe'
+import {drawWashing} from './washline'
 import {drawSkylands} from './skylands'
 import {lightWay,dayTone,drawRain} from './days'
 import {cameraFeel} from './combat'
@@ -152,7 +153,7 @@ export function drawWorld(w,r,view=null,night=w.s.night?1:0){
  if(!r.enclosed&&!zone)drawHarbour(w,r,t)
  // Behind closed walls the country is left out, but never the water that stands in the room.
  r.deep=()=>deepView(w,r);if(!r.enclosed){drawSeabed(w,r);drawSunken(w,r);drawWater(w,r)}if(!zone)w.flood?.draw(r);drawLimbs(w,r);drawDrops(w,r);drawGore(w,r);r.waves=zone?null:w.ripples
- w.town.draw(r,t);drawDoors(w,r);drawSails(w,r);drawFauna(w,r);drawAquatic(w,r);drawStorm(w,r);drawCourt(w,r);drawMortal(w,r);drawCoat(w,r);drawReckoning(w,r);drawMending(w,r);r.falling=!r.enclosed&&!zone&&!(lows.beck>.12)?FALLS:null;r.lows=zone?null:lows;drawSchool(w,r);drawThings(w,r);drawFlames(w,r);drawHold(w,r)
+ w.town.draw(r,t);drawDoors(w,r);drawSails(w,r);drawFauna(w,r);drawAquatic(w,r);drawStorm(w,r);drawCourt(w,r);drawMortal(w,r);drawCoat(w,r);drawWashing(w,r);drawReckoning(w,r);drawMending(w,r);r.falling=!r.enclosed&&!zone&&!(lows.beck>.12)?FALLS:null;r.lows=zone?null:lows;drawSchool(w,r);drawThings(w,r);drawFlames(w,r);drawHold(w,r)
  w.timber.draw(r)
  if(w.dragon&&!r.enclosed){
     const a=w.dragon

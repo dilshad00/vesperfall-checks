@@ -20,6 +20,7 @@ import {prop} from './props'
 import {blaze} from './flames'
 import {aboveCamera,ABOVE} from './above'
 import {palmsOf} from './shoving'
+import {sittingPose} from './sitting'
 
 export function saddleSurface(m,x,z,floor){
  // Let the hem drape over the quarters before it clears the tail.
@@ -103,6 +104,7 @@ export function bodySubject(w){
    const x=p.x+sin(p.yaw)*1.731,z=p.z+cos(p.yaw)*1.731
    subject.soilY=sw.soilY??(sw.soilY=w.land.floor(x,z)-p.y)
  }
+ const sits=sittingPose(w);if(sits)Object.assign(subject,sits,{y:p.y,yaw:p.walkYaw,wield:0,drawn:0,ready:0,heft:null,touch:null,speed:0})
  if(p.mount){
    const rig=mountPose(p,w.s.time,(x,z)=>w.land.floor(x,z))
    Object.assign(subject,{mounted:rig,x:rig.seat.x,y:rig.seat.y-.946,z:rig.seat.z,

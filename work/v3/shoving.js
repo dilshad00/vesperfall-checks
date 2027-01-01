@@ -4,6 +4,7 @@ import {doorMatrix,gateMatrix} from './doors'
 import {rooms} from './rooms'
 import {hostile} from './citizens'
 import {isBed} from './household'
+import {clothAhead} from './washline'
 // Whoever walks up to something puts a hand on it and pushes: doors, people, furniture and whatever
 // else can move. There is no button for it. The hand on the side of the thing does it, both when it
 // is wide or heavy; a hand that holds steel stays out of it. Here it is decided what is touched,
@@ -13,7 +14,7 @@ const WIDE=1.37,HEIGHTS=[1.22,1.04,.86,.68,.52],ASIDE=.17
 export const TOUCH=.62
 const blankHand=()=>({k:0,want:0,x:0,y:1.1,z:.5,nx:0,nz:-1,until:0})
 export const touching=w=>w.p.touch??={hands:[blankHand(),blankHand()],lean:0,twist:0,load:0,what:null,since:0}
-const free=w=>{const p=w.p;return !p.mount&&!p.broom&&!p.air&&!p.swim&&!p.climb&&!p.slide&&!p.dodge&&!p.swing&&!p.deed&&!w.cast&&!w.hold&&!w.timber.held&&!p.stack?.length&&!p.pull&&!p.stoop&&!p.tying&&!p.drawing&&!w.setting&&!(p.raised>.1)&&!(p.guardWeight>.15)&&!(p.scrape>.2)&&!(p.kneel>w.s.time)&&p.hp>0}
+const free=w=>{const p=w.p;return !p.seated&&!p.mount&&!p.broom&&!p.air&&!p.swim&&!p.climb&&!p.slide&&!p.dodge&&!p.swing&&!p.deed&&!w.cast&&!w.hold&&!w.timber.held&&!p.stack?.length&&!p.pull&&!p.stoop&&!p.tying&&!p.drawing&&!w.setting&&!(p.raised>.1)&&!(p.guardWeight>.15)&&!(p.scrape>.2)&&!(p.kneel>w.s.time)&&p.hp>0}
 // The right hand is taken by drawn steel, bow or tool.
 const rightFree=p=>p.armed===false&&p.tool<2||p.tool===19
 export function stepShoving(w,dt){
@@ -22,7 +23,7 @@ export function stepShoving(w,dt){
  let load=0,what=null
  if(able&&speed>.7){
   const dx=p.vx/speed,dz=p.vz/speed,lx=dz,lz=-dx,see={p,t,speed,dx,dz,lx,lz,reach:.8+.05*min(speed,5.6)}
-  const q=person(w,see)||door(w,see)||thing(w,see)
+  const q=person(w,see)||door(w,see)||thing(w,see)||cloth(w,see)
   if(q){
    what=q.what;load=q.load
    const right=rightFree(p),lat=q.spots.reduce((s,c)=>s+(c.x-p.x)*lx+(c.z-p.z)*lz,0)/q.spots.length
@@ -97,6 +98,10 @@ function door(w,q){
   return {what:d,load:.3,spots:[{x:c.x,y:c.y,z:c.z,nx:n.x,nz:n.z}]}
  }
  return null
+}
+// ---- washing on a line is held aside.
+function cloth(w,{p,dx,dz,lx,lz,reach}){
+ const c=clothAhead(w,p.x,p.z,dx,dz,reach);return c&&{what:c.q,load:.03,spots:[{...c,x:c.x+lx*.1,z:c.z+lz*.1,y:clamp(c.y,p.y+1.05,p.y+1.5)}]}
 }
 // ---- things: felt for with both hands, from the height of the chest downwards.
 const origin=v(),ahead=v()
