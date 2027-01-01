@@ -115,7 +115,7 @@ export function drawBlasts(w,r){
    const e=(1-Math.exp(-c.drag*age))/c.drag,g=1-Math.exp(-age*(c.kind===4?3.2:5.2)),R1=lerp(c.r0,c.r1,g)*(1+.22*u),x=c.p.x+c.v.x*e+wind[0]*age*u,z=c.p.z+c.v.z*e+wind[1]*age*u
    let y=c.p.y+c.v.y*e+c.rise*age;const G=w.land.floor(x,z);const sit=R1*(c.kind===4?.42:.62);if(y<G+sit)y=G+sit
    const heat=c.heat-c.cool*age,wear=smooth(c.hold,1,u)
-   r.puff(x,y,z,R1,c.rot+c.spin*Math.log(1+3*age),c.tile,heat,wear,c.alpha*smooth(0,.03,age)*(1-smooth(.9,1,u)),c.kind)
+   r.puff(x,y,z,R1,c.rot+c.spin*Math.log(1+3*age),c.tile,heat,wear,c.alpha*smooth(0,.03,age)*(c.kind===10?(1-u)**1.3:1-smooth(.9,1,u)),c.kind)
   }
  }
  // The front itself: a pale skin of pressed air that hugs the ground.

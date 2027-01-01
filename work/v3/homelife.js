@@ -109,7 +109,7 @@ export function drawBedding(w,r){
  if(w.s.zone)return
  const eye=r.cam.position
  for(const o of w.town.rooms){if(o.fallen||o.shown!==r.frame&&r.open!==o)continue;const q=w.places?.get(o.id);if(!q)continue;for(const p of q.list)if(p.kind==='mat'&&q.mats>p.n)r.draw(strawMesh(),at(v(p.x,o.floor,p.z),p.yaw),v(p.x,o.floor,p.z),1.3,.44)}
- for(const a of w.folk)if(a.abed&&a.lie&&hypot(a.x-eye.x,a.z-eye.z)<30){const p=a.lie;r.draw(quiltMesh(quilts[(a.seed||0)%6]),at(v(p.x,p.y+.02+.006*sin(w.s.time*1.4+a.seed),p.z),p.yaw,0,0,v(p.wide?.8:1,1,a.size||1)),v(p.x,p.y,p.z),1.2,.44)}
+ for(const a of w.folk)if(a.abed&&a.abed!=='sky'&&a.lie&&hypot(a.x-eye.x,a.z-eye.z)<30){const p=a.lie;r.draw(quiltMesh(quilts[(a.seed||0)%6]),at(v(p.x,p.y+.02+.006*sin(w.s.time*1.4+a.seed),p.z),p.yaw,0,0,v(p.wide?.8:1,1,a.size||1)),v(p.x,p.y,p.z),1.2,.44)}
 }
 // Rooms remember how many mattresses are in use.
 export function countMats(w,beds){for(const o of w.town.rooms){const q=w.places?.get(o.id);if(!q||q.mats!=null&&w.number%600)continue;let n=0;for(const p of q.list)if(p.kind==='mat')p.n=n++;const real=q.list.filter(p=>p.kind==='bed').length;q.mats=max(0,w.s.actors.filter(b=>b.hp>0&&!b.buried&&!b.undead&&beds(b)===o.id).length-real)}}

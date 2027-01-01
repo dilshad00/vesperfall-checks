@@ -958,7 +958,7 @@ export function drawPerson(r,a,t,ground){
   // Asleep: the body stands in thought and is laid down as a whole.
   const c=v(a.lie.x,a.lie.y+.2,a.lie.z),d=max(1,c.distanceTo(r.cam.position)-(r.stand||0));if(d>26||!r.visible(c,1.5))return
   const T=laid(a),p=pose({...a,x:0,y:0,z:0,yaw:0,action:'idle',actionLocked:false,look:null,gait:0,run:0,speed:0,abed:null,lie:null,infant:false,still:1},(a.seed||0)*3+.02*sin(t*1.4),()=>0),B=p.bones.map(m=>mul(T,m))
-  drawLiving(r,a,skinFor(a,B,(looks[a.role]||looks.mason).build),c,r.p.detail<.7?0:d<7?1:0,0,1.4,buildBody(bareRole(a),0),1);return
+  drawLiving(r,a,skinFor(a,B,(looks[a.role]||looks.mason).build),c,r.p.detail<.7?0:d<7?1:0,0,1.4,buildBody(a.abed==='sky'?a.role:bareRole(a),0),1);return
  }
  let center=v(a.x,a.y+1,a.z),d=max(1,center.distanceTo(r.cam.position)-(r.stand||0))
  if(d>(r.p.detail<.6?38:57)||!r.visible(center,2.5)&&(!r.map||!r.visible(center,2.5,r.shadowView.planes)))return

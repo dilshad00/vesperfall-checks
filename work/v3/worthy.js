@@ -2,7 +2,8 @@ import {v,sub,xf,sin,cos,min,max,clamp,smooth,dist,hypot,planar,turn,PI,TAU,lerp
 import {STORMBLADE,FIST} from './swords'
 import {bladeDir,setDir,MIDDLE} from './hurl'
 import {roomy,natureOf} from './law'
-import {hostile} from './citizens'
+import {hostile,interrupt} from './citizens'
+import {isChild} from './kin'
 import {skyBolt} from './brand'
 import {flash,embers} from './strikefx'
 // Where the enchanted sword is left standing, people come and look. They stand round it for a while, talk,
@@ -10,9 +11,13 @@ import {flash,embers} from './strikefx'
 // the one who pulls is good through and through and has never done wrong. Who can, holds it up, and the sky
 // answers; but it is not theirs, and they put it back. The traveller can always take it.
 //   a.marvel={id,as:'look'|'try'|'lift',ang,r,till}      q.phase 'held' while one of them has it
-const FAR=36,MOST=9
+const FAR=70,MOST=11
 export const restingBrand=w=>{const q=w.hurled;return q&&q.tier===STORMBLADE&&q.zone===w.s.zone&&!q.in&&!q.thing&&['stuck','held'].includes(q.phase)?q:null}
-export const worthy=(s,a)=>(natureOf(a)>=.77||['priest','healer'].includes(a.role)&&natureOf(a)>=.6)&&!(s.cases||[]).some(c=>c.by===a.id)&&!a.plot&&!['bandit','guard','soldier','king','mage','captive'].includes(a.role)&&!a.undead&&!((a.grudge||0)>0)
+// One single person in all the land is worthy: the best heart among the living who never did wrong. Who that is
+// stays so until he dies or does wrong; then it is another.
+const could=(s,a)=>a.hp>0&&!a.zone&&!a.gone&&!a.undead&&!a.far&&!isChild(s,a)&&!a.plot&&!((a.grudge||0)>0)&&!['bandit','guard','soldier','king','mage','captive','wolf','wraith','merchant'].includes(a.role)&&!(s.cases||[]).some(c=>c.by===a.id)
+export function theWorthy(s){const now=s.worthy&&s.actors.find(a=>a.id===s.worthy);if(now&&could(s,now))return now;let best=null,most=-9;for(const a of s.actors){if(!could(s,a))continue;const k=natureOf(a)+.04*Math.abs(Math.sin((a.seed||0)*12.9+a.id.length));if(k>most){most=k;best=a}}s.worthy=best?.id||null;return best}
+export const worthy=(s,a)=>theWorthy(s)===a
 // Kept out of the saved game: it holds places in the world.
 const secret=(a,k,x)=>{const d=Object.getOwnPropertyDescriptor(a,k);if(!d||d.enumerable)Object.defineProperty(a,k,{value:x,writable:true,configurable:true,enumerable:false});else a[k]=x}
 function leave(w,a){if(a.marvel)secret(a,'marvelled',w.s.time+150+90*Math.random());secret(a,'marvel',null);secret(a,'touch',null);a.look=null;a.talking=0}
@@ -24,10 +29,10 @@ const says=(w,a,l)=>{if(near(w,a)&&!(w.until>w.s.time))w.say(a.name+': '+l,3)}
 export function stepWorthy(w){
  if(w.number%20)return;const q=restingBrand(w),t=w.s.time
  if(!q||w.s.zone||w.s.deluge||q.p.y-w.land.floor(q.p.x,q.p.z)>1.5)return
- const all=w.folk.filter(a=>a.marvel?.id===q.born),free=a=>roomy(w,a)&&!a.marvel&&!a.law&&!a.duty&&!a.wedding&&!a.actionLocked&&!hostile(w,a)&&!(a.scared>t)&&!(a.marvelled>t)&&!a.undead&&a.role!=='king'&&!(a.seat>=0)&&!a.carry&&!a.dish&&!a.indoors&&!a.asleep
+ const all=w.folk.filter(a=>a.marvel?.id===q.born),free=a=>roomy(w,a)&&!a.marvel&&!a.law&&!a.duty&&!a.wedding&&!hostile(w,a)&&!(a.scared>t)&&!(a.marvelled>t)&&!a.undead&&a.role!=='king'&&!a.carry&&!a.dish&&!a.asleep&&!a.work&&!a.lifted
  if(all.length<MOST){const l=w.folk.filter(a=>free(a)&&dist(a,q.p)<FAR).sort((a,b)=>dist(a,q.p)-dist(b,q.p))
-  for(const a of l.slice(0,2)){const used=all.map(b=>b.marvel.slot);let slot=0;while(used.includes(slot))slot++;let spot=null;for(let i=0;i<7&&!spot;i++){const ang=slot*2.4+i*.31,r=1.9+.55*(slot%3);if(w.space.free(q.p.x+sin(ang)*r,q.p.z+cos(ang)*r,.25))spot={ang,r}}if(!spot)continue
-   secret(a,'marvel',{id:q.born,as:'look',slot,...spot,start:t,till:t+48+34*Math.random(),there:false});all.push(a)}}
+  for(const a of l.slice(0,all.length<4?3:1)){const used=all.map(b=>b.marvel.slot);let slot=0;while(used.includes(slot))slot++;let spot=null;for(let i=0;i<7&&!spot;i++){const ang=slot*2.4+i*.31,r=1.9+.55*(slot%3);if(w.space.free(q.p.x+sin(ang)*r,q.p.z+cos(ang)*r,.25))spot={ang,r}}if(!spot)continue
+   interrupt(w,a);if(a.indoors)a.indoors=null;if(!q.seen){q.seen=true;w.event('noticed',a.id);if(!w.silent&&dist(w.p,q.p)<40&&!(w.until>t))w.say(a.name+': “What was that light?”',2.8)}secret(a,'marvel',{id:q.born,as:'look',slot,...spot,start:t,till:t+48+34*Math.random(),there:false});all.push(a)}}
  const there=all.filter(a=>a.marvel.there&&a.marvel.as==='look');if(there.length&&!(q.nextTry>t)&&!all.some(a=>a.marvel.as!=='look')){q.nextTry??=t+5;if(t>=q.nextTry){q.nextTry=t+7+5*Math.random();const l=there.filter(a=>!a.marvel.tried);const a=l[Math.floor(Math.random()*l.length)];if(a){a.marvel.as='try';a.marvel.at=null;a.marvel.start=t;a.marvel.till=max(a.marvel.till,t+30)}}}
  if(there.length&&!(q.murmur>t)){q.murmur=t+6+6*Math.random();says(w,there[w.number%there.length],MURMUR[Math.floor(Math.random()*MURMUR.length)])}
 }

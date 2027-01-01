@@ -68,8 +68,8 @@ function touchDown(w,fall,speed){
 function ringOfDust(w,x,y,z,S,n){if(w.silent)return;const t=w.s.time;for(let i=0;i<n;i++){const a=(i+R())/n*TAU,s=span(3,8)*S;cloud(w,{p:v(x+sin(a)*.3*S,y+.15,z+cos(a)*.3*S),v:v(sin(a)*s,span(.3,1.6)*S,cos(a)*s),born:t+span(0,.05),life:span(.7,1.5)*(.6+.5*S),r0:.18*S,r1:span(.6,1.2)*S,heat:0,cool:1,kind:4,alpha:.5,drag:3.2,hold:.15})}}
 // White vapour that is pushed aside by speed: a ring of it round the line of flight, and threads that curl after.
 function burstOfAir(w,p,d,S=1){
- if(w.silent)return;const t=w.s.time,X=abs(d.y)>.9?v(1,0,0):v(d.z,0,-d.x).normalize(),Y=v().crossVectors(d,X).normalize(),back=d.clone().multiplyScalar(-1);for(let i=0;i<15;i++){const a=(i+R()*.6)/15*TAU,o=X.clone().multiplyScalar(cos(a)).addScaledVector(Y,sin(a));cloud(w,{p:p.clone().addScaledVector(o,.5*S),v:o.clone().multiplyScalar(span(8,13)*S).addScaledVector(back,-2),born:t+span(0,.03),life:span(.35,.7),r0:.2*S,r1:span(.55,1)*S,heat:0,cool:1,kind:1,alpha:.5,drag:3.4,hold:.1})}
- see(w,{kind:'curl',p:p.clone(),X,Y,n:back,S,life:.55,seed:w.number});see(w,{kind:'halo',p:p.clone(),X,Y,S:4.2*S,life:.45,band:1,w:.05})
+ if(w.silent)return;const t=w.s.time,X=abs(d.y)>.9?v(1,0,0):v(d.z,0,-d.x).normalize(),Y=v().crossVectors(d,X).normalize(),back=d.clone().multiplyScalar(-1);for(let i=0;i<15;i++){const a=(i+R()*.6)/15*TAU,o=X.clone().multiplyScalar(cos(a)).addScaledVector(Y,sin(a));cloud(w,{p:p.clone().addScaledVector(o,.5*S),v:o.clone().multiplyScalar(span(8,13)*S).addScaledVector(back,-2),born:t+span(0,.03),life:span(.35,.7),r0:.2*S,r1:span(.55,1)*S,heat:0,cool:1,kind:10,alpha:.85,drag:3.4,hold:.1})}
+ see(w,{kind:'curl',p:p.clone(),X,Y,n:back,S,life:.55,seed:w.number});see(w,{kind:'halo',p:p.clone(),X,Y,S:4.2*S,life:.4,band:1,w:.014,soft:.5})
 }
 // ------------------------------------------------------------- flight
 const spring=(rate,gap,k,dt,limit)=>approach(rate,clamp(gap*k,-limit,limit),k*3.4,dt)
@@ -90,7 +90,7 @@ export function skyFly(w,dt,input){
  // Struck from the air: nothing but the way to the one who is meant.
  if(b.strike){const q=b.strike,c=alive(q.foe)?heart(q.foe):q.goal,to=sub(c,v(p.x,p.y+1,p.z)),d=to.length();q.goal=c;want=to.multiplyScalar(64/max(.1,d));pull=12;if(d<1.9||t-q.born>1.5){land(w,q.foe,d<2.6);return}if(w.number%2===0)see(w,{kind:'streak',p:v(p.x,p.y+1,p.z),n:want.clone().normalize(),life:.5,S:2.6,seed:w.number})}
  // With his fists he stays on the one he beats.
- else if(s?.foe&&alive(s.foe)){const c=heart(s.foe),to=sub(c,v(p.x,p.y+1.15,p.z)),d=to.length();want.addScaledVector(to.normalize(),clamp((d-1.05)*13,-4,22));pull=13}
+ else if(s?.foe&&alive(s.foe)){const c=heart(s.foe),o=v(c.x-p.x,0,c.z-p.z);if(o.lengthSq()<.01)o.set(sin(b.yaw),0,cos(b.yaw));o.normalize();const to=v(c.x-o.x*1.02-p.x,c.y-1.16-p.y,c.z-o.z*1.02-p.z),d=to.length();want.addScaledVector(to,min(13,20/max(.1,d)));pull=14}
  p.vx=approach(p.vx,want.x,pull,dt);p.vy=approach(p.vy,want.y,pull,dt);p.vz=approach(p.vz,want.z,pull,dt)
  const out=p.x-shore(p.z)-150;if(out>0){p.vx=min(p.vx,-out*.4);if((w.until||0)<t)w.say('Only sea lies out there.',2)}
  // ---- the solid world
@@ -116,7 +116,7 @@ export function skyFly(w,dt,input){
  // ---- four threads of light, from both hands and both feet
  if(!w.silent&&w.number%2===0){const on=smooth(11,20,V)*(t<(p.unseen||0)?0:1),body=w.figure&&w.number-w.figureAt<2?w.figure:null,F=body||null,d=v(p.vx,p.vy,p.vz).multiplyScalar(1/max(.1,V)),S=v(d.z,0,-d.x);if(S.lengthSq()<.01)S.set(1,0,0);S.normalize()
   const spot=i=>{const e=i%2?1:-1;return F?(i<2?F.hands[i]:F.feet[i-2]).clone():v(p.x,p.y+.95,p.z).addScaledVector(S,e*(i<2?.38:.13)).addScaledVector(d,i<2?-.1:-.9)};b.trails.forEach((l,i)=>{if(on>.02||l.length&&l.at(-1).k>.02){const q=spot(i);l.push({x:q.x,y:q.y,z:q.z,k:on,t})}while(l.length&&t-l[0].t>1.5)l.shift()})}
- if(w.number%3===0&&V>24&&!w.silent){const d=v(p.vx,p.vy,p.vz).normalize(),a=R()*TAU,X=v(d.z,0,-d.x).normalize(),Y=v().crossVectors(d,X),o=X.multiplyScalar(cos(a)).addScaledVector(Y,sin(a));cloud(w,{p:v(p.x,p.y+.95,p.z).addScaledVector(d,.6).addScaledVector(o,.45),v:o.multiplyScalar(4).addScaledVector(d,V*.55),born:t,life:span(.2,.36),r0:.14,r1:span(.4,.7),heat:0,cool:1,kind:1,alpha:.42,drag:2.2,hold:.1})}
+ if(w.number%3===0&&V>24&&!w.silent){const d=v(p.vx,p.vy,p.vz).normalize(),a=R()*TAU,X=v(d.z,0,-d.x).normalize(),Y=v().crossVectors(d,X),o=X.multiplyScalar(cos(a)).addScaledVector(Y,sin(a));cloud(w,{p:v(p.x,p.y+.95,p.z).addScaledVector(d,.6).addScaledVector(o,.45),v:o.multiplyScalar(4).addScaledVector(d,V*.55),born:t,life:span(.2,.36),r0:.14,r1:span(.4,.7),heat:0,cool:1,kind:10,alpha:.75,drag:2.2,hold:.1})}
  // ---- blows
  if(s)stepBlow(w,s)
  p.air=false;p.swim=false;p.motion=0;p.rush=0;p.walkWeight=0;p.walkYaw=b.yaw;p.landed=null;p.pace=V;p.eye.set(p.x,p.y+1.62,p.z);w.updateLook()
@@ -158,7 +158,7 @@ export function release(w,s){
  }
  const foe=s.foe;if(!alive(foe))return;const c=heart(foe),my=v(p.x,p.y+1.2,p.z),to=sub(c,my),d=to.length();if(d>2.7)return;const dir=to.multiplyScalar(1/max(.05,d)),flatDir=v(dir.x,0,dir.z);if(flatDir.lengthSq()<.02)flatDir.copy(face);flatDir.normalize();const hitAt=c.clone().addScaledVector(dir,-.2)
  if(s.act==='skyburst')return shatter(w,foe,hitAt,flatDir)
- const heavy=s.act==='skykick',S=heavy?1.5:.85;harm(w,foe,(heavy?46:24)*pow,flatDir,hitAt,heavy?50:26);flash(w,hitAt,dir,S*1.1);see(w,{kind:'shell',p:hitAt.clone(),S:heavy?1.9:.95,life:heavy?.42:.28});sparks(w,hitAt,heavy?16:8,S);see(w,{kind:'star',p:hitAt.clone(),S:heavy?2:1.1,life:.14});w.fx('thump',hitAt,5);if(heavy){w.fx('boom',hitAt,0);see(w,{kind:'slash',p:hitAt.clone(),a:-.5,S:2.6,life:.2,band:16,w:.09});burstOfAir(w,hitAt,v(flatDir.x*.6,.8,flatDir.z*.6).normalize(),.8);send(foe,flatDir,7,7.5,w)}
+ const heavy=s.act==='skykick',S=heavy?1.5:.85;harm(w,foe,(heavy?46:24)*pow,flatDir,hitAt,heavy?50:26);flash(w,hitAt,dir,S*.62);see(w,{kind:'shell',p:hitAt.clone(),S:heavy?1.9:.95,life:heavy?.42:.28});sparks(w,hitAt,heavy?16:8,S);see(w,{kind:'star',p:hitAt.clone(),S:heavy?2:1.1,life:.14});w.fx('thump',hitAt,5);if(heavy){w.fx('boom',hitAt,0);see(w,{kind:'slash',p:hitAt.clone(),a:-.5,S:2.6,life:.2,band:16,w:.09});burstOfAir(w,hitAt,v(flatDir.x*.6,.8,flatDir.z*.6).normalize(),.8);send(foe,flatDir,7,7.5,w)}
  w.halt=max(w.halt||0,heavy?.1:.05);shake(w,heavy?.55:.26);w.kick=max(w.kick||0,heavy?.75:.3);w.hook.vibrate?.(heavy?42:20);w.event('fist',s.act)
 }
 function harm(w,o,power,dir,c,poise=0){
@@ -192,7 +192,7 @@ function impact(w,p,S,foe){
 // A white ring, red strokes crossed over it, and what was there hangs in the air as splinters.
 function shatter(w,o,c,dir){
  const p=w.p,pow=strength(w.s,'storm'),foe=!o.kind&&['bandit','wraith','wolf'].includes(o.role)||o.undead||o.kind,strong=o.kind&&(o.maxHP||0)>260;harm(w,o,strong?150*pow:9999,dir,c,0)
- const big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2):1;see(w,{kind:'shards',p:c.clone(),dir:dir.clone(),life:2.5,n:w.heavy?260:520,S:big,seed:w.number%977,floor:w.land.floor(c.x,c.z)});see(w,{kind:'bloom',p:c.clone(),S:3.3*big,life:.26});see(w,{kind:'flood',p:c.clone(),life:.24});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:.42,band:16,w:.17});sparks(w,c,30,1.35,14);sparks(w,c,12,1.1,12);flash(w,c,dir,2.2,1)
+ const big=o.kind?clamp((species[o.kind]?.h||.8)*1.1,.6,2):1;see(w,{kind:'shards',p:c.clone(),dir:dir.clone(),life:2.5,n:w.heavy?260:520,S:big,seed:w.number%977,floor:w.land.floor(c.x,c.z)});see(w,{kind:'bloom',p:c.clone(),S:3.3*big,life:.26});see(w,{kind:'flood',p:c.clone(),life:.24});for(const [a,S] of [[.55,7],[-.42,6.2]])see(w,{kind:'slash',p:c.clone(),a,S,life:.42,band:16,w:.17});sparks(w,c,30,1.35,14);sparks(w,c,12,1.1,12);flash(w,c,dir,1.3,1)
  burstOfAir(w,c,dir,1.5);shock(w,c,.3,'player');w.fx('shatter',c,0);w.fx('boom',c,0);w.fx('thunder',c,0);w.halt=.17;shake(w,.95);w.kick=1;w.jolt=max(w.jolt||0,.5);w.hook.vibrate?.(75);w.event('shattered',o.id||o.kind)
  // Robbers, beasts and ghosts are gone with it. Others leave a body behind, for those who will miss them.
  if(o.hp<=0&&foe){if(o.kind)w.beasts=w.beasts.filter(q=>q!==o);else{o.fall=null;o.tumble=null;o.gone=true;o.zone=9;w.folk=w.folk.filter(q=>q!==o);w.folkChanged=true}}
@@ -254,8 +254,8 @@ export function drawSky(w,r){
  for(const q of w.sky||[]){const age=t-q.born,u=clamp(age/q.life),k=1-u;if(age<0)continue
   if(q.kind==='star'){const S=q.S*(.7+.5*u);for(const [d,L,W] of [[X,2.3,.03],[Y,1.5,.026],[X.clone().add(Y).normalize(),.55,.014],[X.clone().sub(Y).normalize(),.55,.014]])r.ribbon([-1,-.3,0,.3,1].map((f,i)=>({x:q.p.x+d.x*f*S*L,y:q.p.y+d.y*f*S*L,z:q.p.z+d.z*f*S*L,w:W*S*[.1,.6,2.2,.6,.1][i],a:1.5*k})),12);r.puff(q.p.x,q.p.y,q.p.z,S*.9,0,0,0,0,1.5*k,9)}
   else if(q.kind==='loop'){const [A,B]=across(q.n);circle(r,q.p,A,B,q.S*(.8+.45*Math.sqrt(u)),.022*(1+k),1.25*k,12,54,3,q.spin+age*3);circle(r,q.p,A,B,q.S*(.8+.45*Math.sqrt(u)),.07,.25*k,15,40,0)}
-  else if(q.kind==='halo'){const [A,B]=q.face?[X,Y]:[q.X,q.Y],rad=q.S*(1-Math.exp(-4.5*u));circle(r,q.p,A,B,rad,q.w*(1+2*u),.9*k,q.band,46);circle(r,q.p,A,B,rad*.97,q.w*5,.2*k,q.band,40)}
-  else if(q.kind==='shell'){const rad=q.S*(1-Math.exp(-5.5*u)),g=k**1.2;circle(r,q.p,X,Y,rad,.035*(1+q.S*.3),1.3*g,12,50);for(let i=0;i<3;i++){const a=i*1.05+q.born*7,n=v(sin(a),.35+.3*i,cos(a)).normalize(),[A,B]=across(n);circle(r,q.p,A,B,rad*.99,.016*(1+q.S*.3),.75*g,12,44,7,age*4+i)}r.puff(q.p.x,q.p.y,q.p.z,rad*1.5+.3,0,7,0,0,.5*g,9);r.puff(q.p.x,q.p.y,q.p.z,q.S*.75,0,0,0,0,2*k**3,9)}
+  else if(q.kind==='halo'){const [A,B]=q.face?[X,Y]:[q.X,q.Y],rad=q.S*(1-Math.exp(-4.5*u));const z=q.soft||1;circle(r,q.p,A,B,rad,q.w*(1+2*u),.9*k*z,q.band,46);circle(r,q.p,A,B,rad*.97,q.w*5,.2*k*z,q.band,40)}
+  else if(q.kind==='shell'){const rad=q.S*(1-Math.exp(-5.5*u)),g=k**1.2;circle(r,q.p,X,Y,rad,.035*(1+q.S*.3),1.3*g,12,50);for(let i=0;i<3;i++){const a=i*1.05+q.born*7,n=v(sin(a),.35+.3*i,cos(a)).normalize(),[A,B]=across(n);circle(r,q.p,A,B,rad*.99,.016*(1+q.S*.3),.75*g,12,44,7,age*4+i)}r.puff(q.p.x,q.p.y,q.p.z,rad*1.5+.3,0,7,0,0,.5*g,9);r.puff(q.p.x,q.p.y,q.p.z,q.S*(q.S>2?.72:.42),0,0,0,0,(q.S>2?1.9:1.2)*k**3,9)}
   else if(q.kind==='sparks')for(const s of q.l){if(age>s.life)continue;const f=age/s.life,g=x=>(1-Math.exp(-3*x))/3,pos=x=>({x:q.p.x+s.v.x*g(x),y:max(q.floor+.02,q.p.y+s.v.y*g(x)-1.1*x*x),z:q.p.z+s.v.z*g(x)}),N=5,tail=.07+.16*f;r.ribbon(Array.from({length:N+1},(_,i)=>{const c=pos(max(0,age-tail*(1-i/N))),j=.05*f*sin(i*2.3+s.bend);return {x:c.x+X.x*j,y:c.y+j*.6,z:c.z+X.z*j,w:s.w*(.3+.7*i/N)*(1-.5*f),a:1.5*(1-f*f)*(i/N)**.5}}),q.tone)}
   else if(q.kind==='curl')for(let i=0;i<7;i++){const a0=i*TAU/7+q.seed,L=10;r.ribbon(Array.from({length:L+1},(_,j)=>{const s=j/L,a=a0+s*1.7+u*2.4,rad=q.S*(.5+2.6*u)*(1-.55*s);return {x:q.p.x+(q.X.x*cos(a)+q.Y.x*sin(a))*rad+q.n.x*s*3.2*q.S,y:q.p.y+(q.X.y*cos(a)+q.Y.y*sin(a))*rad+q.n.y*s*3.2*q.S,z:q.p.z+(q.X.z*cos(a)+q.Y.z*sin(a))*rad+q.n.z*s*3.2*q.S,w:.018*q.S*sin(PI*s),a:.8*k*smooth(0,.15,u)}}),1)}
   else if(q.kind==='line')r.ribbon([0,.15,.85,1].map((f,i)=>({x:lerp(q.a.x,q.b.x,f),y:lerp(q.a.y,q.b.y,f),z:lerp(q.a.z,q.b.z,f),w:q.w*(i%3?1:.05)*(1-.6*u),a:1.2*k})),q.band)
@@ -272,7 +272,7 @@ export function drawSky(w,r){
  }
  const q=w.beam;if(q?.a&&q.b){
   // A core of white that grows thicker on its way, a coat of cyan round it, rings where it leaves and where it ends.
-  const L=q.a.distanceTo(q.b),d=sub(q.b,q.a).normalize(),on=smooth(0,.14,t-q.born),n=9,wob=i=>1+.07*sin(t*41+i*1.9);for(const [W,G,A,K] of [[.17,.62,1.5,13],[.42,1.35,.7,17],[.9,2.3,.3,17]])r.ribbon(Array.from({length:n+1},(_,i)=>{const s=(i/n)**1.5;return {x:q.a.x+d.x*L*s,y:q.a.y+d.y*L*s,z:q.a.z+d.z*L*s,w:lerp(W,G,smooth(0,.5,s))*on*wob(i),a:A*(i?1:.6)}}),K)
+  const L=q.a.distanceTo(q.b),d=sub(q.b,q.a).normalize(),on=smooth(0,.14,t-q.born),n=9,wob=i=>1+.07*sin(t*41+i*1.9);for(const [W,G,A,K] of [[.26,1.15,1.6,13],[.62,2.3,.75,17],[1.3,3.9,.32,17]])r.ribbon(Array.from({length:n+1},(_,i)=>{const s=(i/n)**1.5;return {x:q.a.x+d.x*L*s,y:q.a.y+d.y*L*s,z:q.a.z+d.z*L*s,w:lerp(W,G,smooth(0,.5,s))*on*wob(i),a:A*(i?1:.6)}}),K)
   for(let i=0;i<5;i++){const a0=i*TAU/5+t*13;r.ribbon(Array.from({length:15},(_,j)=>{const s=j/14*min(L,22),a=a0+s*.55,[A,B]=across(d),o=.24+.035*s;return {x:q.a.x+d.x*s+(A.x*cos(a)+B.x*sin(a))*o,y:q.a.y+d.y*s+(A.y*cos(a)+B.y*sin(a))*o,z:q.a.z+d.z*s+(A.z*cos(a)+B.z*sin(a))*o,w:.02,a:.9*on*sin(PI*clamp(j/14,.02,.98))}}),13)}
   const [A,B]=across(d);for(let i=0;i<2;i++){const u=(t*2.6+i*.5)%1;circle(r,q.a,A,B,.25+1.05*u,.05,1.1*(1-u)*on,13,36,5,t*5+i)}r.puff(q.a.x,q.a.y,q.a.z,1.15,0,5,0,0,1.5*on,9);r.puff(q.a.x,q.a.y,q.a.z,.42,0,0,0,0,1.6*on,9);if(q.end){r.puff(q.b.x,q.b.y,q.b.z,2.6,0,5,0,0,1.3*on,9);r.puff(q.b.x,q.b.y,q.b.z,1.1,0,0,0,0,1.5*on,9)}}
 }
@@ -293,6 +293,6 @@ export function drawAura(w,r,B,hands,feet,a){
  const T=B[1],P=B[0],lines=[],back=a?.plate?-.2:-.165;for(const s of [-1,1]){lines.push([xf(T,v(s*.07,.57,back*.6)),xf(T,v(s*.15,.46,back)),xf(T,v(s*.1,.24,back)),xf(T,v(s*.105,.04,back)),xf(P,v(s*.15,-.16,back)),xf(P,v(s*.19,-.4,back*.95))]);lines.push([xf(T,v(s*.07,.57,.08)),xf(T,v(s*.085,.42,.15)),xf(T,v(s*.07,.2,.158)),xf(T,v(s*.09,.02,.15)),xf(P,v(s*.14,-.18,.15))]);const A=s<0?3:6;lines.push([xf(B[A],v(s*.062,.02,0)),xf(B[A],v(s*.058,.27,0)),xf(B[A+1],v(s*.05,.06,0)),xf(B[A+1],v(s*.042,.22,0))])}
  const d=max(1,r.cam.position.distanceTo(v(p.x,p.y+1,p.z))/4.5);for(const l of lines){r.ribbon(l.map(q=>({x:q.x,y:q.y,z:q.z,w:.0075*d,a:1.2*min(1.2,hot)})),12);r.ribbon(l.map(q=>({x:q.x,y:q.y,z:q.z,w:.03*d,a:.24*hot})),15)}
  if(!b)return;if(cold>.02){const c=xf(T,v(0,.1,0));r.puff(c.x,c.y,c.z,1.25,0,5,0,0,.55*cold,9)}
- const from=[hands[0],hands[1],feet[0],feet[1]];b.trails.forEach((l,i)=>{const h=from[i];if(l.length<3||!h)return;const pts=l.slice(0,-1).map(q=>{const u=(t-q.t)/1.5;return {x:q.x,y:q.y,z:q.z,w:(i<2?.045:.055)+.11*u,a:q.k*(1-u)**1.15}});if(l.at(-1).k>.02)pts.push({x:h.x,y:h.y,z:h.z,w:.03,a:l.at(-1).k});r.ribbon(pts.map(q=>({...q,a:q.a*.85})),15);r.ribbon(pts.map(q=>({...q,w:q.w*.3,a:q.a*.9})),12)})
+ const from=[hands[0],hands[1],feet[0],feet[1]];b.trails.forEach((l,i)=>{const h=from[i];if(l.length<3||!h)return;const pts=l.slice(0,-1).map(q=>{const u=(t-q.t)/1.5;return {x:q.x,y:q.y,z:q.z,w:(i<2?.06:.07)+.17*u,a:q.k*(1-u)**1.3}});if(l.at(-1).k>.02)pts.push({x:h.x,y:h.y,z:h.z,w:.03,a:l.at(-1).k});r.ribbon(pts.map(q=>({...q,a:q.a*.72})),15);r.ribbon(pts.map(q=>({...q,w:q.w*.24,a:q.a*.34})),12)})
 }
 void mul;void at;void turn;void add

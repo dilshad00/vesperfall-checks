@@ -1087,6 +1087,11 @@ uniform sampler2D uMap;uniform mat3 uFrame;uniform vec3 uSun,uMist;uniform float
 varying vec3 vAt,vFire,vTurn;varying float vFar;
 void main(){
  float kind=vTurn.z,r=length(vAt.xy);
+ if(kind>9.5){
+  // Vapour torn off by speed: white, soft, without any lump or edge.
+  float lump=texture2D(uMap,(vec2(mod(vAt.z,4.),floor(vAt.z*.25+.01))+.5+vAt.xy*.45)*vec2(.25,.5),3.).b,g=exp(-r*r*3.4)*(1.-smoothstep(.72,1.,r))*(.62+.7*lump),k=clamp(g*vFire.z,0.,1.);
+  gl_FragColor=vec4(mix(vec3(.96,.97,1.),vec3(.42,.5,.72),uNight)*k,k*.78);return;
+ }
  if(kind>8.5){
   // Light itself: nothing but a glow, added to what is there.
   float g=exp(-r*r*5.5)*(1.-smoothstep(.7,1.,r)),tone=vAt.z;
