@@ -61,7 +61,7 @@ function person(w,q){
   if(!w.p.away)w.space.move(a,sx/l*go,sz/l*go,.24)
   if(!(a.nudged>t-1.1)){
    a.nudged=t;const hard=smooth(3.9,5.4,speed)
-   if(hard>.5&&!(a.reel>t)){a.reel=t+.75;w.fx('thump',v(a.x,a.y+1.2,a.z),2)}else if(!a.gust&&!a.actionLocked)a.gust={x:sx/l,z:sz/l,born:t,strength:.24+.3*hard}
+   if(hard>.5&&!(a.reel>t)){a.reel=t+.75;w.fx('thump',v(a.x,a.y+1.2,a.z),2)}else if(!a.gust&&!a.actionLocked)a.gust={x:sx/l,z:sz/l,born:t,strength:.24+.3*hard,hand:1}
    a.look=p.eye;w.hook?.vibrate?.(hard>.5?22:8)
   }
  }

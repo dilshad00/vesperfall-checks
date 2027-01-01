@@ -582,7 +582,7 @@ function think(w,a,dt){
    if(f<1){
      const amount=dt*6.77*(1-f)*wind.strength
      w.space.move(a,amount*wind.x,amount*wind.z,.259)
-     a.action='brace';a.task='Bracing against the wind'
+     a.action='brace';a.task=wind.hand?'Stepping aside':'Bracing against the wind'
      return
    }
    a.gust=null
