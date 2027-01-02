@@ -62,14 +62,14 @@ jobs:
     if: inputs.browser
     runs-on: ubuntu-latest
     timeout-minutes: 32
-    strategy: {fail-fast: false, matrix: {check: [touch, wheel land, wheel port, wheel desk, bowtouch, heropage, heropage tall, bagpage, greenswitch, release, steadyplay, bookpage, bookpage tall, mapzoom, mapzoom tall, planpage, storepage, crashlog, ready, looks]}}
+    strategy: {fail-fast: false, matrix: {check: [touch, wheel land, wheel port, wheel desk, bowtouch, heropage, heropage tall, bagpage, greenswitch, release, steadyplay, bookpage, bookpage tall, mapzoom, mapzoom tall, planpage, storepage, crashlog, ready, looks, recorder, mapshot map, mapshot tall 412 860]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 26}
       - run: cd .. && npm ci --ignore-scripts --no-audit --no-fund
       - env: {CHECK: "${{ matrix.check }}"}
-        run: mkdir -p shots && node build.mjs && node build.mjs --test && set -- $CHECK && node "testing/$1.mjs" $2
+        run: mkdir -p shots && node build.mjs && node build.mjs --test && set -- $CHECK && node "testing/$1.mjs" $2 $3 $4
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: "browser-${{ matrix.check }}", path: "work/v3/shots/*.*", retention-days: 3, if-no-files-found: ignore}

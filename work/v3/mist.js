@@ -8,7 +8,7 @@ import {hour} from './days'
 // r.haze = [thickness, height in metres, how blue the far country is]
 export function mistOf(w){
  const a=w.air||{},h=hour(w.s),dawn=smooth(4.4,6.2,h)*(1-smooth(8.4,11,h)),dusk=smooth(17,19.4,h)*(1-smooth(21,23.5,h)),night=h<5||h>21?1:0,fog=a.fog||0,wind=a.wind??.3
- return [(.0044+.0105*dawn+.006*dusk+.0035*night)*(1.12-.3*min(1,wind))+.046*fog*fog+.005*(a.rain||0)+.003*(a.storm||0),6.5+3.5*dawn+1.5*dusk+13*fog+4*(a.rain||0),1+.5*dawn+.5*(a.storm||0)+2.2*fog]
+ return [(.0062+.0165*dawn+.0095*dusk+.005*night)*(1.12-.3*min(1,wind))+.046*fog*fog+.005*(a.rain||0)+.003*(a.storm||0),6.5+3.5*dawn+1.5*dusk+13*fog+4*(a.rain||0),1+.5*dawn+.5*(a.storm||0)+2.2*fog]
 }
 const common=`
 precision highp float;precision highp sampler2D;
@@ -21,7 +21,7 @@ uniform vec2 uField;uniform vec3 uEye,uSun,uMist;uniform vec4 uAir,uWind,uBase;u
 float billow(vec3 p){
  vec2 w=-uWind.xy*uWind.w;
  float a=textureLod(uGrain,p.xz*.0083+w*.0075+p.y*vec2(.011,.017),0.).a,b=textureLod(uGrain,p.xz*.027+w*.021-p.y*vec2(.031,.023),0.).a;
- return smoothstep(.36,.66,a*.66+b*.34);
+ return smoothstep(.4,.64,a*.66+b*.34);
 }
 float lie(float y){float h=y-uBase.x;return h>0.?exp(-h/uBase.y):1.+min(.7,-h*.06);}
 // 1 in the sun, 0 behind a tree or a house. Past the edge of the map everything is lit.
@@ -36,14 +36,14 @@ void main(){
  vec2 g=mod(gl_FragCoord.xy,2.);float jig=(g.x<1.?(g.y<1.?.125:.625):(g.y<1.?.875:.375));
  float to=max(0.,dot(dir,uSun)),day=1.-uNight,clear0=1.-.86*uAir.x;
  // Towards the sun fog glows, away from it it only pales.
- float ahead=.26+.62*to*to+1.9*pow(to,9.);
+ float ahead=(.26+.62*to*to+1.05*pow(to,9.))*(1.-.5*sky*to);
  vec3 sun=mix(vec3(1.,.86,.64),vec3(1.,.66,.4),uDusk*.8)*ahead*clear0;sun=mix(sun,vec3(.3,.42,.66)*(.35+1.1*pow(to,7.)),uNight);
  vec3 air0=uMist*mix(vec3(.74,.86,1.),vec3(.8,.92,1.1),uNight)*(.68-.1*uAir.x),top=uMist*vec3(.9,.98,1.08);
  float T=1.,was=0.;vec3 sum=vec3(0.);
  const int N=14;
  for(int i=0;i<N;i++){
   float f=(float(i)+1.)/float(N),till=reach*f*sqrt(f),dt=till-was,t=was+dt*jig;was=till;vec3 p=uEye+dir*t;
-  float s=uBase.z*lie(p.y)*(.2+1.75*billow(p));if(s<.00002)continue;
+  float s=uBase.z*lie(p.y)*(.1+2.1*billow(p));if(s<.00002)continue;
   float lit=open(p),a=exp(-s*dt),up=clamp((p.y-uBase.x)/uBase.y*.5,0.,1.);
   sum+=T*(1.-a)*(mix(air0,top,up)+sun*lit*.72);T*=a;if(T<.02)break;
  }

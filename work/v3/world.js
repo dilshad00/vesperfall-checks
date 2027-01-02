@@ -44,6 +44,7 @@ import {climb} from './upstairs'
 import {stepCountry} from './country'
 import {stepAtlas} from './atlas'
 import {stepWind} from './wind'
+import {stepPopulation} from './population'
 import {stepLeaves} from './leaffall'
 import {stepShoving,shoveDrag} from './shoving'
 import {stepSitting,standUp,seatNear} from './sitting'
@@ -801,7 +802,7 @@ export class World{
   if(!watching){stepWorthy(this);stepOffices(this);stepWard(this);stepRite(this,dt);stepClasses(this)}
   if(this.number%2===0)stepCitizens(this,dt*2)
   if(this.p.broom?.carry)carryHigh(this)
-  if(!watching){stepAtlas(this);stepFlood(this,dt);stepPonds(this,dt);stepAquatic(this,dt);stepSunken(this);stepWaves(this);stepMatter(this,dt)}if(this.straws)stepStraws(this,dt);if(this.blasts)stepBlasts(this);if(this.erupts)stepErupt(this);if(this.shocks)stepShocks(this);if(this.suns)stepSuns(this);if(!watching&&!this.silent)stepRaise(this);if(this.jolt)this.jolt=this.jolt<.02?0:this.jolt*.88;advanceGale(this);this.timber.step(dt);this.projectiles(dt);stepThings(this,dt);stepFlames(this,dt);if(!this.silent)stepDirt(this,dt);stepDoors(this,dt);if(!this.p.away){stepBlazes(this,dt)}if(this.number%12===0)stepCountry(this);if(this.number%30===0&&!watching){stepHollow(this);stepMortal(this);stepMend(this)}if(!watching&&!this.silent)stepUpkeep(this);if(!this.p.away&&!watching)stepSchool(this,dt);if(this.number%60===30&&!watching&&!this.s.zone){stepKin(this);stepLives(this);stepGrowth(this);this.growUp()}if(!watching){stepWater(this,dt);stepFauna(this,dt)}
+  if(!watching){stepAtlas(this);stepFlood(this,dt);stepPonds(this,dt);stepAquatic(this,dt);stepSunken(this);stepWaves(this);stepMatter(this,dt)}if(this.straws)stepStraws(this,dt);if(this.blasts)stepBlasts(this);if(this.erupts)stepErupt(this);if(this.shocks)stepShocks(this);if(this.suns)stepSuns(this);if(!watching&&!this.silent)stepRaise(this);if(this.jolt)this.jolt=this.jolt<.02?0:this.jolt*.88;advanceGale(this);this.timber.step(dt);this.projectiles(dt);stepThings(this,dt);stepFlames(this,dt);if(!this.silent)stepDirt(this,dt);stepDoors(this,dt);if(!this.p.away){stepBlazes(this,dt)}if(this.number%12===0)stepCountry(this);if(this.number%30===0&&!watching){stepHollow(this);stepMortal(this);stepMend(this)}if(!watching&&!this.silent)stepUpkeep(this);if(!this.p.away&&!watching)stepSchool(this,dt);if(this.number%60===30&&!watching&&!this.s.zone){stepKin(this);stepLives(this);stepPopulation(this);stepGrowth(this);this.growUp()}if(!watching){stepWater(this,dt);stepFauna(this,dt)}
   if(this.number%40===0)for(const a of this.folk)if(a.fall?.under&&!a.fall.points.every(q=>this.land.floor(q[0],q[2])>q[1]))a.fall.under=false
   if(!watching){stepLaw(this);stepScenes(this);stepFaith(this);stepWedding(this);stepRope(this)}
   for(let a of this.folk)if(a.fall&&!a.wrapped&&(!a.fall.rest||a.fall.on?.length||a.fall.shove))stepFall(this,a,dt)

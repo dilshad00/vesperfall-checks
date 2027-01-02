@@ -24,6 +24,7 @@ export const limitOf=a=>66+24*hash((a.seed||0)*1.9+5,a.id.length*13+a.id.charCod
 export const personAge=(s,a)=>floor(yearsOf(s,a))
 // Work that must go on: a new face takes the old place.
 const POSTS=new Set(['mael','aldous','rin','iva','sera','vale','orr','ansel','edric','hugh','tomas','hale','bram','corvin','osgood','brannoc','hollis','lisbet','grete','odessa','isolde','joan','ysolde','corbin','thane'])
+export const hasPost=a=>POSTS.has(a.id)
 function stranger0(w,girl,seed){const used=new Set(w.s.actors.map(a=>a.name)),l=girl?names.women:names.men;for(let i=0;i<l.length;i++){const n=l[(seed+i)%l.length];if(!used.has(n))return n}return l[seed%l.length]+' the younger'}
 export const newName=stranger0
 export function passAway(w,a,why='of old age'){

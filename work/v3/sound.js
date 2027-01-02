@@ -42,7 +42,7 @@ export class Sound{
    this.offline=!!offline;const c=this.ctx=offline||new AudioContext(),bus=this.bus=c.createGain(),soft=c.createDynamicsCompressor()
    // A gentle limiter: a falling tower may be loud, never harsh.
    soft.threshold.value=-9;soft.knee.value=8;soft.ratio.value=8;soft.attack.value=.003;soft.release.value=.2
-   bus.gain.value=.8;bus.connect(soft);soft.connect(c.destination)
+   bus.gain.value=.8;bus.connect(soft);soft.connect(c.destination);this.soft=soft
    this.ready=this.unpack()
   }catch(e){this.enabled=false}
  }
@@ -52,6 +52,9 @@ export class Sound{
   const work=order.flatMap(k=>cues[k][1].map(q=>[k,q])),one=async()=>{while(work.length){const [k,q]=work.shift();try{const b=await c.decodeAudioData(bytes(q).buffer);(this.takes[k]??=[]).push(b)}catch(e){}}}
   await Promise.all([one(),one(),one()])
  }
+ // A second way out for what is heard, for the recorder (recorder.js).
+ tap(){if(!this.ctx||this.offline||!this.soft)return null;this.out??=this.ctx.createMediaStreamDestination();this.soft.connect(this.out);return this.out.stream}
+ untap(){try{this.out&&this.soft.disconnect(this.out)}catch{}}
  quiet(){if(this.ctx)this.ctx.suspend().catch(()=>{});this.player?.pause()}
  toggle(){this.enabled=!this.enabled;if(this.enabled)this.start();else this.quiet()}
  fx(type,where){

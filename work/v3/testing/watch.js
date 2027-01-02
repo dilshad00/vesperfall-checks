@@ -78,6 +78,7 @@ import {shore} from '../layout'
 import {places} from '../sunken'
 import {lakesAround} from '../beyond'
 import {ink,frame} from '../atlas'
+import {raid} from '../population'
 import {moodOf} from '../moods'
 const sin0=Math.sin
 const min2=(a,b)=>a<b?a:b
@@ -99,7 +100,7 @@ r.ready.then(()=>{
   if(name.split('_').includes('low'))r.configure('low')
   if(name.split('_').includes('balanced'))r.configure('balanced')
   r.instanced=!name.includes('_single')&&!!r.instances
-  {const l=/^look_/.test(name)?name.split('_'):[],saga=l[1]==='saga',m=moodOf(l[2]||'natural');if(!!r.saga!==saga||(r.mood||0)!==m){r.saga=saga;r.mood=m;r.setPost()}if(l.length){const ink=l[1]==='pixel'||l[1]==='retro';if(r.ink!==ink||!!r.retro!==(l[1]==='retro')){r.ink=ink;r.retro=l[1]==='retro';r.resize()}}}
+  {const l=/^look_/.test(name)?name.split('_'):[],saga=/^saga/.test(l[1]||''),m=moodOf(l[2]||'natural');r.sagaKind=l[1]==='sagasky'?1:l[1]==='sagaclear'?2:0;if(!!r.saga!==saga||(r.mood||0)!==m){r.saga=saga;r.mood=m;r.setPost()}if(l.length){const ink=l[1]==='pixel'||l[1]==='retro';if(r.ink!==ink||!!r.retro!==(l[1]==='retro')){r.ink=ink;r.retro=l[1]==='retro';r.resize()}}}
   if(!/^look_/.test(name)&&(r.ink!==/ink|retro/.test(name)||!!r.retro!==name.includes('retro'))){r.ink=/ink|retro/.test(name);r.retro=name.includes('retro');r.resize()}
   let id=chapters.findIndex(x=>x.title.toLowerCase()===n)
   let a=performance.now(),q
@@ -286,6 +287,10 @@ r.ready.then(()=>{
      return [what,w.hurled?.phase,w.folk.filter(a=>a.marvel?.there).length,r.calls,r.gl.getError()]}
     // Styles and shaders: look_<painted|pixel|retro|saga>_<shader>_<castle|town|night|wood|sword|storm>
     if(n==='look'){const at=name.split('_')[3]||'castle',P={castle:[34,-46,10],town:[2,24,11],night:[2,24,22.5],wood:[-52,24,10],vista:[84,44,10],farm:[40,26,15],storm:[84,44,15]}[at],[x,z,h]=P;w.p.mount=false;w.s.safe=true;w.s.clock=h;w.s.night=h>20;w.s.weather={kind:at==='storm'?'storm':'clear',until:1e9,count:0};w.warp(x,z,at==='vista'||at==='storm'?Math.atan2(-84,-136):at==='farm'?-2.5:at==='castle'?Math.atan2(-34,-46):Math.PI,0);w.p.view=0;w.p.armed=true;w.p.tool=0;for(let i=0;i<70;i++){w.halt=0;w.beasts=[];w.p.hp=100;w.step(1/60)}w.until=0;w.p.pitch=at==='castle'?.1:.03;w.updateLook();for(let i=0;i<5;i++)drawWorld(w,r,null,h>20?1:0);const b=performance.now();drawWorld(w,r,null,h>20?1:0);return [Math.round(performance.now()-b)+' ms',r.calls,r.tris,'-',r.gl.getError()]}
+    // Wind in the trees, eight moments: windy_<calm|gust>_<x>_<z>_<to x>_<to z>_<hour>
+    if(n==='windy'){const [,how,x,z,X,Z,h=10]=name.split('_').map((q,i)=>i>1?+q:q),S=document.querySelector('canvas'),cw=700,ch=Math.round(700*S.height/S.width);let c=document.getElementById('chart');if(!c){c=document.createElement('canvas');c.id='chart';document.body.appendChild(c)}c.width=cw*2;c.height=ch*3;const g=c.getContext('2d');w.p.mount=false;w.s.safe=true;w.s.clock=h;w.s.weather={kind:'clear',until:1e9,count:0};w.warp(x,z,Math.atan2(-(X-x),-(Z-z)),0);const e={eye:v(x,w.land.floor(x,z)+1.8,z),target:v(X,w.land.floor(X,Z)+3.4,Z),fov:64};const go=k=>{for(let i=0;i<k;i++){w.halt=0;w.beasts=[];w.p.hp=100;w.step(1/60);w.air.wind=how==='gust'?1.25:.2}};go(700);for(let k=0;k<6;k++){go(26);drawWorld(w,r,e);if(!k)drawWorld(w,r,e);g.drawImage(S,(k%2)*cw,Math.floor(k/2)*ch,cw,ch)}return [w.fallen?.l.length,w.fallen?.trees.length,r.calls,'-',r.gl.getError()]}
+    // Riders of Karth: raid_side
+    if(n==='raid'){const S=document.querySelector('canvas'),cw=700,ch=Math.round(700*S.height/S.width);let c=document.getElementById('chart');if(!c){c=document.createElement('canvas');c.id='chart';document.body.appendChild(c)}c.width=cw*2;c.height=ch*3;const g=c.getContext('2d');w.p.mount=false;w.s.safe=true;w.s.clock=11;w.s.weather={kind:'clear',until:1e9,count:0};w.warp(4,14,Math.PI,0);for(let i=0;i<60;i++)w.step(1/60);const ok=raid(w,3);for(let k=0;k<6;k++){for(let i=0;i<(k?300:330);i++){w.halt=0;w.p.hp=100;w.step(1/60)}const a=w.folk.find(a=>a.raider&&a.hp>0)||w.p,y=w.land.floor(a.x,a.z);drawWorld(w,r,{eye:v(a.x+2.6,y+1.9,a.z+3.4),target:v(a.x,y+1.1,a.z),fov:58});g.drawImage(S,(k%2)*cw,Math.floor(k/2)*ch,cw,ch)}return [String(ok),w.folk.filter(a=>a.raider).length,w.s.raid?.kills??'-','-',r.gl.getError()]}
     // The traveller's swords beside each other, and the scabbard: swords_<whole|hilt>
     if(n==='swords'){const X=0,Z=40,near=name.includes('hilt');w.p.mount=false;w.s.safe=true;w.s.clock=11;w.s.weather={kind:'clear',until:1e9,count:0};w.folk=[];w.warp(X,Z,Math.PI,0);w.step(1/60);const y=w.land.floor(X,Z)+1.5,e=v(X,y,Z),old=r.end;for(let k=0;k<3;k++){r.end=function(){for(let i=0;i<4;i++){const q=at(v(X+(i-1.5)*(near?.33:.42),y-(near?.02:.42),Z-(near?.78:1.75)),(i-1.5)*.16+.25,0,near?-.12:-.2);r.draw(i<3?swordMesh(i):prop('scabbard'),q,undefined,4,0,false,1.15)}r.end=old;old.call(r)};drawWorld(w,r,{eye:e,target:v(X,y+(near?.06:.05),Z-2),fov:near?48:46},0)}return [r.calls,r.tris,'-','-',r.gl.getError()]}
     // Over the golden wood: over_<metres above the ground>

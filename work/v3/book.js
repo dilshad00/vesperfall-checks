@@ -1,6 +1,5 @@
 import {pack} from './shops'
 import bookURL from '../art/book/book.webp'
-import mapURL from '../art/book/map.webp'
 import fell from '../art/book/im-fell-english-latin-400-normal.woff2'
 import fellItalic from '../art/book/im-fell-english-latin-400-italic.woff2'
 import apple from '../art/book/homemade-apple-latin-400-normal.woff2'
@@ -23,7 +22,9 @@ import {trips} from './pages'
 import {lens} from './lens'
 import {baseH} from './terrain'
 import {shore,lighthouse} from './layout'
-import {frame,ink,foundSites,OLDPLACES} from './atlas'
+import {frame,ink,foundSites,onMap,fromMap} from './atlas'
+
+import {ACADEMY,HOSPITAL} from './places'
 import {PLANS,modelOf,needOf,needName,layOut,WHERE} from './blueprint'
 // The traveller's book: journal, magic, crafts, places, map, beasts, and the
 // pictures they paint themselves. Every page is a function that fills a leaf.
@@ -32,7 +33,7 @@ const note=(p,text,c='')=>el('p','hand '+c,p,text)
 let dressed=false
 function dress(){
  if(dressed)return;dressed=true;const face=(n,u,s='normal')=>`@font-face{font-family:'${n}';src:url(${u}) format('woff2');font-style:${s};font-display:swap}`
- el('style','',document.head,face('Fell',fell)+face('Fell',fellItalic,'italic')+face('Apple',apple)+face('Beanie',beanie)+`.book,.side{background-image:url(${bookURL})}.chart{background-image:url(${mapURL})}`)
+ el('style','',document.head,face('Fell',fell)+face('Fell',fellItalic,'italic')+face('Apple',apple)+face('Beanie',beanie)+`.book,.side{background-image:url(${bookURL})}`)
 }
 // ---- what stands on the pages
 const MAGIC=[
@@ -55,19 +56,11 @@ const WOOD=[[8,'Felling','The notch grows where the axe lands. Walk round the tr
 const HOW={rope:0,arrows:1,bow:2,bandage:3,fire:4,roast:5,jerkin:6,fur:7}
 const PLACES=[['Bellwick','The inn never closes before the last song. Vale builds, Orr fells, Iva feeds everybody.'],['High Court','Five towers, one king, and a ledger that forgets nothing.'],['Frosthold','Plank halls in the snow. The bear Hrim sleeps above them, badly.'],['Saltmere','Boats, nets and gossip. Something large moves under the piers.'],['Gull Light','It wants three logs and a steady hand to burn again.'],['Harrow Farm','Wheat to the horizon. Mind the geese.'],['Glass School','Fire, hands, frost. The mirror in the hall is broken in three places.'],['Mothlight Wood','Trees older than the crown. Do not chase the lights.'],['Newhollow','Every plank carried by somebody who will live there.'],['Cloudrest','Islands on the wind. A bell with no tongue.'],['The Deep','Below the graves the Unburied waits.'],['Mirrormere','So still that the mountains stand in it twice.']]
 const BEASTS=[['Red stag','Hears you long before you see him. Come against the wind.'],['Wolf','Never one. Frost holds them, fire scatters them.'],['Hrim','White, old and hungry. He stands up before he strikes.'],['Nerith','Wounds slow her, kindness more so.'],['Rhyl','A thorn in the wing, not malice. Mend it.'],['Fox','Watches your camp. Takes only the cheese.'],['Boar','Charges once. Be elsewhere.'],['Horse','Comes when called. Likes apples and quiet hands.'],['Hare','Faster than your arrow, mostly.'],['Crow','Remembers faces. Feathers for the patient.'],['Goose','Fears nothing under the sky. Best feathers of all.'],['The Pale Magister','He stepped into the Glass to look at the night, and the night kept him.']]
-// ---- the map: painted places, and where they lie in the world
-// The map is a picture of the real Vale, taken from the south without perspective
-// (art-tools/stitch-map.py) and then painted over. So one formula says where on
-// the page any point of the world lies, 0 to 1 from the left and from the top.
-const SEEN={x0:-180,x1:200,u0:-95,u1:158.333},LEAN=.93
-export const onMap=(x,z,y=baseH(x,z,0))=>[(x-SEEN.x0)/(SEEN.x1-SEEN.x0),(SEEN.u1-y*cos(LEAN)+z*sin(LEAN))/(SEEN.u1-SEEN.u0)]
+// ---- the map: painted places, and where they lie in the world (atlas.js)
+export {onMap,fromMap}
 // Name, where it stands, and how far below that the name is written (share of the page).
 export const CHART=[['Frosthold',-126,-122,.08],['High Court',0,-92,-.165],['Bellwick',0,6,.06],['Saltmere',128,6,.05],['Gull Light',lighthouse.x,lighthouse.z,.055],['Harrow Farm',62,12,-.066],['Mirrormere',62,-58,.06],['Watch Hill',98,48,.03],['Glass School',50,66,.07],['Amber Pass',0,100,.0],['Newhollow',-48,24,.035],['Mothlight Wood',-88,-38,.0],['Goldleaf Lane',-84,34,.055],['The Crossing',0,-24,-.055]]
-// The other way round: which land lies under a point of the page. High ground hides
-// what is behind it, so the first ground is taken that one meets coming from the south.
-export function fromMap(X,Y){
- const x=SEEN.x0+X*(SEEN.x1-SEEN.x0),v=SEEN.u1-Y*(SEEN.u1-SEEN.u0),up=z=>baseH(x,z,0)*cos(LEAN)-z*sin(LEAN);let z=150,a=up(z);for(;z>-240;z-=2){const b=up(z-2);if(a<=v&&b>=v)return [x,z-2*(b>a?(v-a)/(b-a):0)];a=b}return [x,-v/sin(LEAN)]
-}
+const outsideVale=(x,z)=>x<-150||x>165||z<-146||z>118
 // Seen only from near by: single doors.
 const DOORS=[['Ash & Stag',10,2.5,.016],['Infirmary',-7.5,-5.2,.016],['College',7,-12,.016],['Crypt stairs',-9,-14,-.05],['The lodge',-6.8,3.8,.014],['Iva’s house',22,-1.4,.016],['Sera’s house',-24,12,.016],['Bram’s cabin',-39,-7,.016],['Corvin’s house',11,32,.016],['Hunter’s cabin',-50,-15,.016],['Autumn trail',0,43,0]]
 const SAY={'The Crossing':'The old bridge between village and crown.','Watch Hill':'From up here you see the weather an hour early.','Amber Pass':'The gate to everywhere else.','Ash & Stag':'Stew, songs, and a bed upstairs.','Infirmary':'Bandages, and no questions.','College':'Ansel knows why it glows.','Crypt stairs':'Down. Only down.','The lodge':'Una’s home, log by log.','Iva’s house':'It smells of thyme.','Sera’s house':'Nets on the line, boots at the door.','Bram’s cabin':'An axe in the block.','Corvin’s house':'Letters on every shelf.','Hunter’s cabin':'Knock before you enter.','Autumn trail':'Leaves, all the way down.'}
@@ -96,7 +89,7 @@ export class Book{
   put('journal',p=>this.today(p),p=>this.events(p));put('court',p=>this.court(p),p=>this.lawHow(p));put('people',p=>this.people(p),p=>this.annals(p));put('magic',p=>this.magicList(p),p=>this.magicHow(p));MAGIC.forEach((m,i)=>put('magic'+m[1],p=>this.spellArt(p,m,i),p=>this.spellText(p,m,i)))
   put('craft',p=>this.wood(p,0),p=>this.wood(p,2));put('craft2',p=>this.wood(p,4),p=>this.wood(p,6));for(let i=0;i<RECIPES.length;i+=2)put('recipe'+i,p=>this.recipe(p,RECIPES[i]),p=>RECIPES[i+1]?this.recipe(p,RECIPES[i+1]):this.blank(p))
   put('build',p=>this.buildHow(p),p=>this.buildList(p));put('build2',p=>this.buildFree(p),p=>this.buildSeal(p));for(let i=0;i<PLANS.length;i+=2)put('plan'+i,p=>this.plan(p,PLANS[i]),p=>PLANS[i+1]?this.plan(p,PLANS[i+1]):this.blank(p))
-  for(let i=0;i<12;i+=4)put('places',p=>this.pair(p,'places',PLACES,i,'Places'),p=>this.pair(p,'places',PLACES,i+2));put('map',p=>this.chart(p),null)
+  for(let i=0;i<12;i+=4)put('places',p=>this.pair(p,'places',PLACES,i,'Places'),p=>this.pair(p,'places',PLACES,i+2));put('map',p=>this.atlas(p),null)
   for(let i=0;i<12;i+=4)put('beasts',p=>this.pair(p,'beasts',BEASTS,i,'Beasts'),p=>this.pair(p,'beasts',BEASTS,i+2))
   put('paint',p=>this.easel(p),...this.art.map(a=>p=>this.picture(p,a)),p=>this.nextOne(p));if(L.length%2)L.push(p=>this.blank(p))
   this.mark=mark;return this.list=L
@@ -152,31 +145,36 @@ export class Book{
   const b=el('button','ink-button',n,this.w.s.zone?'Not down here':'Lay it out');b.disabled=!!this.w.s.zone;b.onclick=()=>{this.g.close();layOut(this.w,q.id)};el('p','lead',p,q.what);el('p','item',p,q.build?'Fell a tree, cut short logs, split them along the grain. Three fit on the shoulder, fourteen on a sledge.':Object.keys(q.need).map(k=>WHERE[k]).filter(Boolean).join(' '))}
  pair(p,kind,list,i,title){if(title&&!i)this.title(p,title);for(let k=i;k<i+2;k++){const [t,x]=list[k],r=el('div','plate'+(k%2?' turned':''),p);r.appendChild(drawing(kind,k));const q=el('div','',r);el('h3','',q,t);el('p','',q,x)}}
  // ---- the map
- // The sheet lies in a lens (lens.js). Round it, always in the same place: nearer,
- // further, where am I, and the way to the other map.
- table(p,wide,other,tap){
-  const both=!this.single,m=el('div','chart-frame',p);p.classList.add('map-leaf');if(both)this.right.classList.add('under-map');const c=el('div','chart'+(wide?' wide':''),m),L=this.lens=lens(m,c,{most:wide?4:5,swipe:d=>this.turn(d),tap:(u,v)=>tap(c,u,v)}),tools=el('div','map-tools',p)
-  for(const [t,name,f] of [['+','Closer',()=>L.by(1.7)],['−','Further',()=>L.by(1/1.7)],['◎','Where am I?',()=>this.here&&L.go(this.here[0],this.here[1],max(L.zoom,2.2))]]){const b=el('button','',tools,t);b.setAttribute('aria-label',name);b.onclick=()=>{f();this.g.sound.fx('tap')}}
-  const b=el('button','swap',p,other);b.onclick=()=>{this.wide=!wide;this.fill();this.g.sound.fx('page')};return c
+ // One sheet for the whole country, as far as somebody has walked it, with the Vale in its middle. It
+ // lies in a lens (lens.js). Round it, always in the same place: nearer, further, where am I.
+ table(p,tap){
+  const both=!this.single,m=el('div','chart-frame',p);p.classList.add('map-leaf');if(both)this.right.classList.add('under-map');const c=el('div','chart wide',m),L=this.lens=lens(m,c,{most:6.5,swipe:d=>this.turn(d),tap:(u,v)=>tap(c,u,v),change:()=>this.moved?.()}),tools=el('div','map-tools',p)
+  for(const [t,name,f] of [['+','Closer',()=>L.by(1.7)],['−','Further',()=>L.by(1/1.7)],['◎','Where am I?',()=>this.here&&L.go(this.here[0],this.here[1],max(L.zoom,2.6))]]){const b=el('button','',tools,t);b.setAttribute('aria-label',name);b.onclick=()=>{f();this.g.sound.fx('tap')}}
+  return c
+ }
+ // Whatever one looks at closely is painted anew, as fine as the screen can show it.
+ sharpen(c,cv,f){
+  const fine=el('canvas','sea',null),s=this.w.s;cv.after(fine);fine.hidden=true;let wait=0
+  const draw=()=>{if(!c.isConnected)return;const m=c.parentNode,[x,y,z]=this.lens.view,W=c.offsetWidth*z,H=c.offsetHeight*z,d=min(3,devicePixelRatio||1);m.classList.remove('moving');if(W*d<2150){fine.hidden=true;return}
+   const u0=clamp((-x-24)/W),u1=clamp((m.clientWidth-x+24)/W),v0=clamp((-y-24)/H),v1=clamp((m.clientHeight-y+24)/H);let w=(u1-u0)*W*d,h=(v1-v0)*H*d;const k=min(1,Math.sqrt(4.6e6/(w*h)));w=round(w*k);h=round(h*k);if(w<8||h<8)return
+   ink(fine,s,f,{u0,v0,u1,v1,w,h});Object.assign(fine.style,{inset:'auto',left:u0*100+'%',top:v0*100+'%',width:(u1-u0)*100+'%',height:(v1-v0)*100+'%'});fine.hidden=false}
+  this.moved=()=>{c.parentNode?.classList.add('moving');clearTimeout(wait);wait=setTimeout(draw,170)}
  }
  me(c,X,Y,yaw,words,far){this.here=[X,Y];const q=el('div','me'+(far?' far':''),c);q.style.left=X*100+'%';q.style.top=Y*100+'%';q.innerHTML='<svg viewBox="-20 -20 40 40"><g transform="rotate('+((PI-yaw)*180/PI)+')"><path d="M0-15 9 11 0 5-9 11z"/></g></svg>';el('span','',q,words)}
  // The first look: on an upright page the sheet is wider than the frame.
- settle(){const L=this.lens,k=this.kept;requestAnimationFrame(()=>{if(L!==this.lens)return;k&&k.wide===!!this.wide?L.set(...k.at):L.go(this.here?.[0]??.5,.5,1,true)})}
- chart(p){
-  const w=this.w,s=w.s,pl=w.p,far=!s.zone&&onChart(pl.x,pl.z).far;if(this.wide??far)return this.atlas(p);this.wide=false;this.here=null
-  const c=this.table(p,false,'Beyond the Vale',(c,u,v)=>this.ask(c,u,v)),live=el('canvas','sea',c);live.width=768;live.height=512;water(live)
-  const put=(n,x,z,d,small)=>{const [X,Y]=onMap(x,z),b=el('button','pin'+(small?' near':''),c,n),y=clamp(Y+d,.03,.97);b.style.left=X*100+'%';b.style.top=y*100+'%';b.onclick=()=>this.visit(c,n,X,y)}
-  for(const [n,x,z,d] of CHART)put(n,x,z,d);for(const [n,x,z,d] of DOORS)put(n,x,z,d,true)
-  if(s.zone===0){const q=onChart(pl.x,pl.z);this.me(c,q.x,q.y,pl.yaw,q.far?'I am further out than this':'I am here',q.far)}
-  else note(p,s.zone===1?'I am under the earth. no map for that.':'I am above this map!','red zone')
-  this.flag(c,(x,z)=>onMap(x,z));this.settle()
- }
- // The country outside, as far as somebody has walked it.
+ settle(){const L=this.lens,k=this.kept;requestAnimationFrame(()=>{if(L!==this.lens)return;k?L.set(...k.at):L.go(this.here?.[0]??.5,this.here?.[1]??.5,this.single?1.5:1.7,true)})}
  atlas(p){
-  this.wide=true;this.here=null;const w=this.w,s=w.s;let f=null;const c=this.table(p,true,'The Vale',(c,u,v)=>{const x=f.x+u*f.span,z=f.z+v*f.deep;this.mark_(c,u,v,x,z)}),cv=el('canvas','sea',c);f=frame(s,w.p,clamp((c.offsetWidth||900)/(c.offsetHeight||500),.8,3));ink(cv,s,f)
-  const pin=(n,x,z,go)=>{const [X,Y]=f.at(x,z),b=el('button','pin small',c,n);b.style.left=X*100+'%';b.style.top=Y*100+3.6+'%';b.onclick=go};for(const [n,x,z] of OLDPLACES)pin(n,x,z,()=>{this.wide=false;this.fill();this.g.sound.fx('page')})
-  for(const q of foundSites(s))pin(q.name,q.x,q.z,()=>{const [X,Y]=f.at(q.x,q.z),b=this.slip(c,X,Y,q.name,{hamlet:'A few roofs, a well, and somebody who waves.',farm:'Hay, hens and early mornings.',hut:'One chimney. One chair.',camp:'Ashes and a log to sit on.',ruin:'It was taller once.',stones:'Nobody remembers who set them up, or why.',shrine:'A small light that somebody keeps.'}[q.kind]);if(w.timber.held||w.hold)note(b,'hands full!','red');else{const g=el('button','ink-button',b,'Go there');g.onclick=()=>this.g.travel(q.x+(q.way==='west'?-q.R*.8:2),q.z+(q.way==='west'?0:q.R*.8),q.way==='west'?PI/2:PI,.02,false,q.name)}this.lens.glance(b)})
-  const [X,Y]=f.at(w.p.x,w.p.z);this.me(c,X,Y,w.p.yaw,'I am here');this.flag(c,(x,z)=>f.at(x,z));this.settle()
+  this.here=null;const w=this.w,s=w.s;let f=null;const c=this.table(p,(c,u,v)=>this.ask(c,u,v,f)),cv=el('canvas','sea',c);f=this.sheetOf=frame(s,w.p,clamp((c.offsetWidth||900)/(c.offsetHeight||500),.8,3));ink(cv,s,f);this.sharpen(c,cv,f)
+  // What moves in the Vale: glints, smoke, moths, the light on its rock.
+  const live=el('canvas','sea',c),[a,b,W,H]=f.page;live.width=1152;live.height=768;Object.assign(live.style,{inset:'auto',left:a*100+'%',top:b*100+'%',width:W*100+'%',height:H*100+'%'});water(live)
+  const put=(n,x,z,d,k,go)=>{const [X,Y0]=f.spot(x,z),b=el('button','pin '+k,c,n),Y=clamp(Y0+d*H,.02,.98);b.style.left=X*100+'%';b.style.top=Y*100+'%';b.onclick=()=>go(X,Y)}
+  const main=new Set(['Frosthold','High Court','Bellwick','Saltmere']);for(const [n,x,z,d] of CHART)put(n,x,z,d,main.has(n)?'main':'near',(X,Y)=>this.visit(c,n,X,Y));for(const [n,x,z,d] of DOORS)put(n,x,z,d,'door',(X,Y)=>this.visit(c,n,X,Y))
+  const far=(n,x,z,text,to,k='small')=>put(n,x,z,0,k+' below',(X,Y)=>{const b=this.slip(c,X,Y,n,text);if(w.s.zone)note(b,'not from here','red');else if(w.timber.held||w.hold)note(b,'hands full!','red');else{const g=el('button','ink-button',b,'Go there');g.onclick=()=>this.g.travel(...to,.02,false,n)}this.lens.glance(b)})
+  for(const q of foundSites(s))far(q.name,q.x,q.z,{hamlet:'A few roofs, a well, and somebody who waves.',farm:'Hay, hens and early mornings.',hut:'One chimney. One chair.',camp:'Ashes and a log to sit on.',ruin:'It was taller once.',stones:'Nobody remembers who set them up, or why.',shrine:'A small light that somebody keeps.'}[q.kind],[q.x+(q.way==='west'?-q.R*.8:2),q.z+(q.way==='west'?0:q.R*.8),q.way==='west'?PI/2:PI])
+  const all=census(s).towns;for(const q of villagesOf(s)){const l=(s.built||[]).filter(b=>b.village===q.id),done=l.filter(b=>b.stage>=10).length,n=all.find(t=>t[0]===q.name)?.[1]||0;far(q.name,q.x,q.z,n+(n===1?' soul lives':' people live')+' here. '+(done?done+(done===1?' house stands':' houses stand')+(l.length>done?', '+(l.length-done)+' more being built.':'.'):'The first house is being built.'),[q.x,q.z+8,PI],'small new')}
+  far('Alderwick',ACADEMY.x,ACADEMY.z,'The great school. Ask for the headmaster, and wipe your boots.',[ACADEMY.x+2,ACADEMY.z-37,0],'near');far('Saint Alder',HOSPITAL.x,HOSPITAL.z,'Beds, bandages, and people who stay up all night.',[HOSPITAL.x,HOSPITAL.z-17,0],'near')
+  if(s.zone)note(p,s.zone===1?'I am under the earth. no map for that.':'I am above this map!','red zone');else{const [X,Y]=f.spot(w.p.x,w.p.z);this.me(c,X,Y,w.p.yaw,'I am here')}
+  this.flag(c,(x,z)=>f.spot(x,z));this.settle()
  }
  // A slip of paper beside a place.
  slip(c,X,Y,title,text){c.querySelector('.slip')?.remove();const up=Y>.55,q=el('div','slip'+(up?' up':''),c);q.style.left=X*100+'%';q.style.top=Y*100+(up?-1.5:1.5)+'%';el('h3','',q,title);if(text)el('p','',q,text);this.g.sound.fx('select');return q}
@@ -185,13 +183,13 @@ export class Book{
   if(t){if(w.s.zone||w.timber.held||w.hold)note(q,w.s.zone?'not from here':'hands full!','red');else{const b=el('button','ink-button',q,'Go there');b.onclick=()=>this.g.travel(t[1],t[2],t[3],t[4],t[5],t[0])}}this.lens.glance(q)
  }
  // A tap on the open land: what is here, how far is it, and shall I mark it?
- ask(c,u,v){const [x,z]=fromMap(u,v);this.mark_(c,u,v,x,z,siteName({s:{zone:0},p:{x,z}}))}
+ ask(c,u,v,f){const [x,z]=f.from(u,v),name=outsideVale(x,z)?undefined:siteName({s:{zone:0},p:{x,z}});this.mark_(c,u,v,x,z,name)}
  mark_(c,u,v,x,z,name){
   if(c.querySelector('.slip')){c.querySelector('.slip').remove();return}
   const w=this.w,p=w.p,d=hypot(p.x-x,p.z-z),q=this.slip(c,u,v,name||'Somewhere out there',w.s.zone?null:d<6?'I am standing on it.':'About '+(d<100?round(d/5)*5:round(d/10)*10)+' steps from here.'),b=el('button','ink-button',q,'Mark this spot');b.onclick=()=>{w.s.flag={x:round(x*10)/10,z:round(z*10)/10};this.keepView();this.fill();this.g.sound.fx('select');this.g.save()};this.lens.glance(q)
  }
  flag(c,at){const f=this.w.s.flag;if(!f)return;const [X,Y]=at(f.x,f.z);if(X<0||X>1||Y<0||Y>1)return;const b=el('button','flag',c);b.setAttribute('aria-label','My mark');b.style.left=X*100+'%';b.style.top=Y*100+'%';b.innerHTML='<svg viewBox="0 0 24 30"><path d="M5 29V2" class="pole"/><path d="M5 3 21 7 5 14z"/></svg>';b.onclick=()=>{const q=this.slip(c,X,Y,'My mark',this.w.s.zone?null:'About '+round(hypot(this.w.p.x-f.x,this.w.p.z-f.z)/5)*5+' steps from here.'),k=el('button','ink-button',q,'Take it away');k.onclick=()=>{this.w.s.flag=null;this.keepView();this.fill();this.g.sound.fx('tap');this.g.save()};this.lens.glance(q)}}
- keepView(){this.kept={wide:!!this.wide,at:this.lens.view};setTimeout(()=>this.kept=null,200)}
+ keepView(){this.kept={at:this.lens.view};setTimeout(()=>this.kept=null,200)}
  // ---- pictures
  easel(p){this.title(p,'Pictures');el('p','lead',p,'What the eye loves, the hand should keep.');el('p','',p,'Choose a view and paint it. The picture stays in this book.');const b=el('button','ink-button',p,'Paint what I see');b.onclick=()=>this.g.pose();el('p','',p,this.art.length?this.art.length+(this.art.length>1?' pictures so far.':' picture so far.'):'No pictures yet.');note(p,'brushes: washed. (mostly)','foot')}
  // After the last picture there is always an empty page.
@@ -221,8 +219,8 @@ function rune(k=0){
 // Life on the map: glints on the sea, smoke over the roofs, moths, the light on
 // its rock, the falling water. All of it stands where it stands in the world.
 function water(canvas){
- const c=canvas.getContext('2d'),W=768,H=512,at=(x,z,y)=>{const [X,Y]=onMap(x,z,y);return [X*W,Y*H]},m=W/(SEEN.x1-SEEN.x0),glow=(x,y,r,color,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+color+','+a+')');g.addColorStop(1,'rgba('+color+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
- const sea=[];for(let i=0;sea.length<40&&i<400;i++){const z=-190+320*hash(i,3),x=shore(z)+7+60*hash(i,2);if(x<SEEN.x1-3)sea.push([...at(x,z,0),i])}
+ const c=canvas.getContext('2d'),W=1152,H=768,at=(x,z,y)=>{const [X,Y]=onMap(x,z,y);return [X*W,Y*H]},m=W/380,glow=(x,y,r,color,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+color+','+a+')');g.addColorStop(1,'rgba('+color+',0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+ const sea=[];for(let i=0;sea.length<40&&i<400;i++){const z=-190+320*hash(i,3),x=shore(z)+7+60*hash(i,2);if(x<197)sea.push([...at(x,z,0),i])}
  const smoke=[[-126,-128,4],[-4,-2,3],[10,3,3],[126,0,3],[56,4,2]].map(([x,z,n])=>[...at(x,z,baseH(x,z,0)+8),n]),moths=Array.from({length:14},(_,i)=>at(-112+56*hash(i,5),-14+44*hash(i,6),16)),lamp=at(lighthouse.x,lighthouse.z,baseH(lighthouse.x,lighthouse.z,0)+14.7),fall=[at(21.4,-61.9,33),at(21.4,-61.9,14.4)]
  let last=0;const step=now=>{if(!canvas.isConnected)return;requestAnimationFrame(step);if(now-last<50)return;last=now;const t=now/1000;c.clearRect(0,0,W,H);c.lineWidth=1.2;c.lineCap='round'
   for(const [x,y,i] of sea){const u=(t*.16+hash(i,1))%1;c.strokeStyle='rgba(255,255,255,'+.6*sin(u*PI)+')';c.beginPath();c.arc(x-8*u,y+3*sin(t+i),3+3*hash(i,4),PI*1.15,PI*1.85);c.stroke()}

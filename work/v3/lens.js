@@ -4,7 +4,7 @@ import {min,max,clamp,hypot} from './core'
 // style.css). Without anything to move, a stroke of the finger turns the page.
 export function lens(frame,sheet,{most=5,swipe,tap,change}={}){
  let z=1,x=0,y=0,moved=0,wide=0,last=0,lastAt=null,glide=null,from=null;const on=new Map(),room=()=>[frame.clientWidth,frame.clientHeight,sheet.offsetWidth,sheet.offsetHeight]
- const set=(X,Y,Z=z)=>{const [w,h,W,H]=room();z=clamp(Z,1,most);x=W*z<=w?(w-W*z)/2:clamp(X,w-W*z,0);y=H*z<=h?(h-H*z)/2:clamp(Y,h-H*z,0);sheet.style.transform=`translate(${x}px,${y}px) scale(${z})`;sheet.style.setProperty('--z',z);frame.classList.toggle('close',z>1.7);change?.(z)}
+ const set=(X,Y,Z=z)=>{const [w,h,W,H]=room();z=clamp(Z,1,most);x=W*z<=w?(w-W*z)/2:clamp(X,w-W*z,0);y=H*z<=h?(h-H*z)/2:clamp(Y,h-H*z,0);sheet.style.transform=`translate(${x}px,${y}px) scale(${z})`;sheet.style.setProperty('--z',z);frame.classList.toggle('close',z>1.55);frame.classList.toggle('closest',z>3.4);change?.(z)}
  const zoom=(Z,cx,cy)=>{Z=clamp(Z,1,most);const k=Z/z;set(cx-(cx-x)*k,cy-(cy-y)*k,Z)},loose=()=>{const [w,h,W,H]=room();return W*z>w+2||H*z>h+2}
  // Softly to a place on the sheet (0 to 1), into the middle of the frame.
  const go=(u,v,Z=z,quick=false)=>{cancelAnimationFrame(glide);const [w,h,W,H]=room(),X=w/2-u*W*Z,Y=h/2-v*H*Z;if(quick||matchMedia('(prefers-reduced-motion: reduce)').matches)return set(X,Y,Z);const a=[x,y,z],t0=performance.now(),step=now=>{const t=clamp((now-t0)/320),k=t*t*(3-2*t),q=a[2]+(Z-a[2])*k;set(a[0]+(X-a[0])*k,a[1]+(Y-a[1])*k,q);if(t<1&&frame.isConnected)glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)}

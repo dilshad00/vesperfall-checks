@@ -36,6 +36,7 @@ import {returnedMind,emmetDay} from './reckoning'
 import {hurtBeast} from './fauna'
 import {aloft as skyborne} from './broom'
 import {paceOf,maimMind} from './maim'
+import {ailMind,raiderMind,slainBy} from './population'
 
 const roles=[
  ['orr','Orr','forester',-4.75,11.255,0,0],
@@ -179,7 +180,7 @@ function hit(w,a){
   if(!other)return
   if(!clearStrike(w,a,other))return
   if(tag=='cast')w.castAt(a,other)
-  else if(dist(a,other)<1.93)w.damage(other,a.undead?a.undead.kind==='thrall'?19:14:watchman(a)?21:a.role==='bandit'?12:13,a.undead?'blow':a.role,false,null,null,a)
+  else if(dist(a,other)<1.93){w.damage(other,a.undead?a.undead.kind==='thrall'?19:14:watchman(a)?21:a.raider?other===w.p?14:34:a.role==='bandit'?12:13,a.undead?'blow':a.role,false,null,null,a);if(a.raider&&other!==w.p)slainBy(w,a,other)}
  }
 }
 function finish(w,a){
@@ -622,6 +623,8 @@ function think(w,a,dt){
   finish(w,a)
  }
  a.action='idle'
+ if(a.raider){raiderMind(w,a,dt,motion,defend);return}
+ if(a.ail&&ailMind(w,a,dt,motion))return
  const watch=watchman(a)
  if((watch||job=='wolf'||job=='wraith'||job==='bandit')&&w.s.zone===p.zone){
    // Robbers lie low by day unless someone walks into their camp.
@@ -630,6 +633,7 @@ function think(w,a,dt){
      defend(w,a,dt,p);return
    }
    if(watch&&w.s.law&&w.s.alarm?.end>t){motion(w,a,dt,w.s.alarm,'Responding to a witness',1.6,3.06);return}
+   if(watch&&w.s.raid&&!w.s.law){const r=w.folk.filter(b=>b.raider&&b.hp>0&&dist(a,b)<95).sort((x,y)=>dist(a,x)-dist(a,y))[0];if(r){defend(w,a,dt,r);return}}
    if(watch&&!w.s.law){
     let wolf=w.folk.find(b=>(b.role=='wolf'||b.role==='bandit'||b.undead&&!b.undead.seek)&&b.hp>0&&dist(a,b)<13)
     if(wolf){defend(w,a,dt,wolf);return}

@@ -30,6 +30,7 @@ import {Prepare} from './prepare'
 import {moodOf,SAGAS} from './moods'
 import {holdsOn} from './hurl'
 import {Marks} from './marks'
+import {Recorder} from './recorder'
 const read=(key,d=null)=>{try{return JSON.parse(localStorage.getItem(key))??d}catch{return d}}
 const write=(key,str)=>{try{localStorage.setItem(key,str);return true}catch{return false}}
 const text=(key,value)=>{let e=ui(key);if(e.textContent!==value)e.textContent=value}
@@ -62,7 +63,7 @@ class Game{
  }
  async initialize(){
    await this.r.decoded;icons()
-   this.input=new Controls(this);this.pages=new Pages(this);this.wheel=new Wheel(this);this.choosing=new Choosing(this)
+   this.input=new Controls(this);this.pages=new Pages(this);this.wheel=new Wheel(this);this.choosing=new Choosing(this);this.recorder=new Recorder(this)
    this.bind()
    this.hooks={
     interact:t=>t.type==='home'?this.open('store',{o:t.obj}):this.open('interact',t),
@@ -408,7 +409,7 @@ class Game{
    }
    if(this.easel)w.p.posing=true;const settle=this.mode==='play'&&!w.halt?between(w,w.lead):null
    // The eye of the painter: the view inside the frame is drawn once more, large and rich.
-   try{drawWorld(w,r,view,this.night);if(this.wantPicture){const f=this.wantPicture,q=r.canvas,W=q.width,H=q.height;this.wantPicture=null;const s=r.sitting(1440,900,Math.min(W/16,H/10)*9.4/H,()=>drawWorld(w,r,view,this.night));drawWorld(w,r,view,this.night);f(s)}this.marks?.update(w,r,this.mode==='play'&&!this.panel&&!w.p.posing&&this.opts.marks!==false)}finally{settle?.()}
+   try{drawWorld(w,r,view,this.night);if(this.wantPicture){const f=this.wantPicture,q=r.canvas,W=q.width,H=q.height;this.wantPicture=null;const s=r.sitting(1440,900,Math.min(W/16,H/10)*9.4/H,()=>drawWorld(w,r,view,this.night));drawWorld(w,r,view,this.night);f(s)}this.marks?.update(w,r,this.mode==='play'&&!this.panel&&!w.p.posing&&this.opts.marks!==false);this.recorder?.frame()}finally{settle?.()}
    if(!this.panel&&this.mode!=='home')this.sound.update(isAbove(w)?{position:w.p.eye,matrixWorld:r.cam.matrixWorld}:r.cam,w.s.zone,this.night,r.air.rain*(r.enclosed?.35:1),w.p.broom?clamp(w.p.broom.speed/25):0,{...scene(w,r),ray:w.beam?.a?{a:w.beam.a,b:w.beam.b,hit:w.beam.end}:null})
  }
  adaptive(dt){
@@ -418,6 +419,8 @@ class Game{
    let r=this.r
    // The picture keeps the quality the player chose. Nothing here may change it.
    if(this.w)this.w.heavy=this.fps<24
+   // How long the picture has been too slow while the script, not the graphics chip, holds it up (population.js).
+   if(this.w&&this.mode==='play'&&!this.panel){const cap=this.opts.limit===30?30:60,late=this.fps<cap*.8&&(this.stepMs||0)+(this.drawMs||0)>560/cap;this.w.strain=late?min(60,(this.w.strain||0)+1.45):max(0,(this.w.strain||0)-2.9)}
    if(this.opts.stats)text('perf',round(this.fps)+' fps · '+r.canvas.width+'×'+r.canvas.height+' · '+r.calls+' draws · game '+(this.stepMs||0).toFixed(1)+' · drawing '+(this.drawMs||0).toFixed(1)+' · chip '+(r.chip==null?'?':r.chip.toFixed(1))+' ms')
  }
  frame(now){
@@ -445,7 +448,7 @@ class Game{
         if(diff>0&&diff<10)this.adaptive(diff)
       }
       const t=performance.now();if(this.prepare&&!this.prepare.done)this.ahead();try{this.render()}finally{pictureDone()}this.drawMs=(this.drawMs||0)*.95+(performance.now()-t)*.05
-    }else if(paused)this.last=now
+    }else if(paused){this.last=now;if(this.recorder?.on)this.recorder.frame()}
     requestAnimationFrame(t=>this.frame(t))
     this.faults=0
    }catch(error){

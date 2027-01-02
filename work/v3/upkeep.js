@@ -26,7 +26,9 @@ export function onWay(x,z,m=0){
 const atDoor=(w,x,z)=>(w.doors||[]).some(d=>!d.room.fallen&&hypot(d.c.x-x,d.c.z-z)<1.5)
 const blocked=(w,x,z)=>onWay(x,z)||atDoor(w,x,z)
 const logInWay=(w,b)=>{for(let k=-4;k<=4;k++)if(onWay(b.c.x+b.axis.x*b.len*k/8,b.c.z+b.axis.z*b.len*k/8,.1))return true;return false}
-const litter=(w,b)=>b.sleep&&b.moved&&!b.hung&&!b.fire&&b!==w.hold?.b&&!b.claimed&&b.spec.carcass==null&&(b.spec.scrap?b.spec.mass>.25&&!(b.from&&w.s.ruins?.['0'+b.from]?.lost?.length):b.id[0]!=='x'&&!b.room)&&blocked(w,b.c.x,b.c.z)
+const litter=(w,b)=>b.sleep&&b.moved&&!b.hung&&!b.fire&&b!==w.hold?.b&&!b.claimed&&b.spec.carcass==null&&(b.spec.scrap?b.spec.mass>.25&&!(b.from&&w.s.ruins?.['0'+b.from]?.lost?.length):b.id[0]!=='x'&&!b.room)&&(blocked(w,b.c.x,b.c.z)||wreck(w,b))
+// What an explosion or a fall has strewn about near houses is cleared too, once it has lain for a while.
+const wreck=(w,b)=>!!b.spec.scrap&&b.broke!=null&&w.s.time-b.broke>75&&!b.claimed&&(w.town.rooms.some(o=>hypot(o.mid.x-b.c.x,o.mid.z-b.c.z)<(o.radius||4)+15)||(w.s.villages||[]).some(q=>hypot(q.x-b.c.x,q.z-b.c.z)<30))
 const stranded=w=>{const D=w.s.deluge,r=D?.raft;return r&&r.built>=1&&D.stage<1&&(w.flood?.depth?.(r.x,r.z)||0)<.12?r:null}
 // How much of a patch of ground is dug away or heaped up so far that it is in the way.
 function wound(w,c){
@@ -66,7 +68,7 @@ export function stepUpkeep(w){
  s.upkeepWork=min(24,(s.upkeepWork||0)+(gap>.6?light(now-gap,now):day?gap:0));for(const [k,q] of Object.entries(all)){if(s.upkeepWork<.5)break;const far=hypot(q.x-w.p.x,q.z-w.p.z)>NEAR;if(!far&&gap<=.6||!ripe(w,q)||w.folk.some(a=>a.chore===k))continue;s.upkeepWork-=.5;atOnce(w,k,q)}
  if(!day||w.number%60)return
  for(const [k,q] of Object.entries(all)){
-  if(!ripe(w,q)||hypot(q.x-w.p.x,q.z-w.p.z)>NEAR||w.folk.filter(a=>a.chore).length>=4)continue
+  if(!ripe(w,q)||hypot(q.x-w.p.x,q.z-w.p.z)>NEAR||w.folk.filter(a=>a.chore).length>=(w.loose?.bodies.length>220?7:4))continue
   const gang=w.folk.filter(a=>a.chore===k).length;if(gang>=(q.kind==='raft'||q.trips>5?2:1))continue
   const a=w.folk.filter(a=>able(w,a,q)&&dist(a,q)<(q.kind==='blood'?40:75)).sort((x,y)=>dist(x,q)-(fit[q.kind].has(x.role)?30:0)-dist(y,q)+(fit[q.kind].has(y.role)?30:0))[0]
   if(!a)continue;a.chore=k;a.job={kind:'chore',step:'go'};a.route=[]
@@ -133,7 +135,7 @@ export function upkeepWork(w,a,dt,walk,begin){
   const b=heap(w,q).sort((x,y)=>dist(x.c,a)-dist(y.c,a))[0]
   if(j.step==='bring'){if(!walk(w,a,dt,j.to??=store(w,a),'Clearing the road',.9,1.4,'plank'))return true;j.to=null;next('go');return true}
   if(!b)return done();if(!walk(w,a,dt,b.c,'Clearing the road',.75+min(.8,b.rad*.5),1.5))return true
-  face(b.c.x,b.c.z);a.action='kneel';a.task='Picking up '+b.spec.title.toLowerCase();j.t||=t;if(t-j.t>.8){for(const e of [b,...heap(w,q).filter(e=>e!==b&&e.spec.scrap&&dist(e.c,b.c)<1.5).slice(0,3)])clearOne(w,e);w.fx('thump',b.c,2);next('bring')}return true
+  face(b.c.x,b.c.z);a.action='kneel';a.task='Picking up '+b.spec.title.toLowerCase();j.t||=t;if(t-j.t>.8){for(const e of [b,...heap(w,q).filter(e=>e!==b&&e.spec.scrap&&dist(e.c,b.c)<2.3).slice(0,7)])clearOne(w,e);w.fx('thump',b.c,2);next('bring')}return true
  }
  // Down on the knees with a wet cloth, patch after patch, until the ground is clean.
  if(q.kind==='blood'){

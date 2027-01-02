@@ -23,6 +23,8 @@ export function stackAt(w,o){
  let best=null;for(let k=0;k<28&&!best;k++){const a=k*2.4+.7,r=min(o.radius,9)*.72+2+.12*k,x=o.mid.x+sin(a)*r,z=o.mid.z+cos(a)*r;if(w.space.free(x,z,.8)&&abs(w.land.floor(x,z)-w.land.floor(o.mid.x,o.mid.z))<1.6)best=v(x,w.land.floor(x,z),z)}
  return o.stackAt=best||v(o.mid.x+o.radius,w.land.floor(o.mid.x+o.radius,o.mid.z),o.mid.z)
 }
+// Whoever lives there, or had it built, is the first to take hold.
+export const ownersOf=(s,id)=>new Set([...s.actors.filter(a=>a.hp>0&&a.house===id).map(a=>a.id),...(s.built||[]).filter(b=>b.id===id).map(b=>b.owner),...(s.estates?.[id]?.owner?[s.estates[id].owner]:[])])
 export function stepMend(w){
  const s=w.s;if(s.zone||w.p.away)return
  const now=gameHours(s),h=hour(s),day=h>DAY[0]&&h<DAY[1],gap=now-(s.mendAt??now);s.mendAt=now
@@ -38,10 +40,10 @@ export function stepMend(w){
    if(!s.ruins[k])continue
   }
   if(far||!day||w.s.time-(o.brokeAt||0)<18||!quiet(w,o))continue
-  const town=yardOf(o),gang=w.folk.filter(a=>a.mend===o.id).length,want=q.lost.length>60?GANG+1:q.lost.length>8?GANG:1
+  const town=yardOf(o),gang=w.folk.filter(a=>a.mend===o.id).length,mess=w.loose?w.loose.bodies.reduce((n,b)=>n+(usable(w,b,o)?1:0),0):0,want=(q.lost.length>60?GANG+1:q.lost.length>8?GANG:1)+(mess>40?2:mess>14?1:0),own=ownersOf(s,o.id)
   if(gang<want){
-   const a=w.folk.filter(a=>!a.mend&&!a.chore&&!a.abed&&a.hp>60&&person(a)&&!isChild(s,a)&&!skip.has(a.role)&&!a.duty&&!a.reunion&&!a.infant&&!(a.scared>s.time)&&!a.actionLocked&&!a.carry&&!a.dish&&a.seat<0&&!(a.perch>0)&&(townOf(a)===town||dist(a,o.mid)<30)).sort((x,y)=>dist(x,o.mid)-(skilled.has(x.role)?25:0)-dist(y,o.mid)+(skilled.has(y.role)?25:0))[0]
-   if(a){a.mend=o.id;a.job={kind:'mend',step:'choose'};if(!q.told&&dist(a,w.p)<14&&!w.silent){q.told=true;w.say(a.name+': “Well, it will not stand up by itself. Who has a hammer?”',3.6)}}
+   const a=w.folk.filter(a=>!a.mend&&!a.chore&&!a.abed&&a.hp>60&&person(a)&&!isChild(s,a)&&!skip.has(a.role)&&!a.duty&&!a.reunion&&!a.infant&&!(a.scared>s.time)&&!a.actionLocked&&!a.carry&&!a.dish&&a.seat<0&&!(a.perch>0)&&(townOf(a)===town||dist(a,o.mid)<30)).sort((x,y)=>dist(x,o.mid)-(own.has(x.id)?200:skilled.has(x.role)?25:0)-dist(y,o.mid)+(own.has(y.id)?200:skilled.has(y.role)?25:0))[0]
+   if(a){a.mend=o.id;a.job={kind:'mend',step:'choose'};if(!q.told&&dist(a,w.p)<14&&!w.silent){q.told=true;w.say(a.name+(own.has(a.id)?': “My house! Help me clear this, then we build it up again.”':': “Well, it will not stand up by itself. Who has a hammer?”'),3.6)}}
   }
  }
 }
@@ -56,8 +58,10 @@ export function mendWork(w,a,dt,walk,begin){
  const next=step=>{j.step=step;j.since=t;j.t=0}
  if(j.step==='choose'){
   a.perch=0;a.action='idle'
+  const mess=w.loose.bodies.reduce((n,b)=>n+(usable(w,b,o)?1:0),0)
   const n=w.folk.indexOf(a),carriers=w.folk.filter(b=>b.mend===o.id&&b!==a&&b.job?.step!=='build').length
-  if(q.pile>=1&&(carriers||q.pile>3)){j.cell=restore(w,o,true,(n%3));if(j.cell){j.spot=spotFor(w,o,j.cell);next('build');return true}}
+  // First the rubble goes, then the wall comes back.
+  if(q.pile>=1&&(carriers||q.pile>3)&&(mess<8||n%4===0&&q.pile>6)){j.cell=restore(w,o,true,(n%3));if(j.cell){j.spot=spotFor(w,o,j.cell);next('build');return true}}
   const b=w.loose.bodies.filter(b=>usable(w,b,o)).sort((x,y)=>dist(x.c,a)-dist(y.c,a))[0]
   if(b){b.claimed=a.id;j.body=b;next('fetch');return true}
   // What is left lies under the heap. About half of a house can be used again.
@@ -69,7 +73,7 @@ export function mendWork(w,a,dt,walk,begin){
  if(j.step==='fetch'){
   const b=j.body;if(!b||b.gone||w.hold?.b===b){j.body=null;next('choose');return true}
   if(!walk(w,a,dt,b.c,'Gathering the pieces',.75+min(.8,b.rad*.5),1.6)){return true}
-  face(b.c.x,b.c.z);a.action='kneel';a.task='Picking up '+b.spec.title.toLowerCase();j.t||=t;if(t-j.t>.9){j.gain=b.spec.cells?1+b.spec.cells.length:.8;for(const e of w.loose.bodies.filter(e=>e!==b&&usable(w,e,o)&&!e.spec.cells&&dist(e.c,b.c)<1.6).slice(0,2)){j.gain+=.8;w.loose.remove(e)}w.fx('thump',b.c,3);w.loose.remove(b);j.body=null;next('carry')}return true
+  face(b.c.x,b.c.z);a.action='kneel';a.task='Picking up '+b.spec.title.toLowerCase();j.t||=t;if(t-j.t>.9){j.gain=b.spec.cells?1+b.spec.cells.length:.8;for(const e of w.loose.bodies.filter(e=>e!==b&&usable(w,e,o)&&(!e.spec.cells||e.spec.mass<45)&&dist(e.c,b.c)<2.3).sort((x,y)=>dist(x.c,b.c)-dist(y.c,b.c)).slice(0,6)){j.gain+=e.spec.cells?1+e.spec.cells.length:.8;w.loose.remove(e)}w.fx('thump',b.c,3);w.loose.remove(b);j.body=null;next('carry')}return true
  }
  if(j.step==='rake'){
   if(!walk(w,a,dt,v(j.at.x,0,j.at.z),'Going to the heap',1.5,1.5))return true

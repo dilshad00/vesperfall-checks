@@ -56,6 +56,8 @@ export function stepKin(w){
  for(const c of pairsOf(s)){
   const pair=c.map(id=>get(s,id)),[x,y]=pair;if(!x||!y||x.hp<=0||y.hp<=0||x.undead||y.undead||c[0]==='hask'&&!s.wed)continue
   const mother=looks[x.role]?.female?x:y,father=mother===x?y:x;if(!looks[mother.role]?.female||yearsOf(s,mother)>46&&!mother.due)continue
+  // Where there are too many already, nobody is expected for a while (population.js).
+  if(!mother.due&&s.calm>now)continue
   if(mother.due){if(now>=mother.due)birth(w,mother,father);continue}
   const v0=mother.village||null,small=s.actors.filter(a=>a.born!=null&&!a.far&&(a.village||null)===v0&&a.hp>0&&isChild(s,a)),own=small.filter(a=>a.parents.includes(mother.id))
   const due=s.actors.filter(a=>a.due).length

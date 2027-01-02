@@ -11,6 +11,7 @@ import {debtGoal,huntGoal,raisedNow} from './reckoning'
 import {clockText,dayPart,forecast} from './days'
 import {cheat,set as setCheat,switches,skies,hours,flows,paces,skyText,skyNow,hourNow,deeds} from './cheats'
 import {lodgeSteps,pass,village,glade,half} from './layout'
+import {filmPage,canRecord} from './recorder'
 import {MOODS,SAY as MOOD_SAY,SAGAS,SAGA_SAY} from './moods'
 export const trips=[
  ['Amber Pass',...pass,PI,.036,true],['Autumn trail',0,43,PI,.016,true],['Bellwick',...village,PI,.051,false],['The lodge',-2.11,8.68,-2.46,.143,false],
@@ -58,6 +59,7 @@ export class Pages{
      let grid=this.grid()
      for(let [name,label,icon] of [['gear','Inventory','pack'],['journal','Your book','journal'],['travel','Travel','compass'],['settings','Settings','settings'],['cheats','Cheats','time'],['help','Controls','use']])button(label,open(name),icon,grid)
      button('Village life',()=>g.watch(),'eye',grid)
+    if(canRecord()){button(g.recorder?.on?'Stop recording':'Record without buttons',()=>{g.close();g.recorder.toggle()},'play',grid);if(g.recorder?.film&&!g.recorder.on)button('Your last film',open('film'),'eye',grid)}
      button('New game',open('reset'),'restart',grid)
      button('Save & return to title',()=>g.home(),'home')
      this.small(g.failedSave?'This browser blocked storage. Keep this page open to keep playing.':'Your journey saves here automatically.')
@@ -78,6 +80,7 @@ export class Pages{
     }
     break
    }
+   case 'film':filmPage(this);break
    case 'gear':showBag(this,arg);break
    case 'shop':showShop(this,arg);break
    case 'store':ui('panel').dataset.page=ui('shade').dataset.page=document.body.dataset.panel='shop';showStore(this,arg);break

@@ -34,6 +34,7 @@ export const looks={
  lad:{skin:0xefb48e,hair:0xc2703a,eyes:0x4f8a7a,tunic:0x7f9a5a,vest:0x5a4632,trouser:0x5a5348,build:.9,seed:151,style:'curly',jaw:.92,freckles:1},
  brewer:{skin:0xe8ab84,hair:0xb8b0a8,eyes:0x5a6f8a,tunic:0x8a5a72,vest:0x3f3a56,trouser:0x4a3f60,female:1,build:0.888,seed:163,style:'bun',age:1,apron:0xe0d4b8},
  soldier:{skin:0xd09a78,hair:0x5a3a26,eyes:0x587089,tunic:0x7a2f2c,vest:0x5a4a48,trouser:0x3f3a3c,stubble:1,build:1.05,seed:91,style:'short',jaw:1.04,helm:1,plate:1},
+ soldierkarth:{skin:0xc08a68,hair:0x1f1916,eyes:0x5a5f66,tunic:0x1f1d24,vest:0x5c1218,trouser:0x17161b,beard:'full',build:1.08,seed:97,style:'short',jaw:1.1,brow:1.15,helm:1,plate:1},
  bandit:{skin:0xb98362,hair:0x2a201c,eyes:0x6a6a44,tunic:0x4a4336,vest:0x3a2b22,trouser:0x35302b,beard:'short',build:1.04,seed:63,style:'fringe',hood:0x34382e,nose:1.1,jaw:1.06,rogue:1},
  merchant:{skin:0xc58a63,hair:0x3a2a22,eyes:0x4f6a4a,tunic:0x2f6b5c,vest:0x8a5a24,trouser:0x4a3a30,beard:'full',build:1.1,seed:83,style:'curly',fur:1},
  lady:{skin:0xf0c0a0,hair:0x5a2a1c,eyes:0x5a7a5c,tunic:0x7d2a4c,vest:0xb08a4a,trouser:0x6a2444,female:1,build:0.822,seed:37,style:'bun',fine:1},
@@ -474,6 +475,7 @@ export function garbed(role,garb){
 // with grey and with white hair.
 const mixed=(a,b,k)=>[16,8,0].reduce((q,s)=>q|Math.round((a>>s&255)*(1-k)+(b>>s&255)*k)<<s,0)
 export function faceKey(a){
+ if(a.raider)return 'soldierkarth'
  let key=a.role
  if(a.face&&looks[a.role]){key=a.role+'%'+a.face;if(!looks[key]){const s=looks[a.role],n=a.face,r=rng(n*811+17),o=crowd['far'+((s.female?40:10)+n*7%30)];r();looks[key]={...s,seed:3000+n*13,skin:o.skin,hair:o.hair,eyes:o.eyes,style:s.helm||s.hood?s.style:o.style,locks:o.locks,beard:s.female?undefined:r()<.55?['short','full','long'][n%3]:undefined,stubble:!s.female,age:0,jaw:o.jaw,nose:o.nose,face:o.face,shape:r()<.4?o.shape:s.shape,freckles:0}}}
  // Somebody who took over a place wears its clothes, with the face that always was his.

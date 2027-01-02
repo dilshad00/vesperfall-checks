@@ -69,7 +69,7 @@ export function stepGrowth(w){
  for(const a of w.folk)if(a.calling&&!a.far&&!a.trade&&a.house&&!posts[a.id]&&w.town.doors[a.house]&&!isChild(s,a)){const b=(s.built||[]).find(b=>b.id===a.house)||{id:a.house,x:a.home.x,z:a.home.z,angle:0},q=V.find(q=>q.id===a.village)||{x:b.x,z:b.z};const l=workOf(w,{id:'-',x:q.x,z:q.z,seed:.4,i:1,j:1},b,a);if(l.length)posts[a.id]=l}
  G_houses(w,s)
  if(s.cheats?.haste&&s.growAt-now>6)s.growAt=now+6
- s.growAt??=now+16;if(now<s.growAt||h<8||h>17)return
+ s.growAt??=now+16;if(now<s.growAt||h<8||h>17||s.calm>now)return
  s.growAt=now+30+16*hash(floor(now),3)
  const folk=living(s).filter(a=>!a.village).length,open=V.find(q=>builtBy(s,q.id).length<FULL&&builtBy(s,q.id).every(b=>b.stage>=STAGES)),old=builtBy(s,null).length,idle=(s.built||[]).filter(b=>b.stage<STAGES).length<3;if(!idle)return
  if(open){const [a]=family(w,{x:open.x+2,z:open.z+2},open.id);if(raiseHouse(w,a,open,10,26,open.id))tell(w,a.name+' has come to '+open.name+' with the family, and is building a house.');return}
