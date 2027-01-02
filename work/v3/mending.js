@@ -6,6 +6,7 @@ import {gameHours} from './decay'
 import {hour} from './days'
 import {HEARTS} from './graveyard'
 import {person,isChild,townOf} from './kin'
+import {interrupt} from './citizens'
 // Neighbours put a broken building together again. They pick up what lies about,
 // dig the rest out of the heap, cut new timber or stone for what is past use, and
 // set piece after piece where it belongs, from the ground up. What happens while
@@ -40,9 +41,12 @@ export function stepMend(w){
    if(!s.ruins[k])continue
   }
   if(far||!day||w.s.time-(o.brokeAt||0)<18||!quiet(w,o))continue
-  const town=yardOf(o),gang=w.folk.filter(a=>a.mend===o.id).length,mess=w.loose?w.loose.bodies.reduce((n,b)=>n+(usable(w,b,o)?1:0),0):0,want=(q.lost.length>60?GANG+1:q.lost.length>8?GANG:1)+(mess>40?2:mess>14?1:0),own=ownersOf(s,o.id)
+  const town=yardOf(o),gang=w.folk.filter(a=>a.mend===o.id).length,mess=w.loose?w.loose.bodies.reduce((n,b)=>n+(usable(w,b,o)?1:0),0):0,want=(q.lost.length>60?GANG+1:q.lost.length>8?GANG:1)+(mess>100?4:mess>40?2:mess>14?1:0),own=ownersOf(s,o.id)
   if(gang<want){
-   const a=w.folk.filter(a=>!a.mend&&!a.chore&&!a.abed&&a.hp>60&&person(a)&&!isChild(s,a)&&!skip.has(a.role)&&!a.duty&&!a.reunion&&!a.infant&&!(a.scared>s.time)&&!a.actionLocked&&!a.carry&&!a.dish&&a.seat<0&&!(a.perch>0)&&(townOf(a)===town||dist(a,o.mid)<30)).sort((x,y)=>dist(x,o.mid)-(own.has(x.id)?200:skilled.has(x.role)?25:0)-dist(y,o.mid)+(own.has(y.id)?200:skilled.has(y.role)?25:0))[0]
+   // The owner leaves whatever he is doing, wherever in the country he is working.
+   const lord=w.folk.find(a=>own.has(a.id)&&!a.mend&&!a.abed&&a.hp>60&&!isChild(s,a)&&!a.infant&&!a.duty&&!a.law&&!a.bound&&!a.tied&&!a.office&&!a.patient&&!a.tumble&&!a.fall&&!a.ail&&!(a.scared>s.time)&&!['king','lady','healer'].includes(a.role)&&dist(a,o.mid)<150)
+   if(lord){if(lord.actionLocked||lord.carry||lord.dish||lord.seat>=0)interrupt(w,lord);lord.chore=null}
+   const a=lord||w.folk.filter(a=>!a.mend&&!a.chore&&!a.abed&&a.hp>60&&person(a)&&!isChild(s,a)&&!skip.has(a.role)&&!a.duty&&!a.reunion&&!a.infant&&!(a.scared>s.time)&&!a.actionLocked&&!a.carry&&!a.dish&&a.seat<0&&!(a.perch>0)&&(townOf(a)===town||dist(a,o.mid)<30)).sort((x,y)=>dist(x,o.mid)-(own.has(x.id)?200:skilled.has(x.role)?25:0)-dist(y,o.mid)+(own.has(y.id)?200:skilled.has(y.role)?25:0))[0]
    if(a){a.mend=o.id;a.job={kind:'mend',step:'choose'};if(!q.told&&dist(a,w.p)<14&&!w.silent){q.told=true;w.say(a.name+(own.has(a.id)?': “My house! Help me clear this, then we build it up again.”':': “Well, it will not stand up by itself. Who has a hammer?”'),3.6)}}
   }
  }
@@ -73,7 +77,7 @@ export function mendWork(w,a,dt,walk,begin){
  if(j.step==='fetch'){
   const b=j.body;if(!b||b.gone||w.hold?.b===b){j.body=null;next('choose');return true}
   if(!walk(w,a,dt,b.c,'Gathering the pieces',.75+min(.8,b.rad*.5),1.6)){return true}
-  face(b.c.x,b.c.z);a.action='kneel';a.task='Picking up '+b.spec.title.toLowerCase();j.t||=t;if(t-j.t>.9){j.gain=b.spec.cells?1+b.spec.cells.length:.8;for(const e of w.loose.bodies.filter(e=>e!==b&&usable(w,e,o)&&(!e.spec.cells||e.spec.mass<45)&&dist(e.c,b.c)<2.3).sort((x,y)=>dist(x.c,b.c)-dist(y.c,b.c)).slice(0,6)){j.gain+=e.spec.cells?1+e.spec.cells.length:.8;w.loose.remove(e)}w.fx('thump',b.c,3);w.loose.remove(b);j.body=null;next('carry')}return true
+  face(b.c.x,b.c.z);a.action='kneel';a.task='Picking up '+b.spec.title.toLowerCase();j.t||=t;if(t-j.t>.9){j.gain=b.spec.cells?1+b.spec.cells.length:.8;for(const e of w.loose.bodies.filter(e=>e!==b&&usable(w,e,o)&&(!e.spec.cells||e.spec.mass<160)&&dist(e.c,b.c)<2.8).sort((x,y)=>dist(x.c,b.c)-dist(y.c,b.c)).slice(0,9)){j.gain+=e.spec.cells?1+e.spec.cells.length:.8;w.loose.remove(e)}w.fx('thump',b.c,3);w.loose.remove(b);j.body=null;next('carry')}return true
  }
  if(j.step==='rake'){
   if(!walk(w,a,dt,v(j.at.x,0,j.at.z),'Going to the heap',1.5,1.5))return true

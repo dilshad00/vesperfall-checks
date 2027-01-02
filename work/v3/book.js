@@ -148,10 +148,12 @@ export class Book{
  // One sheet for the whole country, as far as somebody has walked it, with the Vale in its middle. It
  // lies in a lens (lens.js). Round it, always in the same place: nearer, further, where am I.
  table(p,tap){
-  const both=!this.single,m=el('div','chart-frame',p);p.classList.add('map-leaf');if(both)this.right.classList.add('under-map');const c=el('div','chart wide',m),L=this.lens=lens(m,c,{most:6.5,swipe:d=>this.turn(d),tap:(u,v)=>tap(c,u,v),change:()=>this.moved?.()}),tools=el('div','map-tools',p)
-  for(const [t,name,f] of [['+','Closer',()=>L.by(1.7)],['−','Further',()=>L.by(1/1.7)],['◎','Where am I?',()=>this.here&&L.go(this.here[0],this.here[1],max(L.zoom,2.6))]]){const b=el('button','',tools,t);b.setAttribute('aria-label',name);b.onclick=()=>{f();this.g.sound.fx('tap')}}
+  const both=!this.single,m=el('div','chart-frame',p);p.classList.add('map-leaf');if(both)this.right.classList.add('under-map');const c=el('div','chart wide',m),L=this.lens=lens(m,c,{most:()=>max(4,this.near(6)),swipe:d=>this.turn(d),tap:(u,v)=>tap(c,u,v),change:z=>{const k=z/this.near(1);m.classList.toggle('close',k>1.75);m.classList.toggle('closest',k>3.9);this.moved?.()}}),tools=el('div','map-tools',p)
+  for(const [t,name,f] of [['+','Closer',()=>L.by(1.7)],['−','Further',()=>L.by(1/1.7)],['◎','Where am I?',()=>this.here&&L.go(this.here[0],this.here[1],max(L.zoom,this.near(2.3)))]]){const b=el('button','',tools,t);b.setAttribute('aria-label',name);b.onclick=()=>{f();this.g.sound.fx('tap')}}
   return c
  }
+ // The zoom at which a metre of land is k points wide on the screen.
+ near(k){const f=this.sheetOf,c=this.lens?.sheet;return f&&c?k*f.span/max(1,c.offsetWidth):2}
  // Whatever one looks at closely is painted anew, as fine as the screen can show it.
  sharpen(c,cv,f){
   const fine=el('canvas','sea',null),s=this.w.s;cv.after(fine);fine.hidden=true;let wait=0
@@ -162,7 +164,7 @@ export class Book{
  }
  me(c,X,Y,yaw,words,far){this.here=[X,Y];const q=el('div','me'+(far?' far':''),c);q.style.left=X*100+'%';q.style.top=Y*100+'%';q.innerHTML='<svg viewBox="-20 -20 40 40"><g transform="rotate('+((PI-yaw)*180/PI)+')"><path d="M0-15 9 11 0 5-9 11z"/></g></svg>';el('span','',q,words)}
  // The first look: on an upright page the sheet is wider than the frame.
- settle(){const L=this.lens,k=this.kept;requestAnimationFrame(()=>{if(L!==this.lens)return;k?L.set(...k.at):L.go(this.here?.[0]??.5,this.here?.[1]??.5,this.single?1.5:1.7,true)})}
+ settle(){const L=this.lens,k=this.kept;requestAnimationFrame(()=>{if(L!==this.lens)return;k?L.set(...k.at):L.go(this.here?.[0]??.5,this.here?.[1]??.5,clamp(this.near(this.single?1.5:2.05),1,40),true)})}
  atlas(p){
   this.here=null;const w=this.w,s=w.s;let f=null;const c=this.table(p,(c,u,v)=>this.ask(c,u,v,f)),cv=el('canvas','sea',c);f=this.sheetOf=frame(s,w.p,clamp((c.offsetWidth||900)/(c.offsetHeight||500),.8,3));ink(cv,s,f);this.sharpen(c,cv,f)
   // What moves in the Vale: glints, smoke, moths, the light on its rock.

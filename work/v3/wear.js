@@ -35,7 +35,8 @@ const own=new Set(['wayfarer','guard','una','king','forester','soldier','bandit'
 // their own colours are laid over the wool.
 export function outfit(role,s,robe,heavy){
  const plain=role.split(/[~+]/)[0].replace('_bare','');if(own.has(plain)&&!role.includes('+'))return {sheet:sheetOf(plain),dyed:false}
- if(heavy)return {sheet:sheetOf('guard'),dyed:false}
+ // The riders of Karth wear the same mail, but black and crimson.
+ if(heavy)return {sheet:sheetOf('guard'),dyed:plain==='soldierkarth'}
  return {sheet:s.young?s.female?'girl':'boy':sheetOf(s.female?(s.hood?'priest':s.fine?'lady':s.apron||plain==='cook'||plain==='host'?'goodwife':'angler'):robe||s.hood?'priest':'farmer'),dyed:true}
 }
 // Arms are as long in broad people as in slight ones, and only sit further out.

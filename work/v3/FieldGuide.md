@@ -635,3 +635,13 @@ Also in 6.0: holding Blast or a beam no longer shakes the view, only a faint tre
 - **The Hospital of Saint Alder** by Newhollow. The badly hurt are fetched with a stretcher, treated in real beds, and get up when they are well.
 - **The mages' rite.** When somebody dies whom the vale cannot do without, the mages carry the body through the air to the Hollow Stones and call the dead one back.
 - **Alderwick**, the great school above Goldleaf Lane. Children learn the sword, the bow, magic and letters there, and become what they have learned.
+
+## New in 12.8
+- **Fog you can stand in.** Mist lies in the hollows, drifts with the wind, and the sun throws beams through it between trees and houses. It is thickest in the morning.
+- **Wind.** It rises and falls by itself. Trees bend with their trunks, waves run over the meadows, and leaves come down, whole flocks of them in a gust. They lie on the ground until the wind takes them again.
+- **One map.** The book has a single, sharp map of the whole country with the Vale in the middle. New villages, new houses, building sites, ruins and your own cabins appear on it. Two fingers bring you closer; single doors get their names.
+- **Film without buttons.** Press the red dot at the top right. The film shows the world only, while your buttons stay on the screen. Press it again to stop, then save or share it.
+- **Saga in three ways.** Settings, Art style, Saga: Original, Bright sky, Clear distance.
+- **Owners rebuild.** Whoever lost a house comes first. The rubble is cleared, then the walls go up again.
+- **Riders of Karth.** Where far too many people crowd together and the game gets slow, age, fever, a knife in the dark or riders from over the mountains make the crowd smaller. Children and the people of the story are never touched.
+- Flying as Ascendant leaves light behind your feet only.

@@ -821,3 +821,15 @@ The project now lives in E:/MY GAME under git. The Codex folder is an untouched 
 - academy.js (buildings, in hall measures), classes.js (timetable lessonOf, a.class, a.gift, a.schooling, callingOf for kin.comeOfAge). Boarders have town 'school'.
 - places.js: inSchool and inWard level the ground; schoolPaved and cleared keep grass, bushes and boulders off.
 - Tests: offices, ward, classes <part>. Pictures: office_, ward_, bier_side, rite_side, alder_<out|gate|back|court|hall|magic|letters|sword|bow>. Hold s.clock in tests; setHour backwards is a whole day later, and children grow up.
+
+## 12.8: air, wind, one map, a film without buttons, fewer people where there are too many
+
+- mist.js: the fog. On WebGL 2 with a second picture (High, Fine, every pixel style, every shader) depth is a texture; marchFS walks from the eye to what is seen at a quarter of the size, layFS lays it over along the edges of depth. Sun and shade come from the wide shadow map. `clearAir` (uClear) switches the old tint by distance off in frag and cardFS; Light and Low in the painted style have no second picture and keep the old one. Drawn after the sky and before water, glass, fire and smoke. Mothlight Wood keeps its own golden air (uGrove). mistOf(w) says how thick, how high, how blue.
+- The picture without its depth (`over`) is a framebuffer of its own: a texture must not be read while it is attached.
+- wind.js: w.air.wind (0 to 1.6), windYaw, blown. Uniforms uWind and uSwing; a mesh with `sway` (tree crowns, and what throws their shadow) bends as a whole. leaffall.js: up to 170 leaves from real crowns, one live mesh.
+- atlas.js: one map. ink(canvas,s,f,part) draws the whole sheet or a piece of it at any fineness; book.js sharpen() does so for what is in sight once the lens rests. f.spot(x,z) is the only way from the world to the sheet (inside the painting heights count), f.from back. Houses, villages, building sites, ruins, fields and the traveller's own cabins are in `sign`, so the sheet is made anew when one changes. art/book/map.webp is 4096 wide (Real-ESRGAN general x4v3 on the first painting, mixed with its grain).
+- recorder.js: a page cannot learn that the phone records its screen. The recorder films the canvas and the sound, never the HTML over it. Menus pause the film. In claude.ai saving needs the capability `downloads`.
+- population.js: w.strain is set only by game.js (too slow for 16 s, and the script is the reason). mayGo() is the list of who must stay. passAway, law plots and raids do the rest; s.calm stops births and newcomers for two days. Tests never have strain, so nothing changes there.
+- mending.js ownersOf(): the owner comes first; rubble goes before walls come back. upkeep.js wreck(): strewn pieces near houses are cleared off the roads too.
+- Saga: opts.saga first|sky|clear (moods.js SAGAS, uSaga).
+- Tests: population <part>, clearing <part>, windy, recorder, mapshot. Pictures: windy_<calm|gust>_…, raid_side, look_<sagasky|sagaclear>_….
