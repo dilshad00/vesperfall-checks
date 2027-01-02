@@ -1,5 +1,6 @@
 import {Flakes} from './flakes'
 import {useHalves} from './sculpt'
+import {Mist,marchFS,layFS} from './mist'
 import {greenSheet,greenLevels,green} from './greens'
 import {Arena} from './arena'
 import {cascadeVS,cascadeFS,cascadeData} from './cascade'
@@ -55,6 +56,8 @@ uniform mat4 uVP;
 uniform float uTime,uGrove;
 uniform vec3 uStep;
 uniform vec4 uGust;
+// The wind: where to (xy), how strong, how far it has run. uSwing is 1 for the crowns of trees.
+uniform vec4 uWind;uniform float uSwing;
 #if defined(FX) && !defined(DEPTH)
 // The ring that runs out from an explosion on the water: x, z, age, size (waves.js).
 uniform vec4 uRing,uRing2;
@@ -127,28 +130,37 @@ void main(){
 #endif
  vec3 p=convert(shape,1.);
 #ifdef FLORA
+ // A tree bends as a whole, the more the higher up, and the gust runs from tree to tree.
+ vec3 root=convert(vec3(0.),1.),stem=convert(vec3(0.,1.,0.),0.);
+ float girth=max(.01,length(stem)),high=clamp(shape.y/9.,0.,1.25),stand=uSwing*smoothstep(.93,.99,stem.y/girth)*high*high*girth*uWind.z;
+ float gale=uWind.w-dot(root.xz,uWind.xy)*.16+.7*sin(root.x*.37+root.z*.29);
+ vec2 bow=uWind.xy*stand*(.3+.25*sin(gale)+.09*sin(gale*2.37+root.x))+vec2(-uWind.y,uWind.x)*stand*.1*sin(gale*1.43+root.z);
+ p.xz+=bow;p.y-=dot(bow,bow)/(7.*girth);
+ float airy=.7+1.5*uWind.z;
  vec3 blow=uShock.w+uShock2.w>0.?pushed(p.xz,uShock)+pushed(p.xz,uShock2):vec3(0.);
  if(kind==4.||kind==5.||kind==12.||kind==18.||kind==22.||kind==25.||kind==40.){p.xz+=blow.xy*.3;p.y+=blow.z*.09*sin(uTime*31.+p.x*7.+p.z*5.);}
  if(kind==4.||kind==5.||kind==12.){
    float gust=sin(p.x*.46+p.z*.51+uTime*1.3)+.38*sin(p.y*3.+p.z*1.53+uTime*2.2);
-   p.x+=gust*(kind==4.?.045:kind==12.?.088:.023);
+   p.x+=gust*airy*(kind==4.?.045:kind==12.?.088:.023);
  }
  if(kind==18.||kind==22.||kind==25.){
    float gust=sin(uTime*1.31+p.z*.42+p.x*.29)+.4*sin(uTime*2.19+p.z*1.72);
-   p.x+=gust*(kind==22.?.096:kind==25.?.034*aInfo.z:.064);
-   p.y+=gust*.038;
+   p.x+=gust*airy*(kind==22.?.096:kind==25.?.034*aInfo.z:.064);
+   p.y+=gust*airy*.038;
  }
  if(kind==40.){
    // Whole boughs swing slowly; every sprig trembles a little for itself.
    float gust=sin(uTime*1.31+p.z*.42+p.x*.29)+.4*sin(uTime*2.19+p.z*1.72);
-   p.x+=gust*.05+.018*sin(uTime*3.7+p.y*5.1+p.z*4.3);p.y+=gust*.026+.014*sin(uTime*4.3+p.x*5.7);
+   p.x+=airy*(gust*.05+.018*sin(uTime*3.7+p.y*5.1+p.z*4.3));p.y+=airy*(gust*.026+.014*sin(uTime*4.3+p.x*5.7));
  }
  if(kind==19.||kind==20.||kind==41.){
    vec2 diff=p.xz-uStep.xz;
    float d2=dot(diff,diff);
    float wave=sin(p.x*.97+p.z*1.349+uTime*1.69)+.61*sin(uTime*2.337+p.z*2.653+p.x*1.439);
+   // Waves run over the meadow in the direction of the wind.
+   float roll=.5+.5*sin(uWind.w*1.25-dot(p.xz,uWind.xy)*.42+1.3*sin(p.x*.11+p.z*.07));
    float wind=wave*.146+.154;
-   p.x+=wind*aInfo.y;
+   p.x+=wind*aInfo.y;p.xz+=uWind.xy*aInfo.y*uWind.z*(.1+.5*roll*roll);p.y-=aInfo.y*uWind.z*.13*roll*roll;
    p.z+=sin(uTime+p.x*1.45)*.108*aInfo.y;
    if(uGust.w>0.){
      vec2 flow=vec2(sin(uGust.z),cos(uGust.z));
@@ -503,7 +515,7 @@ uniform sampler2D uGreens;
 #endif
 uniform mat4 uFarLight;
 uniform vec4 uAir;
-uniform float uLush,uDusk,uNight,uPixel,uTime,uGrove,uFarSize,uRot,uVale,uSky2;
+uniform float uClear,uLush,uDusk,uNight,uPixel,uTime,uGrove,uFarSize,uRot,uVale,uSky2;
 #ifdef FX
 ${RINGS}#endif
 #ifdef SKIN
@@ -881,7 +893,8 @@ void main(){
  float f=(1.-exp2(-dist*dist*vData.w*.000098-dist*vData.w*.0047));
  vec3 distant=uMist+vec3(.033,.024,.016)*smoothstep(30.,145.,dist);
  vec4 vale=valeAir(dist,vPlace.y,uMist,(1.+2.7*uAir.w)*(1.-.35*uSky2));float yonder=uVale*smoothstep(44.,86.,dist);
- col=mix(col,mix(distant,vale.yzw,yonder),mix(min(.968,f),vale.x,yonder));
+ // Where the air has a body of its own (mist.js), nothing is tinted here.
+ col=mix(col,mix(distant,vale.yzw,yonder),mix(min(.968,f),vale.x,yonder)*(1.-uClear));
  if(uGrove>.0001&&dist>.29){
     // In the forest the new leaves and blades take the light of the old ones.
     k=k>40.5&&k<41.5?19.:k>39.5&&k<40.5?18.:k;
@@ -1055,7 +1068,7 @@ void main(){
 }`.replace('TILT',TILT.toFixed(5))
 const cardFS=`
 precision highp float;
-uniform sampler2D uMap;uniform vec3 uMist,uEye,uSun;uniform float uNight,uLoft,uGrove,uStand;uniform vec4 uAir;
+uniform sampler2D uMap;uniform vec3 uMist,uEye,uSun;uniform float uClear,uNight,uLoft,uGrove,uStand;uniform vec4 uAir;
 ${groveAir}
 varying vec2 vAt;varying vec4 vPick;varying vec3 vPlace;varying float vLow;
 vec4 photo(float cell){vec2 at=vec2(mod(cell,8.),floor(cell/8.+.001));vec4 c=texture2D(uMap,(at+.0156+vAt*.9688)*.125);return vec4(c.rgb,clamp((1.-c.a)*8.5,0.,1.));}
@@ -1068,7 +1081,7 @@ void main(){
  float dist=max(.3,distance(uEye,vPlace)-uStand),veil=(1.-.74*uLoft)*(1.+2.7*uAir.w);
  float fog=1.-exp(-(dist*.0036+dist*dist*.00006)*veil);
  vec4 vale=valeAir(dist,vPlace.y,uMist,(1.+2.7*uAir.w)*(1.-.35*uLoft));float yonder=smoothstep(44.,86.,dist);
- vec3 open=mix(col,mix(uMist+vec3(.033,.024,.016)*smoothstep(30.,145.,dist),vale.yzw,yonder),mix(fog,vale.x,yonder));
+ vec3 open=mix(col,mix(uMist+vec3(.033,.024,.016)*smoothstep(30.,145.,dist),vale.yzw,yonder),mix(fog,vale.x,yonder)*(1.-uClear));
  if(uGrove>.0001){vec3 ray=(vPlace-uEye)/dist;float halo=max(0.,dot(ray,uSun));halo*=halo*halo;open=mix(open,mix(col*vec3(.778,.917,.883)+vec3(.069,.111,.107)*(1.-.7*uNight),groveVeil(ray,vPlace.y,dist,halo,1.),groveFog(dist,vPlace.y,halo))+groveGlow(ray,vPlace.y,halo),uGrove);}
  col=open;
  gl_FragColor=vec4(col,sqrt(min(dist*.025,.9925)));
@@ -1630,18 +1643,22 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D uMap,uSky,uGrain;
 uniform vec2 uField,uCell;
-uniform float uNight,uGrove,uRush;
+// 0 the look as it was first, 1 with the painted sky, 2 with a clear distance.
+uniform float uNight,uGrove,uRush,uSaga;
 uniform vec3 uRays,uTone;
 `+sunGLSL+`
 float lum(vec3 c){return dot(c,vec3(.27,.6,.13));}
 `+moodGLSL+`
 float far(vec2 p){float a=texture2D(uMap,p).a;return a*a*40.;}
 void main(){
+ float bright=step(.5,uSaga)*step(uSaga,1.5),crisp=step(1.5,uSaga);
  vec2 px=gl_FragCoord.xy,E=1./uCell;float S=max(2.,floor(E.y/205.+.5));
  // Which block does this point belong to? The broad one, unless something nearer reaches into it.
  vec2 size=vec2(S),mid=(floor(px/size)+.5)*size*uCell,h=size*uCell*.42;float z=min(far(mid),min(min(far(mid+h),far(mid-h)),min(far(mid+vec2(h.x,-h.y)),far(mid+vec2(-h.x,h.y)))));
  float level=2.;
- if(z<15.){level=1.;size=vec2(max(1.,floor(S*.5+.25)));mid=(floor(px/size)+.5)*size*uCell;z=far(mid);if(z<5.2){level=0.;size=vec2(1.);mid=vUv;z=far(mid);}}
+ // Clear distance: whatever is not sky is painted out point by point, people far off too.
+ if(crisp>.5&&min(z,far(vUv))<39.85){level=0.;size=vec2(1.);mid=vUv;z=far(mid);}
+ else if(z<15.){level=1.;size=vec2(max(1.,floor(S*.5+.25)));mid=(floor(px/size)+.5)*size*uCell;z=far(mid);if(z<5.2){level=0.;size=vec2(1.);mid=vUv;z=far(mid);}}
  else if(z>39.85){size=vec2(S*2.,S);mid=(floor(px/size)+.5)*size*uCell;z=far(mid);}
  // The calmest corner of its surroundings, as in the pixel looks: patches laid by a hand.
  vec2 o=level<.5?uCell*1.15:size*uCell*.5;vec3 n[9];for(int j=0;j<3;j++)for(int i=0;i<3;i++)n[j*3+i]=texture2D(uMap,mid+o*vec2(float(i-1),float(j-1))).rgb;
@@ -1655,15 +1672,16 @@ void main(){
  float y=max(0.,lum(color)),sky=step(39.85,z)*(1.-step(.5,uDeep.z));
  // The sky: brightness alone chooses the tone. Where the light stands behind the clouds they burn cream.
  float s=smoothstep(.3,.97,y);vec3 high=s<.34?mix(vec3(.2,.27,.285),vec3(.33,.45,.44),s/.34):s<.62?mix(vec3(.33,.45,.44),vec3(.62,.66,.53),(s-.34)/.28):mix(vec3(.62,.66,.53),vec3(1.,.965,.84),(s-.62)/.38);
- high=mix(high,mix(high,color,.35),smoothstep(.12,.4,color.r-color.b)*.8);high=mix(high,high*vec3(.32,.42,.62)+color*.35,uNight);
+ vec3 open=mix(vec3(y),color,1.16)*mix(1.06,1.,uNight);
+ high=mix(high,mix(high,color,.35),smoothstep(.12,.4,color.r-color.b)*.8);high=mix(high,high*vec3(.32,.42,.62)+color*.35,uNight);high=mix(high,open,bright);
  // The land: greens sing, shade falls to blue-black, far hills take the colour of the air.
  vec3 low=mix(vec3(y),color,1.26);float leaf=clamp((color.g-max(color.r*.94,color.b))*5.,0.,1.);low=mix(low,low*vec3(.8,1.16,.5),leaf*.8);
- low*=mix(vec3(.62,.8,.86),vec3(1.07,1.02,.88),smoothstep(.08,.5,y));low=mix(low,vec3(.27,.4,.4)*mix(1.,.45,uNight),smoothstep(26.,40.,z)*.2);
+ low*=mix(vec3(.62,.8,.86),vec3(1.07,1.02,.88),smoothstep(.08,.5,y));low=mix(low,vec3(.27,.4,.4)*mix(1.,.45,uNight),smoothstep(26.,40.,z)*.2*(1.-crisp));
  color=mix(low,high,sky);color=mood(color,mid,z,glow*.3);color*=uTone;
  vec2 p=vUv-.5;color*=1.-.3*smoothstep(.12,.55,dot(p,p));
  // Few steps of brightness far away, many near by, and a firm contrast.
- y=max(0.,lum(color));vec3 hue=color-y;float t=sqrt(y);t=clamp(t+.17*(t-.52)*(1.-.5*uNight),0.,1.);t*=mix(1.,smoothstep(-.12,.3,t),.6*(1.-uNight*.6));
- float steps=level<.5?34.:level<1.5?20.:15.;t=floor(t*steps+.5)/steps;float Y=t*t;
+ y=max(0.,lum(color));vec3 hue=color-y;float t=sqrt(y);t=clamp(t+.17*(t-.52)*(1.-.5*uNight),0.,1.);float heavy=1.-bright*sky;t=mix(sqrt(y),t,heavy);t*=mix(1.,smoothstep(-.12,.3,t),.6*(1.-uNight*.6)*heavy);
+ float steps=bright*sky>.5?26.:level<.5?34.:level<1.5?20.:15.;t=floor(t*steps+.5)/steps;float Y=t*t;
  vec2 g=floor(vec2(hue.r,hue.b)*(level<.5?60.:26.)*1.08+.5)/(level<.5?60.:26.);vec3 f=vec3(Y+g.x,0.,Y+g.y);f.g=(Y-.27*f.r-.13*f.b)/.6;
  gl_FragColor=vec4(clamp(f,0.,1.),1.);
 }
@@ -1840,7 +1858,7 @@ const modern=(s,vertex)=>'#version 300 es\n'+(vertex?'':'out highp vec4 ink4;\n'
 // side while the world is being built. Only the first picture waits for them.
 const unready=[],made=[]
 const settlePrograms=()=>{for(const f of unready.splice(0))f()}
-function program(gl,vs,fs,prefix=''){
+export function program(gl,vs,fs,prefix=''){
  function compile(type,source){
   let s=gl.createShader(type)
   gl.shaderSource(s,prefix.includes('TEX')?modern(prefix+source,type===gl.VERTEX_SHADER):prefix+source);gl.compileShader(s)
@@ -1855,7 +1873,7 @@ function program(gl,vs,fs,prefix=''){
  if(gl.isContextLost())return
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error([a,b].map(s=>gl.getShaderInfoLog(s)).join(' ')+gl.getProgramInfoLog(p))
  gl.deleteShader(a);gl.deleteShader(b)
- for(let s of ['Wear','VP','Time','Hall','Rot','Mend','Heat','Pool','PoolAt','Focus','Room','Embers','Lamp','Grove','Step','Gust','Shock','Shock2','Ring','Ring2','Front','Low','Tarn','Mood','Deep','EyeAt','Nuke','Dust','Spin','Lens','Brush','Needles','Greens','Lush','Alpine','Light','Model','Bones','Eye','Sun','Night','Fog','Fire','Tint','Map','Grain','Mist','Pixel','Sky','Field','Frame','Cave','Haven','Rays','Ink','Air','Tone','FarMap','FarLight','FarSize','Turn','People','Rush','Cell','Past','Skins','Relief','Vale','Sky2','Stand','Cut','Nook','Side','Loft','Gloom','Range','Brim','Dusk'])q[s]=gl.getUniformLocation(p,'u'+s)
+ for(let s of ['Wear','VP','Time','Hall','Rot','Mend','Heat','Pool','PoolAt','Focus','Room','Embers','Lamp','Grove','Step','Gust','Shock','Shock2','Ring','Ring2','Front','Low','Tarn','Mood','Deep','EyeAt','Nuke','Dust','Spin','Lens','Brush','Needles','Greens','Lush','Alpine','Light','Model','Bones','Eye','Sun','Night','Fog','Fire','Tint','Map','Grain','Mist','Pixel','Sky','Field','Frame','Cave','Haven','Rays','Ink','Air','Tone','FarMap','FarLight','FarSize','Turn','People','Rush','Cell','Past','Skins','Relief','Vale','Sky2','Stand','Cut','Nook','Side','Loft','Gloom','Range','Brim','Dusk','Wind','Swing','Clear','Saga','Deep0','Lit','LitVP','Base','Reach','Warm','Cool'])q[s]=gl.getUniformLocation(p,'u'+s)
  })
  return q
 }
@@ -2127,6 +2145,7 @@ export class Renderer extends SceneFrame{
   this.cascade=program(g,cascadeVS,cascadeFS);this.cascadeBuffer=null
   this.shadows=program(g,vertex,depth,'#define DEPTH\n'+features[2])
   this.posed=program(g,vertex,depth,bones+'#define SKIN\n#define DEPTH\n'+features[2])
+  this.mistMarch=g.texImage3D?program(g,screenVS,marchFS,'#define TEX\n'):null;this.mistLay=g.texImage3D?program(g,screenVS,layFS,'#define TEX\n'):null;this.mists=null
   this.hull=program(g,vertex,hullFS,'#define HULL\n'+features[0]);this.hulls=[]
   this.sky=program(g,skyVS,skyFS);this.steel=g.texImage3D?program(g,steelVS,steelFS):null
   this.post=null;this.glow=null;this.beams=null;this.clock=null
@@ -2245,7 +2264,7 @@ export class Renderer extends SceneFrame{
   const g=this.gl,fine=this.ink?this.retro?{low:1}[this.quality]||1.5:{low:1,light:1.25,balanced:1.6,studio:1.3}[this.quality]||2:1,width=round(this.canvas.width*fine),height=round(this.canvas.height*fine)
   const enabled=this.ink||this.saga||this.mood>0||this.quality==='fine'||this.quality==='balanced'||this.quality==='studio'
   if(enabled&&this.post&&this.post.width===width&&this.post.height===height&&!!this.pages===!!this.ink)return
-  const remove=t=>{if(t){g.deleteTexture(t.color);g.deleteFramebuffer(t.fb);if(t.depth)g.deleteRenderbuffer(t.depth)}}
+  const remove=t=>{if(t){g.deleteTexture(t.color);g.deleteFramebuffer(t.fb);if(t.depth)t.deep?g.deleteTexture(t.depth):g.deleteRenderbuffer(t.depth)}}
   remove(this.post);remove(this.glow);remove(this.beams);this.pages?.forEach(remove);this.post=this.glow=this.beams=this.pages=null
   if(!enabled)return
   const texture=(width,height,withDepth)=>{
@@ -2255,14 +2274,20 @@ export class Renderer extends SceneFrame{
    for(let k of [g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR)
    for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)
    g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,color,0)
-   let depth=null
-   if(withDepth){
+   let depth=null,deep=false
+   // Where it can be, depth is a picture that the fog may read (mist.js).
+   if(withDepth&&g.texImage3D){
+     depth=g.createTexture();g.bindTexture(g.TEXTURE_2D,depth);g.texImage2D(g.TEXTURE_2D,0,g.DEPTH_COMPONENT24,width,height,0,g.DEPTH_COMPONENT,g.UNSIGNED_INT,null)
+     for(let k of [g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST);for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE)
+     g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,depth,0);deep=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;if(!deep){g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,null,0);g.deleteTexture(depth);depth=null}
+   }
+   if(withDepth&&!deep){
      depth=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,depth)
      // From 6 cm to a kilometre: with 16 bits, walls a metre apart fight at 60 m.
      g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24||g.DEPTH_COMPONENT16,width,height)
      g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,depth)
    }
-   const t={width,height,color,fb,depth}
+   const t={width,height,color,fb,depth,deep}
    if(g.checkFramebufferStatus(g.FRAMEBUFFER)!==g.FRAMEBUFFER_COMPLETE){remove(t);return null}
    return t
   }
@@ -2297,7 +2322,7 @@ export class Renderer extends SceneFrame{
   if(prior){g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,prior.color)}
   g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.beams.color)
   g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,b.color)
-   q=this.ink?this.retro?this.woven:this.pixels:this.saga?this.sagas:this.finish;g.useProgram(q.program);if(q.Mood)g.uniform1f(q.Mood,this.mood||0)
+   q=this.ink?this.retro?this.woven:this.pixels:this.saga?this.sagas:this.finish;g.useProgram(q.program);if(q.Mood)g.uniform1f(q.Mood,this.mood||0);if(q.Saga)g.uniform1f(q.Saga,this.sagaKind||0)
    g.uniform1i(q.Map,0);g.uniform1i(q.Sky,1);g.uniform1i(q.Grain,2);g.uniform1f(q.Night,this.night)
    g.uniform1f(q.Alpine,this.alpine);g.uniform1f(q.Tint,min(t.width,t.height)*.0137)
    g.uniform1f(q.Focus,this.focusDistance||0);g.uniform1f(q.Grove,this.grove)
@@ -2418,7 +2443,7 @@ export class Renderer extends SceneFrame{
    const q=this.pond={t,W,Q};g.activeTexture(g.TEXTURE7)
    if(t){
     q.copy=make(g.LINEAR,g.UNSIGNED_BYTE,g.RGBA);const fine=g.RGBA16F&&(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float'));q.fb=g.createFramebuffer()
-    for(const half of fine?[true,false]:[false]){q.sum=half?make(g.LINEAR,g.HALF_FLOAT,g.RGBA16F):make(g.LINEAR,g.UNSIGNED_BYTE,g.RGBA);q.gain=half?1:4;g.bindFramebuffer(g.FRAMEBUFFER,q.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,q.sum,0);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,t.depth);if(g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE){q.ok=true;break}g.deleteTexture(q.sum);q.sum=null}
+    for(const half of fine?[true,false]:[false]){q.sum=half?make(g.LINEAR,g.HALF_FLOAT,g.RGBA16F):make(g.LINEAR,g.UNSIGNED_BYTE,g.RGBA);q.gain=half?1:4;g.bindFramebuffer(g.FRAMEBUFFER,q.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,q.sum,0);t.deep?g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t.depth,0):g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,t.depth);if(g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE){q.ok=true;break}g.deleteTexture(q.sum);q.sum=null}
     g.bindFramebuffer(g.FRAMEBUFFER,t.fb)
    }
   }
@@ -2495,7 +2520,7 @@ export class Renderer extends SceneFrame{
   g.uniformMatrix4fv(q.VP,false,(depth===2?this.nextVP:depth?this.lightVP:this.vp).elements)
   g.uniform1f(q.Vale,this.zone===0?1:0);g.uniform1f(q.Sky2,this.loft||0);g.uniform1f(q.Stand,this.stand||0);if(q.Cut&&this.cut){g.uniform4fv(q.Cut,this.cut.at);g.uniform4fv(q.Nook,this.cut.nook);g.uniform4fv(q.Side,this.cut.side)}
   g.uniform1f(q.Loft,this.loft||0);g.uniform1f(q.Time,this.time);g.uniform1f(q.Heat,this.heat||1);g.uniform1f(q.Alpine,this.alpine)
-  g.uniform1f(q.Grove,overlay?0:this.grove)
+  g.uniform1f(q.Grove,overlay?0:this.grove);if(q.Wind)g.uniform4f(q.Wind,...(this.wind||[.9,.4,.3,0]));if(q.Swing){g.uniform1f(q.Swing,0);q.swing=0}if(q.Clear)g.uniform1f(q.Clear,overlay?0:this.clearAir||0)
   if(q.Tarn)g.uniform4fv(q.Tarn,!overlay&&this.tarn||[0,0,0,0])
   if(q.Low){const l=!overlay&&this.lows||{};g.uniform4f(q.Low,l.lake||0,l.river||0,l.beck||0,l.pond||0)}
   g.uniform3f(q.Step,this.walker?.x??0,0,this.walker?.z??0)
@@ -2610,7 +2635,7 @@ export class Renderer extends SceneFrame{
    }
    const n=items.length,heap=!!mesh.rows,batch=n>1||heap,level=mesh.level??=meshLevel(mesh)
    const q=depth?(batch?this.groupShadow:this.shadows):this.cut?this.cutter(batch,level):(batch?this.groupSolids:this.solids)[level]
-   this.use(q,depth,false)
+   this.use(q,depth,false);const swing=mesh.sway||0;if(q.Swing&&q.swing!==swing)g.uniform1f(q.Swing,q.swing=swing)
    if(!depth){
     if(q.fog!==fog)g.uniform1f(q.Fog,q.fog=fog)
     if(q.tint!==tint)g.uniform1f(q.Tint,q.tint=tint)
@@ -2686,6 +2711,7 @@ export class Renderer extends SceneFrame{
   if(this.lost)return
   let g=this.gl
   const timing=this.watched&&this.timed()
+  const foggy=this.zone===0&&!this.enclosed&&!!this.post?.deep&&!!this.mistMarch&&!this.skyless;this.clearAir=foggy?1:0
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.BLEND);g.disable(g.CULL_FACE)
   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,null)
   for(let j=0;j<4;j++)g.enableVertexAttribArray(j)
@@ -2748,6 +2774,7 @@ export class Renderer extends SceneFrame{
   g.uniform4f(q.Air,this.air.storm,this.air.wet,this.air.flash,this.air.fog-.1*this.shoreline*(1-this.air.fog))
   g.uniform1f(q.Night,this.night);g.uniform1f(q.Cave,this.zone==1?1:0)
   if(!this.skyless)g.drawArrays(g.TRIANGLES,0,3)
+  if(foggy&&!(this.deep?.()?.deep?.[2]>.5))(this.mists??=new Mist(g)).draw(this)
   g.bindTexture(g.TEXTURE_2D,this.lightMap);if(this.pool2){g.activeTexture(g.TEXTURE6);g.bindTexture(g.TEXTURE_2D,this.pool2);g.activeTexture(g.TEXTURE0)}
   for(let j=1;j<4;j++)g.enableVertexAttribArray(j)
   this.paintWaters();this.thin(this.vapors,false);this.renderDrops();this.renderPuffs();this.renderBands();if(this.swarms.length)(this.flakes??=new Flakes(this.gl)).draw(this,this.swarms);this.renderFalls()

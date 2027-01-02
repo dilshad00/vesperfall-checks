@@ -3,6 +3,9 @@
 // style. Nothing of the world changes, only the light it is shown in.
 export const MOODS=[['natural','Natural'],['dark','Dark fantasy'],['cinema','Cinematic'],['vivid','Vivid'],['dream','Dreamlight'],['ink','Old ink']]
 export const SAY={natural:'As the Vale is.',dark:'Cold shade, black woods and heavy air. Only fire keeps its colour.',cinema:'Deep contrast, teal shade and golden light, like a film.',vivid:'Clear edges and strong colours.',dream:'Soft light that spills over everything bright.',ink:'An old print: brown ink on warm paper.'}
+// Three ways to see the Saga style.
+export const SAGAS=[['first','Original'],['sky','Bright sky'],['clear','Clear distance']]
+export const SAGA_SAY={first:'Broad blocks far off, and a heavy sky of slate, sea green and cream.',sky:'The same, under the sky of the painted style with its own colours.',clear:'Far people, houses and trees are drawn sharp instead of in broad blocks.'}
 export const moodOf=k=>Math.max(0,MOODS.findIndex(m=>m[0]===k))
 // c: the colour so far, z: metres (40 is far, more than 39.85 is sky), glow: what shines near by.
 export const moodGLSL=`

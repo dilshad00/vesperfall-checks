@@ -211,10 +211,12 @@ export function treeCrown(kind,seed,lod){
  // Pines are the old ones either way: the owner did not want them changed.
  if(!green.leaves||!kind)return crown(kind,seed,lod,'c')
  const key='L'+kind+seed+lod;let m=geometry.get(key);if(m)return m
- m=grown(lod,kind===4||kind===5||kind===6||kind===8,()=>crown(kind,seed,lod,'L'));Object.defineProperty(m,'shade',{get:()=>plainShade(kind,seed,max(lod,2))});return m
+ m=grown(lod,kind===4||kind===5||kind===6||kind===8,()=>crown(kind,seed,lod,'L'));Object.defineProperty(m,'shade',{get:()=>plainShade(kind,seed,max(lod,2))});m.sway=1;return m
 }
 const plainShade=(kind,seed,lod)=>plainly(()=>treeCrown(kind,seed,lod))
-function crown(kind,seed,lod,mark){
+// Crowns bend in the wind, trunk and all (uSwing in render.js).
+function crown(...a){const m=crownOf(...a);m.sway=1;return m}
+function crownOf(kind,seed,lod,mark){
  let key=mark+kind+seed+lod
  if(geometry.has(key))return geometry.get(key)
  let m=new Mesh(),r=rng(seed+112)

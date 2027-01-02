@@ -393,8 +393,8 @@ export function drawSky(w,r){
 // threads he draws through the sky. B: the bones of the figure.
 export function drawAura(w,r,B,hands,feet,a){
  const p=w.p,t=w.s.time,b=p.broom?.sky?p.broom:null,V=b?b.speed:0,cold=b?smooth(28,44,V)*clamp(.3-sin(p.pitch||0)*-1.2):0
- // Energy that streams off his hands, only while he flies, strikes or gathers. Walking, he is a man like any other.
- const wake=p.deed?.act?.startsWith('sky')||p.swing?.tool===ASCEND?1:b?b.carry?0:.55:0;if(wake)hands.forEach((h,i)=>{if(!h)return;const A=i?6:3,e=xf(B[A+1],v()),back=e.sub(h).normalize();wisps(r,h,back,wake,t+i*3.7,1)})
+ // Energy that streams off his hands, only while he strikes or gathers. Walking or flying, his hands are bare.
+ const wake=p.deed?.act?.startsWith('sky')||p.swing?.tool===ASCEND?1:0;if(wake)hands.forEach((h,i)=>{if(!h)return;const A=i?6:3,e=xf(B[A+1],v()),back=e.sub(h).normalize();wisps(r,h,back,wake,t+i*3.7,1)})
  // A man of light just after a step through the air: he glows all over and cools.
  {const g=1-clamp((t-(p.ghost??-9)-.12)/.55);if(g>0&&g<1.01)for(const [i,R0] of [[0,.5],[1,.62],[2,.34],[3,.3],[6,.3],[9,.4],[12,.4],[10,.34],[13,.34]])if(B[i]){const c=xf(B[i],v(0,i===1?.25:.15,0));r.puff(c.x,c.y,c.z,R0,0,6,0,0,1.15*g*g,9)}}
  {const d=p.deed;if(d?.act==='skycharge'&&hands[0]&&hands[1]){const u=clamp((t-d.born)/READY),c=hands[0].clone().lerp(hands[1],.5);orb(r,c,.1+.3*u,u,t)}}
@@ -411,13 +411,13 @@ export function orb(r,c,S,u,t,k=1){
  r.puff(c.x,c.y,c.z,S*2.6,0,5,0,0,(.5+.8*u)*k,9);r.puff(c.x,c.y,c.z,S*1.1,0,0,0,0,(.9+.8*u)*k,9)
  for(let i=0;i<16;i++){const g=rng(i*17+3),f=(t*(1.3+g())+g())%1,a=g()*TAU,h=g()*2-1,q=Math.sqrt(1-h*h),R0=(.35+1.1*g())*(.6+.6*u),x=cos(a)*q,z=sin(a)*q,o=R0*(1-f)**1.6+S*.35,e=o+.1+.22*(1-f);r.ribbon([o,(o+e)/2,e].map((l,m)=>({x:c.x+x*l,y:c.y+h*l,z:c.z+z*l,w:.012*[.3,1,.1][m],a:1.1*f*k})),13)}
 }
-// Four broad soft threads, straight behind him, side by side: two from the hands, two from the feet. They lie along
+// Two soft threads, straight behind him, side by side, from his feet; the hands leave none. They lie along
 // the way he came, at a fixed distance from each other, and begin behind his feet, so that they never cross the body.
 export function drawTrails(w,r,B){
  const b=w.p.broom,t=w.s.time,l=b.path;if(!l||l.length<4)return;const c=B?xf(B[0],v()):v(w.p.x,w.p.y+.95,w.p.z),inside=b.eyes>.5
  // How far back each point lies, counted from the body as it is drawn.
  const pts=[];let run=0,last=c;for(let i=l.length-1;i>=0;i--){const q=l[i],d=hypot(q.x-last.x,q.y-last.y,q.z-last.z);if(i===l.length-1&&d>2)return;run+=d;last=q;pts.push({q,run})}
- for(const [e,gap,W,A] of [[-.38,1.0,.17,.5],[.38,1.0,.17,.5],[-.12,1.15,.13,.44],[.12,1.15,.13,.44]]){
+ for(const [e,gap,W,A] of [[-.12,1.15,.13,.44],[.12,1.15,.13,.44]]){
   const P=[];for(const {q,run:s} of pts){if(s<gap+(inside?1.5:0))continue;const age=clamp((t-q.t)/1.7),f=smooth(gap,gap+1.1,s),open=1+.035*s;P.push({x:q.x+q.sx*e*open,y:q.y,z:q.z+q.sz*e*open,w:W*(.5+.5*f)+.3*age,a:A*f*q.k*(1-age)**1.25})}
   if(P.length<3)continue;r.ribbon(P,15);r.ribbon(P.map(q=>({...q,w:q.w*.34,a:q.a*.3})),15)}
 }

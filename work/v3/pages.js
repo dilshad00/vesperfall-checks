@@ -11,7 +11,7 @@ import {debtGoal,huntGoal,raisedNow} from './reckoning'
 import {clockText,dayPart,forecast} from './days'
 import {cheat,set as setCheat,switches,skies,hours,flows,paces,skyText,skyNow,hourNow,deeds} from './cheats'
 import {lodgeSteps,pass,village,glade,half} from './layout'
-import {MOODS,SAY as MOOD_SAY} from './moods'
+import {MOODS,SAY as MOOD_SAY,SAGAS,SAGA_SAY} from './moods'
 export const trips=[
  ['Amber Pass',...pass,PI,.036,true],['Autumn trail',0,43,PI,.016,true],['Bellwick',...village,PI,.051,false],['The lodge',-2.11,8.68,-2.46,.143,false],
  ['Ash & Stag',1.49,6.19,1.45,.126,false],['Infirmary',-1.56,-4.68,-1.69,.134,false],['College',1.16,-11.35,1.71,.083,false],
@@ -86,6 +86,7 @@ export class Pages{
     tag('h3',this.root,'','Art style')
     const styles=this.grid('row')
     for(const [key,title] of [['painted','Painted'],['pixel','Pixel · Clean'],['retro','Pixel · Classic'],['saga','Pixel · Saga']])button(title,()=>set('style',key),null,styles,o.style===key?'selected':'')
+    if(o.style==='saga'){const kinds=this.grid('row');kinds.classList.add('sub');for(const [key,title] of SAGAS)button(title,()=>set('saga',key),null,kinds,(o.saga||'first')===key?'selected':'');this.small(SAGA_SAY[o.saga||'first'])}
     this.small('Clean gathers near things into smooth patches of colour. Classic is sharper and weaves its colours like early games. Saga lays sky and distance in broad blocks and paints what is near.')
     tag('h3',this.root,'','Shader')
     const shaders=this.grid('row');shaders.style.cssText='display:grid;grid-template-columns:repeat(3,1fr)';for(const [key,title] of MOODS)button(title,()=>set('shader',key),null,shaders,(o.shader||'natural')===key?'selected':'');this.small(MOOD_SAY[o.shader||'natural']+' Every shader goes with every art style.')

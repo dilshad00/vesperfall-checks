@@ -84,6 +84,9 @@ import {drawRite} from './rite'
 import {drawWard} from './ward'
 import {drawClasses} from './classes'
 import {drawWisps} from './wisp'
+import {windOf} from './wind'
+import {mistOf} from './mist'
+import {drawLeaves} from './leaffall'
 
 function caves(){
  const m=new Mesh(),rand=rng(876)
@@ -140,7 +143,7 @@ export function drawWorld(w,r,view=null,night=w.s.night?1:0){
  if(r.room?.type==='court'){const q=wing(r.room,seat);r.room.light=q}
  else if(r.room&&rooms[r.room.type].light){const o=r.room,q=rooms[o.type].light(seat.y-o.floor);o.light={lamp:xf(o.mat,v(...q.lamp)),lampK:q.k,calm:true,fire:xf(o.mat,v(...q.fire))}}
  if(r.room&&seat.y>r.room.floor+3.4&&isUp(w,p))r.room={...r.room,hx:r.room.hx+(r.room.front.x?.5:0),hz:r.room.hz+(r.room.front.z?.5:0),lamp:v(r.room.mid.x,r.room.floor+5.3,r.room.mid.z),lampK:3.6}
- r.air=zone===0&&w.air||{storm:0,wet:0,flash:0,fog:0,rain:0};r.tone=zone===1?[1,1,1]:dayTone(w.s)
+ r.wind=windOf(w);r.haze=mistOf(w);r.air=zone===0&&w.air||{storm:0,wet:0,flash:0,fog:0,rain:0};r.tone=zone===1?[1,1,1]:dayTone(w.s)
  // Only houses and trees count here, not every crate that comes to rest somewhere.
  {const stage=(w.town.revision||0)-(w.town.small||0)+'/'+w.wilds.revision;if(r.farAt&&r.townStage!==stage){r.townStage=stage;r.farAt.stale=true}}
  r.focusDistance=view?.focusDistance||0
@@ -169,7 +172,7 @@ export function drawWorld(w,r,view=null,night=w.s.night?1:0){
       r.draw(prop('seed'),at(p,t*1.84,.362,.311,.128),p,.21,1,false)
     }
  }
- if(r.gust)drawWind(w,r)
+ if(r.gust)drawWind(w,r);if(!zone&&!r.enclosed)drawLeaves(w,r)
  if(w.trail||w.straws)drawTraces(w,r)
  drawHurled(w,r);drawWisps(w,r);drawSky(w,r);drawOffices(w,r);drawRite(w,r);drawWard(w,r);drawClasses(w,r)
  if(w.flashes?.length||w.edgeTrail?.length)drawStrikes(w,r)

@@ -27,7 +27,7 @@ import {report,pace,watch,asText,copyText,crashes} from './crashlog'
 import {Choosing} from './choosing'
 import {openMill} from './millhand'
 import {Prepare} from './prepare'
-import {moodOf} from './moods'
+import {moodOf,SAGAS} from './moods'
 import {holdsOn} from './hurl'
 import {Marks} from './marks'
 const read=(key,d=null)=>{try{return JSON.parse(localStorage.getItem(key))??d}catch{return d}}
@@ -137,13 +137,13 @@ class Game{
    let mode=this.opts.quality
    if(mode==='auto')mode=this.opts.quality='balanced'
    this.r.lazy=!!this.input?.detectedTouch
-   const st=this.opts.style;this.r.ink=st==='pixel'||st==='retro';this.r.saga=st==='saga';this.r.mood=moodOf(this.opts.shader);this.r.retro=this.opts.style==='retro'
+   const st=this.opts.style;this.r.ink=st==='pixel'||st==='retro';this.r.saga=st==='saga';this.r.sagaKind=SAGAS.findIndex(q=>q[0]===(this.opts.saga||'first'));this.r.mood=moodOf(this.opts.shader);this.r.retro=this.opts.style==='retro'
    this.r.configure(mode);this.refresh()
  }
  option(key,val){
    this.opts[key]=val
    if(key==='grass'||key==='leaves'){this.greens();this.refresh()}
-   if(key==='quality'||key==='style'||key==='shader')this.setQuality()
+   if(key==='quality'||key==='style'||key==='shader'||key==='saga')this.setQuality()
    if(key==='screenControls'){
      this.input.reset();this.input.unlock()
      this.input.setTouch(this.input.detectedTouch||val)

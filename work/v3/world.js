@@ -43,6 +43,8 @@ import {stepCheats} from './cheats'
 import {climb} from './upstairs'
 import {stepCountry} from './country'
 import {stepAtlas} from './atlas'
+import {stepWind} from './wind'
+import {stepLeaves} from './leaffall'
 import {stepShoving,shoveDrag} from './shoving'
 import {stepSitting,standUp,seatNear} from './sitting'
 import {washing} from './washline'
@@ -790,7 +792,7 @@ export class World{
  }
  step(dt=1/60,input={},watching=false){this.staged=!!watching;
   this.s.time+=dt;this.number++;if(!this.p.away&&!watching)stepCheats(this)
-  if(!watching)stepDay(this,dt)
+  if(!watching)stepDay(this,dt);stepWind(this,dt);if(!watching&&!this.silent)stepLeaves(this,dt)
   if(this.vale)this.vale.step(dt,null,true)
   this.wilds.grow(this.p.x,this.p.z);this.space.rebuild()
   if(this.s.zone===2)stepSky(this,dt)

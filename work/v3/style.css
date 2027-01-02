@@ -146,6 +146,7 @@ h2{font:34px/1.25 var(--text);letter-spacing:.02em}
 #content .quote{font:21px/1.43 var(--text);color:#fcf1d9}
 #content .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #content .row button{flex:1;padding:8px;font-size:14px;justify-content:center}
+#content .row.sub{margin:-2px 0 2px;padding-left:14px;border-left:2px solid #b9854a}#content .row.sub button{font-size:13px;min-height:36px;padding:6px}
 #content .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #content small{font-size:12px;line-height:1.5;color:#aec3bb}
 #content .line{height:1px;background:#d9c19733}
